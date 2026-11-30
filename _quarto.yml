@@ -29,6 +29,7 @@ project:
     - book/19_time-series.ipynb
     - book/21_communication.ipynb    
     - book/22_ethics.ipynb
+    - book/23_deployment-conclusion.ipynb
     - book/20_survival-analysis.ipynb
     - book/demo-chapter-03-ml-fundamentals.ipynb
     - book/demo-chapter-04-decision-boundaries-knn.ipynb
@@ -98,6 +99,7 @@ website:
           contents:
             - book/21_communication.ipynb
             - book/22_ethics.ipynb
+            - book/23_deployment-conclusion.ipynb
 
     - id: demos
       title: Demos
