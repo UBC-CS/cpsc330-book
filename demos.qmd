@@ -1,12 +1,53 @@
 ---
-title: "Demos"
+title: "Class demos"
 sidebar: demos
 ---
 
-These practice notebooks reinforce the concepts in the corresponding book chapters. We work through them during lecture, using incomplete code cells and reflection questions to guide discussion. You can also use them to practice independently.
+These notebooks accompany the textbook with guided experiments, worked examples, and class discussion. Use them to predict what a model will do, inspect its results, and explain which decisions the evidence supports. Some contain worked code; others include exercises or interactive controls.
 
-Download the notebook and work locally in JupyterLab or VS Code. Each demo page includes a notebook download and the data needed to run it.
+## Working with the demos
 
-- [Chapter 3 demo: ML fundamentals](book/chapter-3-demo.ipynb): practice data splitting, baselines, model complexity, and cross-validation using housing-price prediction. Review [Chapter 3](book/03_ml-fundamentals.ipynb) before starting.
+Read the linked chapter first, then follow the notebook’s **Class route**. Pause at prediction questions before running the next cell. Core activities are identified in each notebook; optional extensions can be explored after class.
 
-<a href="downloads/chapter-3-demo.ipynb" download>Download Chapter 3 notebook (.ipynb)</a>
+Choose **View** to read a rendered notebook with its saved outputs, or **Download** to run it locally. A rendered page does not start Python: sliders and other kernel-dependent controls need a running notebook. Saved results are examples, not a substitute for rerunning code when you change inputs.
+
+## Environment and data
+
+For the repository, run `uv sync --locked` from its root, then `uv run --locked jupyter lab`. Open a demo under `book/` and select the repository environment as its kernel. Data paths support running from the repository root or `book/`.
+
+For a downloaded notebook, use a Python environment with the imports it requires and create a `data/` folder beside the notebook. Each demo’s **Setup and data** section identifies required files, dataset sources, and special requirements. The notebook download does not bundle datasets or pretrained weights. Repository datasets are under `book/data/`; consult the source links when obtaining data separately.
+
+Image demos use PyTorch and torchvision and may download pretrained weights on first run. Chapter 4’s sliders use Panel; Chapter 13’s 3D plot uses Plotly. Chapters 4, 13, and 20 need additional packages not currently declared in the repository environment: `panel`, `plotly`, and `lifelines`, respectively. Install the relevant package into your notebook environment before running that demo. Image processing and large searches may take longer than the surrounding discussion.
+
+## Foundations and Supervised Learning
+
+| Chapter and activity | What you will investigate | Open |
+|---|---|---|
+| [Chapter 3](book/03_ml-fundamentals.ipynb): ML fundamentals | Investigate training versus held-out performance, model complexity, and cross-validation. | [View](book/demo-chapter-03-ml-fundamentals.ipynb) · [Setup](book/demo-chapter-03-ml-fundamentals.ipynb#setup-and-data) · <a href="downloads/demo-chapter-03-ml-fundamentals.ipynb" download>Download</a> |
+| [Chapter 4](book/04_kNNs-SVM-RBF.ipynb): Decision boundaries and image similarity | Explore decision boundaries and how image representations affect nearest neighbours. | [View](book/demo-chapter-04-decision-boundaries-knn.ipynb) · [Setup](book/demo-chapter-04-decision-boundaries-knn.ipynb#setup-and-data) · <a href="downloads/demo-chapter-04-decision-boundaries-knn.ipynb" download>Download</a> |
+| [Chapter 5–6](book/05_preprocessing-pipelines.ipynb): Preprocessing mixed data | Build a pipeline for missing values, numeric and categorical features, and text. | [View](book/demo-chapter-05-06-preprocessing.ipynb) · [Setup](book/demo-chapter-05-06-preprocessing.ipynb#setup-and-data) · <a href="downloads/demo-chapter-05-06-preprocessing.ipynb" download>Download</a> |
+| [Chapter 7](book/07_linear-models.ipynb): Interpreting sentiment classifiers | Investigate regularization and explain sentiment predictions using word coefficients. | [View](book/demo-chapter-07-linear-models.ipynb) · [Setup](book/demo-chapter-07-linear-models.ipynb#setup-and-data) · <a href="downloads/demo-chapter-07-linear-models.ipynb" download>Download</a> |
+| [Chapter 13](book/13_feature-engineering-selection.ipynb): Feature engineering and selection | Compare engineered representations and feature-selection workflows. | [View](book/demo-chapter-13-feature-engineering-selection.ipynb) · [Setup](book/demo-chapter-13-feature-engineering-selection.ipynb#setup-and-data) · <a href="downloads/demo-chapter-13-feature-engineering-selection.ipynb" download>Download</a> |
+
+## Unsupervised Learning
+
+| Chapter and activity | What you will investigate | Open |
+|---|---|---|
+| [Chapter 14](book/14_K-Means.ipynb): Clustering image representations | Compare image clusters formed from pixels and pretrained features. | [View](book/demo-chapter-14-k-means.ipynb) · [Setup](book/demo-chapter-14-k-means.ipynb#setup-and-data) · <a href="downloads/demo-chapter-14-k-means.ipynb" download>Download</a> |
+| [Chapter 15](book/15_DBSCAN-hierarchical.ipynb): Comparing clustering methods | Compare K-means, DBSCAN, and hierarchical clustering, including noise assignments. | [View](book/demo-chapter-15-dbscan-hierarchical.ipynb) · [Setup](book/demo-chapter-15-dbscan-hierarchical.ipynb#setup-and-data) · <a href="downloads/demo-chapter-15-dbscan-hierarchical.ipynb" download>Download</a> |
+
+## Working with Different Types of Data
+
+| Chapter and activity | What you will investigate | Open |
+|---|---|---|
+| [Chapter 16](book/16_recommender-systems.ipynb): Recommending movies | Construct a utility matrix, compare rating predictors, and inspect recommendations. | [View](book/demo-chapter-16-recommender-systems.ipynb) · [Setup](book/demo-chapter-16-recommender-systems.ipynb#setup-and-data) · <a href="downloads/demo-chapter-16-recommender-systems.ipynb" download>Download</a> |
+| [Chapter 17](book/17_intro_to_computer-vision.ipynb): Using pretrained image models | Use a pretrained classifier and train a new classifier on frozen image features. | [View](book/demo-chapter-17-transfer-learning.ipynb) · [Setup](book/demo-chapter-17-transfer-learning.ipynb#setup-and-data) · <a href="downloads/demo-chapter-17-transfer-learning.ipynb" download>Download</a> |
+| [Chapter 19](book/19_time-series.ipynb): Rain in Australia | Investigate multiple time series, calendar and lag features, and time-aware validation. | [View](book/demo-chapter-19-time-series.ipynb) · [Setup](book/demo-chapter-19-time-series.ipynb#setup-and-data) · <a href="downloads/demo-chapter-19-time-series.ipynb" download>Download</a> |
+| [Chapter 20](book/20_survival-analysis.ipynb): Customer retention with survival analysis | Interpret censoring, Kaplan–Meier curves, and a Cox model for customer retention. | [View](book/demo-chapter-20-survival-analysis.ipynb) · [Setup](book/demo-chapter-20-survival-analysis.ipynb#setup-and-data) · <a href="downloads/demo-chapter-20-survival-analysis.ipynb" download>Download</a> |
+
+## Responsible ML Practice
+
+| Chapter and activity | What you will investigate | Open |
+|---|---|---|
+| [Chapter 22](book/22_ethics.ipynb): Auditing an income classifier | Compare group metrics, examine removing a sensitive feature, and critique a proposed lending use. | [View](book/demo-chapter-22-ethics.ipynb) · [Setup](book/demo-chapter-22-ethics.ipynb#setup-and-data) · <a href="downloads/demo-chapter-22-ethics.ipynb" download>Download</a> |
+
