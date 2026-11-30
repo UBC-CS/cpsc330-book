@@ -1,6 +1,8 @@
 project:
   type: website
   output-dir: _book
+  pre-render:
+    - python3 scripts/prepare-demo-downloads.py
   # Render published material only; other notebooks remain drafts.
   render:
     - index.qmd
@@ -28,10 +30,18 @@ project:
     - book/21_communication.ipynb    
     - book/22_ethics.ipynb
     - book/20_survival-analysis.ipynb
-    - book/chapter-03-ml-fundamentals-demo.ipynb
-    - book/chapter-04-decision-boundaries-KNN-demo.ipynb
-    - book/chapter-05-06-preprocessing-demo.ipynb
-    - book/chapter-19-time-series-demo.ipynb
+    - book/demo-chapter-03-ml-fundamentals.ipynb
+    - book/demo-chapter-04-decision-boundaries-knn.ipynb
+    - book/demo-chapter-05-06-preprocessing.ipynb
+    - book/demo-chapter-07-linear-models.ipynb
+    - book/demo-chapter-13-feature-engineering-selection.ipynb
+    - book/demo-chapter-14-k-means.ipynb
+    - book/demo-chapter-15-dbscan-hierarchical.ipynb
+    - book/demo-chapter-16-recommender-systems.ipynb
+    - book/demo-chapter-17-transfer-learning.ipynb
+    - book/demo-chapter-19-time-series.ipynb
+    - book/demo-chapter-20-survival-analysis.ipynb
+    - book/demo-chapter-22-ethics.ipynb
 
 website:
   title: "CPSC 330: Applied Machine Learning"
@@ -73,7 +83,7 @@ website:
             - book/12_feat-importances.ipynb
             - book/13_feature-engineering-selection.ipynb
         # Add further sections when their first chapters are ready.
-        - section: Unsupervised Learning and Recommendation
+        - section: Unsupervised Learning
           contents:
             - book/14_K-Means.ipynb
             - book/15_DBSCAN-hierarchical.ipynb
@@ -96,10 +106,27 @@ website:
       logo: "book/img/UBC-CS-logo.png"
       contents:
         - demos.qmd
-        - book/chapter-03-ml-fundamentals-demo.ipynb
-        - book/chapter-04-decision-boundaries-KNN-demo.ipynb
-        - book/chapter-05-06-preprocessing-demo.ipynb
-        - book/chapter-19-time-series-demo.ipynb
+        - section: Foundations and Supervised Learning
+          contents:
+            - book/demo-chapter-03-ml-fundamentals.ipynb
+            - book/demo-chapter-04-decision-boundaries-knn.ipynb
+            - book/demo-chapter-05-06-preprocessing.ipynb
+            - book/demo-chapter-07-linear-models.ipynb
+            - book/demo-chapter-13-feature-engineering-selection.ipynb
+        - section: Unsupervised Learning
+          contents:
+            - book/demo-chapter-14-k-means.ipynb
+            - book/demo-chapter-15-dbscan-hierarchical.ipynb
+        - section: Working with Different Types of Data
+          contents:
+            - book/demo-chapter-16-recommender-systems.ipynb
+            - book/demo-chapter-17-transfer-learning.ipynb
+            - book/demo-chapter-19-time-series.ipynb
+            - book/demo-chapter-20-survival-analysis.ipynb
+        - section: Responsible ML Practice
+          contents:
+            - book/demo-chapter-22-ethics.ipynb
+
 format:
   html:
     theme: cosmo
