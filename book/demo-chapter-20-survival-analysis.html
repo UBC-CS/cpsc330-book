@@ -1,0 +1,2236 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.11.9">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+
+<title>Chapter 20 demo: Customer retention with survival analysis – CPSC 330: Applied Machine Learning</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+</style>
+
+
+<script src="https://cdn.jsdelivr.net/npm/jquery@3.5.1/dist/jquery.min.js" integrity="sha384-ZvpUoO/+PpLXR1lu4jmpXWu80pZlYUAfxl5NsBMWOEPSjUn/6Z/hRTt8+pR6L4N2" crossorigin="anonymous"></script><script src="../site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="../site_libs/quarto-nav/headroom.min.js"></script>
+<script src="../site_libs/clipboard/clipboard.min.js"></script>
+<script src="../site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="../site_libs/quarto-search/fuse.min.js"></script>
+<script src="../site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="../">
+<link href="../book/demo-chapter-22-ethics.html" rel="next">
+<link href="../book/demo-chapter-19-time-series.html" rel="prev">
+<link href="../book/img/UBC-CS-logo.png" rel="icon" type="image/png">
+<script src="../site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="../site_libs/quarto-html/scrollable-regions/scrollable-regions.js" type="module"></script>
+<script src="../site_libs/quarto-html/popper.min.js"></script>
+<script src="../site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="../site_libs/quarto-html/anchor.min.js"></script>
+<link href="../site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="../site_libs/quarto-html/quarto-syntax-highlighting-63b5708e65d6cd79cd7618c58d0c21e7.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="../site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="../site_libs/bootstrap/bootstrap-b0411c18390e2402e0b3261b63c4bf0b.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "navbar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "end",
+  "type": "overlay",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "No results",
+    "search-matching-documents-text": "matching documents",
+    "search-copy-link-title": "Copy link to search",
+    "search-hide-matches-text": "Hide additional matches",
+    "search-more-match-text": "more match in this document",
+    "search-more-matches-text": "more matches in this document",
+    "search-clear-button-title": "Clear",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancel",
+    "search-submit-button-title": "Submit",
+    "search-label": "Search"
+  }
+}</script>
+<style>html{ scroll-behavior: smooth; }</style>
+<script src="https://cdn.jsdelivr.net/npm/requirejs@2.3.6/require.min.js" integrity="sha384-c9c+LnTbwQ3aujuU7ULEPVvgLs+Fn6fJUvIGTsuu1ZcCf11fiEubah0ttpca4ntM sha384-6V1/AdqZRWk1KAlWbKBlGhN7VG4iE/yAZcO6NZPMF8od0vukrvr0tg4qY6NSrItx" crossorigin="anonymous"></script>
+
+<script type="application/javascript">define('jquery', [],function() {return window.jQuery;})</script>
+
+  <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
+  <script defer="" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-chtml.js" type="text/javascript"></script>
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN" && texText && texText.data) {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
+
+<link rel="stylesheet" href="../style.css">
+</head>
+
+<body class="nav-sidebar floating nav-fixed quarto-light"><a id="quarto-skip-link" class="visually-hidden-focusable" href="#quarto-document-content">Skip to main content</a>
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+    <nav class="navbar navbar-expand-lg " data-bs-theme="dark" aria-label="Site">
+      <div class="navbar-container container-fluid">
+      <div class="navbar-brand-container mx-auto">
+    <a class="navbar-brand" href="../index.html">
+    <span class="navbar-title">CPSC 330: Applied Machine Learning</span>
+    </a>
+  </div>
+          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" aria-expanded="false" aria-label="Toggle navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+  <span class="navbar-toggler-icon"></span>
+</button>
+          <div class="collapse navbar-collapse" id="navbarCollapse">
+            <ul class="navbar-nav navbar-nav-scroll me-auto">
+  <li class="nav-item">
+    <a class="nav-link" href="../index.html"> 
+<span class="menu-text">Book</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link active" href="../demos.html" aria-current="page"> 
+<span class="menu-text">Demos</span></a>
+  </li>  
+</ul>
+          </div> <!-- /navcollapse -->
+            <div class="quarto-navbar-tools">
+  <a href="" class="quarto-reader-toggle quarto-navigation-tool px-1" onclick="window.quartoToggleReader(); return false;" title="Toggle reader mode">
+  <div class="quarto-reader-toggle-btn">
+  <i class="bi"></i>
+  </div>
+</a>
+</div>
+            <div id="quarto-search" class="" title="Search"></div>
+      </div> <!-- /container-fluid -->
+    </nav>
+  <nav class="quarto-secondary-nav" aria-label="Toolbar">
+    <div class="container-fluid d-flex">
+      <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+        <i class="bi bi-layout-text-sidebar-reverse"></i>
+      </button>
+        <nav class="quarto-page-breadcrumbs" aria-label="Breadcrumbs"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../book/demo-chapter-16-recommender-systems.html">Working with Different Types of Data</a></li><li class="breadcrumb-item"><a href="../book/demo-chapter-20-survival-analysis.html">Chapter 20 demo: Customer retention with survival analysis</a></li></ol></nav>
+        <a class="flex-grow-1" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
+        </a>
+    </div>
+  </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article page-navbar">
+<!-- sidebar -->
+  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation floating overflow-auto" aria-label="Section">
+    <div class="pt-lg-2 mt-2 text-left sidebar-header sidebar-header-stacked">
+      <a href="../index.html" class="sidebar-logo-link">
+      <img src="../book/img/UBC-CS-logo.png" alt="" class="sidebar-logo light-content py-0 d-lg-inline d-none">
+      <img src="../book/img/UBC-CS-logo.png" alt="" class="sidebar-logo dark-content py-0 d-lg-inline d-none">
+      </a>
+      </div>
+    <div class="sidebar-menu-container"> 
+    <ul class="list-unstyled mt-1">
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../demos.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Class demos</span></a>
+  </div>
+</li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" aria-controls="quarto-sidebar-section-1" aria-expanded="false">
+ <span class="menu-text" id="quarto-sidebar-section-1-label">Foundations and Supervised Learning</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-1" aria-labelledby="quarto-sidebar-section-1-label" class="collapse list-unstyled sidebar-section depth1 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../book/demo-chapter-03-ml-fundamentals.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Chapter 3 demo: ML fundamentals</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../book/demo-chapter-04-decision-boundaries-knn.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Chapter 4 demo: Decision boundaries and image similarity</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../book/demo-chapter-05-06-preprocessing.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Chapter 5–6 demo: Preprocessing mixed data</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../book/demo-chapter-07-linear-models.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Chapter 7 demo: Interpreting sentiment classifiers</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../book/demo-chapter-13-feature-engineering-selection.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Chapter 13 demo: Feature engineering and selection</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" aria-controls="quarto-sidebar-section-2" aria-expanded="false">
+ <span class="menu-text" id="quarto-sidebar-section-2-label">Unsupervised Learning</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-2" aria-labelledby="quarto-sidebar-section-2-label" class="collapse list-unstyled sidebar-section depth1 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../book/demo-chapter-14-k-means.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Chapter 14 demo: Clustering image representations</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../book/demo-chapter-15-dbscan-hierarchical.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Chapter 15 demo: Comparing clustering methods</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-3" aria-controls="quarto-sidebar-section-3" aria-expanded="true">
+ <span class="menu-text" id="quarto-sidebar-section-3-label">Working with Different Types of Data</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-3" aria-labelledby="quarto-sidebar-section-3-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../book/demo-chapter-16-recommender-systems.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Chapter 16 demo: Recommending movies</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../book/demo-chapter-17-transfer-learning.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Chapter 17 demo: Using pretrained image models</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../book/demo-chapter-19-time-series.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Chapter 19 demo: Rain in Australia</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../book/demo-chapter-20-survival-analysis.html" class="sidebar-item-text sidebar-link active">
+ <span class="menu-text">Chapter 20 demo: Customer retention with survival analysis</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-4" aria-controls="quarto-sidebar-section-4" aria-expanded="false">
+ <span class="menu-text" id="quarto-sidebar-section-4-label">Responsible ML Practice</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-4" aria-labelledby="quarto-sidebar-section-4-label" class="collapse list-unstyled sidebar-section depth1 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../book/demo-chapter-22-ethics.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Chapter 22 demo: Auditing an income classifier</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+    </ul>
+    </div>
+</nav>
+<div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" aria-labelledby="toc-title" class="toc-active">
+    <h2 id="toc-title">On this page</h2>
+   
+  <ul>
+  <li><a href="#setup-and-data" id="toc-setup-and-data" class="nav-link active" data-scroll-target="#setup-and-data">Setup and data</a></li>
+  <li><a href="#inspect-and-clean-the-data" id="toc-inspect-and-clean-the-data" class="nav-link" data-scroll-target="#inspect-and-clean-the-data">1. Inspect and clean the data</a></li>
+  <li><a href="#estimate-overall-retention-with-kaplanmeier" id="toc-estimate-overall-retention-with-kaplanmeier" class="nav-link" data-scroll-target="#estimate-overall-retention-with-kaplanmeier">2. Estimate overall retention with Kaplan–Meier</a></li>
+  <li><a href="#compare-contract-types" id="toc-compare-contract-types" class="nav-link" data-scroll-target="#compare-contract-types">3. Compare contract types</a></li>
+  <li><a href="#adjust-for-several-features-with-a-cox-model" id="toc-adjust-for-several-features-with-a-cox-model" class="nav-link" data-scroll-target="#adjust-for-several-features-with-a-cox-model">4. Adjust for several features with a Cox model</a>
+  <ul>
+  <li><a href="#read-the-coefficients" id="toc-read-the-coefficients" class="nav-link" data-scroll-target="#read-the-coefficients">Read the coefficients</a></li>
+  </ul></li>
+  <li><a href="#compare-predicted-survival-curves-if-time-permits" id="toc-compare-predicted-survival-curves-if-time-permits" class="nav-link" data-scroll-target="#compare-predicted-survival-curves-if-time-permits">5. Compare predicted survival curves (if time permits)</a></li>
+  <li><a href="#main-demo-takeaways" id="toc-main-demo-takeaways" class="nav-link" data-scroll-target="#main-demo-takeaways">Main-demo takeaways</a></li>
+  <li><a href="#optional-a.-compare-online-security-among-internet-customers" id="toc-optional-a.-compare-online-security-among-internet-customers" class="nav-link" data-scroll-target="#optional-a.-compare-online-security-among-internet-customers">Optional A. Compare online security among internet customers</a></li>
+  <li><a href="#optional-b.-predict-remaining-retention-for-an-active-customer" id="toc-optional-b.-predict-remaining-retention-for-an-active-customer" class="nav-link" data-scroll-target="#optional-b.-predict-remaining-retention-for-an-active-customer">Optional B. Predict remaining retention for an active customer</a></li>
+  <li><a href="#optional-c.-evaluate-ranking-on-the-reserved-test-set" id="toc-optional-c.-evaluate-ranking-on-the-reserved-test-set" class="nav-link" data-scroll-target="#optional-c.-evaluate-ranking-on-the-reserved-test-set">Optional C. Evaluate ranking on the reserved test set</a></li>
+  <li><a href="#references" id="toc-references" class="nav-link" data-scroll-target="#references">References</a></li>
+  </ul>
+</nav>
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content" tabindex="-1">
+
+<header id="title-block-header" class="quarto-title-block default"><nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="Breadcrumbs"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../book/demo-chapter-16-recommender-systems.html">Working with Different Types of Data</a></li><li class="breadcrumb-item"><a href="../book/demo-chapter-20-survival-analysis.html">Chapter 20 demo: Customer retention with survival analysis</a></li></ol></nav>
+<div class="quarto-title">
+<h1 class="title">Chapter 20 demo: Customer retention with survival analysis</h1>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<p><a href="../book/20_survival-analysis.html">Read Chapter 20</a> · <a href="../downloads/demo-chapter-20-survival-analysis.ipynb" download="">Download notebook (.ipynb)</a></p>
+<p>Which customers leave earlier, and how could we use that information to prioritize retention efforts?</p>
+<p>We will inspect and clean customer data, estimate Kaplan–Meier survival curves, and interpret a Cox proportional hazards model using <strong>lifelines</strong>. We assume right censoring has already been covered in the slides.</p>
+<p><strong>Class route:</strong> Sections 1–4 are the core demo. Section 5 adds predicted curves if time permits; the remaining sections are optional exploration. There is no associated homework assignment.</p>
+<section id="setup-and-data" class="level2">
+<h2 class="anchored" data-anchor-id="setup-and-data">Setup and data</h2>
+<p>Interpret censoring, Kaplan–Meier curves, and a Cox model for customer retention.</p>
+<p>Run cells in order with the repository’s Python environment selected as the kernel. From the repository root, start Jupyter with <code>uv run --locked jupyter lab</code>, then open <code>book/demo-chapter-20-survival-analysis.ipynb</code>. Data paths work from either the repository root or <code>book/</code>. If using a downloaded notebook separately, place its required files in a <code>data/</code> folder beside it.</p>
+<p>Use <code>data/WA_Fn-UseC_-Telco-Customer-Churn.csv</code>. Source: <a href="https://www.kaggle.com/datasets/blastchar/telco-customer-churn">Telco Customer Churn</a>. This demo additionally requires <code>lifelines</code>, which is not currently listed in the repository environment. Install it into your notebook environment before running the example.</p>
+<p><strong>Class route:</strong> Sections 1–4 are the core activity. Predicted curves and the remaining sections are optional exploration. Review right censoring first.</p>
+<p>Pause at prediction and discussion questions before revealing results. Rendered pages show saved outputs; controls that depend on a running Python kernel require Jupyter. General environment and download guidance is on the <a href="../demos.html">Demos page</a>.</p>
+<div id="lecture20-002" class="cell" data-execution_count="1">
+<details class="code-fold">
+<summary>Show imports and setup</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> pathlib <span class="im">import</span> Path</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> matplotlib.pyplot <span class="im">as</span> plt</span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> pandas <span class="im">as</span> pd</span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> IPython.display <span class="im">import</span> display</span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> lifelines <span class="im">import</span> KaplanMeierFitter, CoxPHFitter</span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> lifelines.plotting <span class="im">import</span> add_at_risk_counts</span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> sklearn.compose <span class="im">import</span> ColumnTransformer</span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> sklearn.model_selection <span class="im">import</span> train_test_split</span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> sklearn.preprocessing <span class="im">import</span> FunctionTransformer, OneHotEncoder</span>
+<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a>plt.rcParams[<span class="st">"font.size"</span>] <span class="op">=</span> <span class="dv">12</span></span>
+<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a>DATA_DIR <span class="op">=</span> Path(<span class="st">"data"</span>) <span class="cf">if</span> Path(<span class="st">"data"</span>).is_dir() <span class="cf">else</span> Path(<span class="st">"book/data"</span>)</span>
+<span id="cb1-15"><a href="#cb1-15" aria-hidden="true" tabindex="-1"></a>DATA_PATH <span class="op">=</span> DATA_DIR <span class="op">/</span> <span class="st">"WA_Fn-UseC_-Telco-Customer-Churn.csv"</span></span>
+<span id="cb1-16"><a href="#cb1-16" aria-hidden="true" tabindex="-1"></a>RANDOM_STATE <span class="op">=</span> <span class="dv">123</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+</div>
+</section>
+<section id="inspect-and-clean-the-data" class="level2">
+<h2 class="anchored" data-anchor-id="inspect-and-clean-the-data">1. Inspect and clean the data</h2>
+<p>One row represents a customer. <code>tenure</code> is their observed time with the service, in months. <code>Churn = Yes</code> indicates an observed departure; <code>No</code> indicates right censoring at the snapshot.</p>
+<p>We reserve a test set for optional evaluation. All exploratory curves and model fitting below use the training set.</p>
+<div id="lecture20-004" class="cell" data-execution_count="2">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb2"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> <span class="kw">not</span> DATA_PATH.is_file():</span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>    <span class="cf">raise</span> <span class="pp">FileNotFoundError</span>(<span class="ss">f"Download the Telco CSV and place it at </span><span class="sc">{</span>DATA_PATH<span class="sc">.</span>resolve()<span class="sc">}</span><span class="ss">"</span>)</span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>raw <span class="op">=</span> pd.read_csv(DATA_PATH)</span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a>train_raw, test_raw <span class="op">=</span> train_test_split(</span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a>    raw, test_size<span class="op">=</span><span class="fl">0.25</span>, random_state<span class="op">=</span>RANDOM_STATE, stratify<span class="op">=</span>raw[<span class="st">"Churn"</span>]</span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a>display(train_raw.head())</span>
+<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a>train_raw.info()</span>
+<span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a>display(train_raw.isna().<span class="bu">sum</span>().rename(<span class="st">"missing values"</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display">
+<div>
+
+
+<table class="dataframe caption-top table table-sm table-striped small" data-border="1">
+<thead>
+<tr class="header">
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th">customerID</th>
+<th data-quarto-table-cell-role="th">gender</th>
+<th data-quarto-table-cell-role="th">SeniorCitizen</th>
+<th data-quarto-table-cell-role="th">Partner</th>
+<th data-quarto-table-cell-role="th">Dependents</th>
+<th data-quarto-table-cell-role="th">tenure</th>
+<th data-quarto-table-cell-role="th">PhoneService</th>
+<th data-quarto-table-cell-role="th">MultipleLines</th>
+<th data-quarto-table-cell-role="th">InternetService</th>
+<th data-quarto-table-cell-role="th">OnlineSecurity</th>
+<th data-quarto-table-cell-role="th">...</th>
+<th data-quarto-table-cell-role="th">DeviceProtection</th>
+<th data-quarto-table-cell-role="th">TechSupport</th>
+<th data-quarto-table-cell-role="th">StreamingTV</th>
+<th data-quarto-table-cell-role="th">StreamingMovies</th>
+<th data-quarto-table-cell-role="th">Contract</th>
+<th data-quarto-table-cell-role="th">PaperlessBilling</th>
+<th data-quarto-table-cell-role="th">PaymentMethod</th>
+<th data-quarto-table-cell-role="th">MonthlyCharges</th>
+<th data-quarto-table-cell-role="th">TotalCharges</th>
+<th data-quarto-table-cell-role="th">Churn</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">1487</th>
+<td>5035-PGZXH</td>
+<td>Female</td>
+<td>0</td>
+<td>No</td>
+<td>No</td>
+<td>56</td>
+<td>Yes</td>
+<td>Yes</td>
+<td>Fiber optic</td>
+<td>No</td>
+<td>...</td>
+<td>Yes</td>
+<td>No</td>
+<td>Yes</td>
+<td>Yes</td>
+<td>One year</td>
+<td>Yes</td>
+<td>Electronic check</td>
+<td>106.80</td>
+<td>5914.4</td>
+<td>No</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">1485</th>
+<td>9809-IMGCQ</td>
+<td>Male</td>
+<td>1</td>
+<td>No</td>
+<td>No</td>
+<td>22</td>
+<td>Yes</td>
+<td>Yes</td>
+<td>Fiber optic</td>
+<td>No</td>
+<td>...</td>
+<td>No</td>
+<td>No</td>
+<td>Yes</td>
+<td>Yes</td>
+<td>Month-to-month</td>
+<td>Yes</td>
+<td>Electronic check</td>
+<td>96.70</td>
+<td>2082.95</td>
+<td>Yes</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">4731</th>
+<td>8748-HFWBO</td>
+<td>Male</td>
+<td>0</td>
+<td>Yes</td>
+<td>Yes</td>
+<td>19</td>
+<td>Yes</td>
+<td>No</td>
+<td>No</td>
+<td>No internet service</td>
+<td>...</td>
+<td>No internet service</td>
+<td>No internet service</td>
+<td>No internet service</td>
+<td>No internet service</td>
+<td>One year</td>
+<td>No</td>
+<td>Mailed check</td>
+<td>19.90</td>
+<td>357.7</td>
+<td>No</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">5987</th>
+<td>1099-GODLO</td>
+<td>Female</td>
+<td>0</td>
+<td>Yes</td>
+<td>Yes</td>
+<td>1</td>
+<td>Yes</td>
+<td>No</td>
+<td>No</td>
+<td>No internet service</td>
+<td>...</td>
+<td>No internet service</td>
+<td>No internet service</td>
+<td>No internet service</td>
+<td>No internet service</td>
+<td>Two year</td>
+<td>No</td>
+<td>Mailed check</td>
+<td>20.35</td>
+<td>20.35</td>
+<td>No</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">5058</th>
+<td>1376-HHBDV</td>
+<td>Female</td>
+<td>0</td>
+<td>No</td>
+<td>No</td>
+<td>30</td>
+<td>Yes</td>
+<td>No</td>
+<td>DSL</td>
+<td>Yes</td>
+<td>...</td>
+<td>No</td>
+<td>No</td>
+<td>No</td>
+<td>No</td>
+<td>Month-to-month</td>
+<td>Yes</td>
+<td>Mailed check</td>
+<td>48.80</td>
+<td>1536.75</td>
+<td>No</td>
+</tr>
+</tbody>
+</table>
+
+<p>5 rows × 21 columns</p>
+</div>
+</div>
+<div class="cell-output cell-output-stdout">
+<pre><code>&lt;class 'pandas.core.frame.DataFrame'&gt;
+Index: 5282 entries, 1487 to 5298
+Data columns (total 21 columns):
+ #   Column            Non-Null Count  Dtype  
+---  ------            --------------  -----  
+ 0   customerID        5282 non-null   object 
+ 1   gender            5282 non-null   object 
+ 2   SeniorCitizen     5282 non-null   int64  
+ 3   Partner           5282 non-null   object 
+ 4   Dependents        5282 non-null   object 
+ 5   tenure            5282 non-null   int64  
+ 6   PhoneService      5282 non-null   object 
+ 7   MultipleLines     5282 non-null   object 
+ 8   InternetService   5282 non-null   object 
+ 9   OnlineSecurity    5282 non-null   object 
+ 10  OnlineBackup      5282 non-null   object 
+ 11  DeviceProtection  5282 non-null   object 
+ 12  TechSupport       5282 non-null   object 
+ 13  StreamingTV       5282 non-null   object 
+ 14  StreamingMovies   5282 non-null   object 
+ 15  Contract          5282 non-null   object 
+ 16  PaperlessBilling  5282 non-null   object 
+ 17  PaymentMethod     5282 non-null   object 
+ 18  MonthlyCharges    5282 non-null   float64
+ 19  TotalCharges      5282 non-null   object 
+ 20  Churn             5282 non-null   object 
+dtypes: float64(1), int64(2), object(18)
+memory usage: 907.8+ KB</code></pre>
+</div>
+<div class="cell-output cell-output-display">
+<pre><code>customerID          0
+gender              0
+SeniorCitizen       0
+Partner             0
+Dependents          0
+tenure              0
+PhoneService        0
+MultipleLines       0
+InternetService     0
+OnlineSecurity      0
+OnlineBackup        0
+DeviceProtection    0
+TechSupport         0
+StreamingTV         0
+StreamingMovies     0
+Contract            0
+PaperlessBilling    0
+PaymentMethod       0
+MonthlyCharges      0
+TotalCharges        0
+Churn               0
+Name: missing values, dtype: int64</code></pre>
+</div>
+</div>
+<p><strong>Predict:</strong> Does zero missing values mean every column is ready for modeling? Why is <code>TotalCharges</code> stored as text?</p>
+<div id="lecture20-006" class="cell" data-execution_count="3">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb5"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Catch the conversion error so running the whole notebook remains possible.</span></span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a><span class="cf">try</span>:</span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>    train_raw[<span class="st">"TotalCharges"</span>].astype(<span class="bu">float</span>)</span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a><span class="cf">except</span> <span class="pp">ValueError</span> <span class="im">as</span> error:</span>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(error)</span>
+<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a><span class="co"># Ordinary printing can hide a blank string; repr makes whitespace visible.</span></span>
+<span id="cb5-8"><a href="#cb5-8" aria-hidden="true" tabindex="-1"></a>charges_text <span class="op">=</span> train_raw[<span class="st">"TotalCharges"</span>].astype(<span class="st">"string"</span>)</span>
+<span id="cb5-9"><a href="#cb5-9" aria-hidden="true" tabindex="-1"></a>blank_charges <span class="op">=</span> charges_text.<span class="bu">str</span>.strip().eq(<span class="st">""</span>)</span>
+<span id="cb5-10"><a href="#cb5-10" aria-hidden="true" tabindex="-1"></a>display(charges_text.loc[blank_charges].<span class="bu">map</span>(<span class="bu">repr</span>).rename(<span class="st">"visible representation"</span>))</span>
+<span id="cb5-11"><a href="#cb5-11" aria-hidden="true" tabindex="-1"></a>display(train_raw.loc[blank_charges, [<span class="st">"tenure"</span>, <span class="st">"MonthlyCharges"</span>, <span class="st">"TotalCharges"</span>, <span class="st">"Churn"</span>]])</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>could not convert string to float: ' '</code></pre>
+</div>
+<div class="cell-output cell-output-display">
+<pre><code>1082    ' '
+6754    ' '
+1340    ' '
+5218    ' '
+488     ' '
+4380    ' '
+6670    ' '
+753     ' '
+Name: visible representation, dtype: object</code></pre>
+</div>
+<div class="cell-output cell-output-display">
+<div>
+
+
+<table class="dataframe caption-top table table-sm table-striped small" data-border="1">
+<thead>
+<tr class="header">
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th">tenure</th>
+<th data-quarto-table-cell-role="th">MonthlyCharges</th>
+<th data-quarto-table-cell-role="th">TotalCharges</th>
+<th data-quarto-table-cell-role="th">Churn</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">1082</th>
+<td>0</td>
+<td>25.75</td>
+<td></td>
+<td>No</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">6754</th>
+<td>0</td>
+<td>61.90</td>
+<td></td>
+<td>No</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">1340</th>
+<td>0</td>
+<td>56.05</td>
+<td></td>
+<td>No</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">5218</th>
+<td>0</td>
+<td>19.70</td>
+<td></td>
+<td>No</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">488</th>
+<td>0</td>
+<td>52.55</td>
+<td></td>
+<td>No</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">4380</th>
+<td>0</td>
+<td>20.00</td>
+<td></td>
+<td>No</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">6670</th>
+<td>0</td>
+<td>73.35</td>
+<td></td>
+<td>No</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">753</th>
+<td>0</td>
+<td>20.25</td>
+<td></td>
+<td>No</td>
+</tr>
+</tbody>
+</table>
+
+</div>
+</div>
+</div>
+<details>
+<summary>
+Reveal explanation
+</summary>
+<p>Whitespace is a string value, so <code>isna()</code> does not count it as missing. Inspect the affected rows before deciding what missing means: do they have zero tenure, suggesting no accumulated bill yet? That is a hypothesis to check, rather than a reason to blindly replace every missing charge with zero.</p>
+</details>
+<p>Next, we clean <code>TotalCharges</code> and create an <strong><code>event</code> column</strong> for <code>lifelines</code>:</p>
+<ul>
+<li><strong>1 = churn was observed</strong> (<code>Churn = Yes</code>). The recorded tenure ends with the customer leaving.</li>
+<li><strong>0 = churn was not observed</strong> (<code>Churn = No</code>). We know the customer stayed for their recorded tenure, but do not know when they will eventually leave.</li>
+</ul>
+<p>This is the numeric event indicator expected by <code>event_observed</code> in Kaplan–Meier and <code>event_col</code> in the Cox model. The package also accepts boolean values; 0 and 1 make the mapping easy to inspect. Crucially, <strong>0 does not mean “this customer will never churn.”</strong></p>
+<div id="lecture20-008" class="cell" data-execution_count="4">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb8"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> clean_customers(frame):</span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a>    cleaned <span class="op">=</span> frame.copy()</span>
+<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a>    <span class="co"># Strip whitespace, mark empty strings as missing, then require numeric values.</span></span>
+<span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a>    charges <span class="op">=</span> cleaned[<span class="st">"TotalCharges"</span>].astype(<span class="st">"string"</span>).<span class="bu">str</span>.strip().replace(<span class="st">""</span>, pd.NA)</span>
+<span id="cb8-5"><a href="#cb8-5" aria-hidden="true" tabindex="-1"></a>    cleaned[<span class="st">"TotalCharges"</span>] <span class="op">=</span> pd.to_numeric(charges, errors<span class="op">=</span><span class="st">"raise"</span>)</span>
+<span id="cb8-6"><a href="#cb8-6" aria-hidden="true" tabindex="-1"></a>    <span class="co"># lifelines needs to know whether the event was observed (1) or censored (0).</span></span>
+<span id="cb8-7"><a href="#cb8-7" aria-hidden="true" tabindex="-1"></a>    cleaned[<span class="st">"event"</span>] <span class="op">=</span> cleaned[<span class="st">"Churn"</span>].<span class="bu">map</span>({<span class="st">"Yes"</span>: <span class="dv">1</span>, <span class="st">"No"</span>: <span class="dv">0</span>})</span>
+<span id="cb8-8"><a href="#cb8-8" aria-hidden="true" tabindex="-1"></a>    <span class="cf">assert</span> cleaned[<span class="st">"event"</span>].notna().<span class="bu">all</span>(), <span class="st">"Unexpected Churn label"</span></span>
+<span id="cb8-9"><a href="#cb8-9" aria-hidden="true" tabindex="-1"></a>    <span class="cf">assert</span> cleaned[<span class="st">"tenure"</span>].notna().<span class="bu">all</span>() <span class="kw">and</span> cleaned[<span class="st">"tenure"</span>].ge(<span class="dv">0</span>).<span class="bu">all</span>()</span>
+<span id="cb8-10"><a href="#cb8-10" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> cleaned</span>
+<span id="cb8-11"><a href="#cb8-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-12"><a href="#cb8-12" aria-hidden="true" tabindex="-1"></a>train <span class="op">=</span> clean_customers(train_raw)</span>
+<span id="cb8-13"><a href="#cb8-13" aria-hidden="true" tabindex="-1"></a>test <span class="op">=</span> clean_customers(test_raw)</span>
+<span id="cb8-14"><a href="#cb8-14" aria-hidden="true" tabindex="-1"></a>display(train[[<span class="st">"TotalCharges"</span>, <span class="st">"tenure"</span>, <span class="st">"event"</span>]].dtypes)</span>
+<span id="cb8-15"><a href="#cb8-15" aria-hidden="true" tabindex="-1"></a>display(train[<span class="st">"TotalCharges"</span>].isna().value_counts().rename(<span class="st">"customers"</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display">
+<pre><code>TotalCharges    Float64
+tenure            int64
+event             int64
+dtype: object</code></pre>
+</div>
+<div class="cell-output cell-output-display">
+<pre><code>TotalCharges
+False    5274
+True        8
+Name: customers, dtype: int64</code></pre>
+</div>
+</div>
+<p>After all this preprocessing, <strong>we are going to exclude <code>TotalCharges</code> from our survival model!</strong> Why?</p>
+<p>We want to model time <strong>from joining to churn</strong>, but <code>TotalCharges</code> grows as a customer stays. The recorded total is from the end of their observed time, not from signup. It therefore contains information accumulated during the very period we are trying to model. A large total may simply tell us that the customer has already stayed a long time.</p>
+<p>Cleaning the column was still useful: it showed us how whitespace can hide missing values. But a clean column is not automatically a suitable predictor. Since we exclude <code>TotalCharges</code>, we do not need to fill its missing values for this model.</p>
+<p>We also exclude <code>customerID</code>. We keep <code>tenure</code> and <code>event</code> to tell <code>lifelines</code> how long each customer was observed and whether they churned; these are not predictors.</p>
+<p><strong>Discuss:</strong> Could <code>TotalCharges</code> ever be useful for predicting churn?</p>
+<details>
+<summary>
+Reveal explanation
+</summary>
+<p>Yes. At a defined prediction time, such as month 12, charges accumulated <strong>up to month 12</strong> could help predict subsequent churn among customers still active then. That is a different task, requiring data available at that time and an appropriate follow-up design. With a billing history, we could also consider a model that allows customer features to change over time.</p>
+<p>Contract, internet service, and monthly charges are also recorded at the snapshot. For this teaching example we treat them as fixed characteristics. Before using this model in practice, we would need to check whether these features changed and obtain their earlier values where needed.</p>
+</details>
+<div id="62beed40-5b2b-4544-a11c-dd0d91daaa3d" class="cell" data-execution_count="5">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb11"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a>train</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display" data-execution_count="5">
+<div>
+
+
+<table class="dataframe caption-top table table-sm table-striped small" data-border="1">
+<thead>
+<tr class="header">
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th">customerID</th>
+<th data-quarto-table-cell-role="th">gender</th>
+<th data-quarto-table-cell-role="th">SeniorCitizen</th>
+<th data-quarto-table-cell-role="th">Partner</th>
+<th data-quarto-table-cell-role="th">Dependents</th>
+<th data-quarto-table-cell-role="th">tenure</th>
+<th data-quarto-table-cell-role="th">PhoneService</th>
+<th data-quarto-table-cell-role="th">MultipleLines</th>
+<th data-quarto-table-cell-role="th">InternetService</th>
+<th data-quarto-table-cell-role="th">OnlineSecurity</th>
+<th data-quarto-table-cell-role="th">...</th>
+<th data-quarto-table-cell-role="th">TechSupport</th>
+<th data-quarto-table-cell-role="th">StreamingTV</th>
+<th data-quarto-table-cell-role="th">StreamingMovies</th>
+<th data-quarto-table-cell-role="th">Contract</th>
+<th data-quarto-table-cell-role="th">PaperlessBilling</th>
+<th data-quarto-table-cell-role="th">PaymentMethod</th>
+<th data-quarto-table-cell-role="th">MonthlyCharges</th>
+<th data-quarto-table-cell-role="th">TotalCharges</th>
+<th data-quarto-table-cell-role="th">Churn</th>
+<th data-quarto-table-cell-role="th">event</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">1487</th>
+<td>5035-PGZXH</td>
+<td>Female</td>
+<td>0</td>
+<td>No</td>
+<td>No</td>
+<td>56</td>
+<td>Yes</td>
+<td>Yes</td>
+<td>Fiber optic</td>
+<td>No</td>
+<td>...</td>
+<td>No</td>
+<td>Yes</td>
+<td>Yes</td>
+<td>One year</td>
+<td>Yes</td>
+<td>Electronic check</td>
+<td>106.80</td>
+<td>5914.4</td>
+<td>No</td>
+<td>0</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">1485</th>
+<td>9809-IMGCQ</td>
+<td>Male</td>
+<td>1</td>
+<td>No</td>
+<td>No</td>
+<td>22</td>
+<td>Yes</td>
+<td>Yes</td>
+<td>Fiber optic</td>
+<td>No</td>
+<td>...</td>
+<td>No</td>
+<td>Yes</td>
+<td>Yes</td>
+<td>Month-to-month</td>
+<td>Yes</td>
+<td>Electronic check</td>
+<td>96.70</td>
+<td>2082.95</td>
+<td>Yes</td>
+<td>1</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">4731</th>
+<td>8748-HFWBO</td>
+<td>Male</td>
+<td>0</td>
+<td>Yes</td>
+<td>Yes</td>
+<td>19</td>
+<td>Yes</td>
+<td>No</td>
+<td>No</td>
+<td>No internet service</td>
+<td>...</td>
+<td>No internet service</td>
+<td>No internet service</td>
+<td>No internet service</td>
+<td>One year</td>
+<td>No</td>
+<td>Mailed check</td>
+<td>19.90</td>
+<td>357.7</td>
+<td>No</td>
+<td>0</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">5987</th>
+<td>1099-GODLO</td>
+<td>Female</td>
+<td>0</td>
+<td>Yes</td>
+<td>Yes</td>
+<td>1</td>
+<td>Yes</td>
+<td>No</td>
+<td>No</td>
+<td>No internet service</td>
+<td>...</td>
+<td>No internet service</td>
+<td>No internet service</td>
+<td>No internet service</td>
+<td>Two year</td>
+<td>No</td>
+<td>Mailed check</td>
+<td>20.35</td>
+<td>20.35</td>
+<td>No</td>
+<td>0</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">5058</th>
+<td>1376-HHBDV</td>
+<td>Female</td>
+<td>0</td>
+<td>No</td>
+<td>No</td>
+<td>30</td>
+<td>Yes</td>
+<td>No</td>
+<td>DSL</td>
+<td>Yes</td>
+<td>...</td>
+<td>No</td>
+<td>No</td>
+<td>No</td>
+<td>Month-to-month</td>
+<td>Yes</td>
+<td>Mailed check</td>
+<td>48.80</td>
+<td>1536.75</td>
+<td>No</td>
+<td>0</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">...</th>
+<td>...</td>
+<td>...</td>
+<td>...</td>
+<td>...</td>
+<td>...</td>
+<td>...</td>
+<td>...</td>
+<td>...</td>
+<td>...</td>
+<td>...</td>
+<td>...</td>
+<td>...</td>
+<td>...</td>
+<td>...</td>
+<td>...</td>
+<td>...</td>
+<td>...</td>
+<td>...</td>
+<td>...</td>
+<td>...</td>
+<td>...</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">2873</th>
+<td>0148-DCDOS</td>
+<td>Male</td>
+<td>0</td>
+<td>No</td>
+<td>No</td>
+<td>25</td>
+<td>Yes</td>
+<td>Yes</td>
+<td>Fiber optic</td>
+<td>No</td>
+<td>...</td>
+<td>No</td>
+<td>Yes</td>
+<td>Yes</td>
+<td>Month-to-month</td>
+<td>Yes</td>
+<td>Bank transfer (automatic)</td>
+<td>94.70</td>
+<td>2362.1</td>
+<td>Yes</td>
+<td>1</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">4935</th>
+<td>4584-LBNMK</td>
+<td>Male</td>
+<td>1</td>
+<td>Yes</td>
+<td>No</td>
+<td>45</td>
+<td>Yes</td>
+<td>Yes</td>
+<td>No</td>
+<td>No internet service</td>
+<td>...</td>
+<td>No internet service</td>
+<td>No internet service</td>
+<td>No internet service</td>
+<td>One year</td>
+<td>No</td>
+<td>Credit card (automatic)</td>
+<td>24.70</td>
+<td>1174.35</td>
+<td>No</td>
+<td>0</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">6883</th>
+<td>2133-TSRRM</td>
+<td>Female</td>
+<td>0</td>
+<td>No</td>
+<td>Yes</td>
+<td>34</td>
+<td>Yes</td>
+<td>No</td>
+<td>Fiber optic</td>
+<td>Yes</td>
+<td>...</td>
+<td>No</td>
+<td>Yes</td>
+<td>Yes</td>
+<td>Month-to-month</td>
+<td>Yes</td>
+<td>Bank transfer (automatic)</td>
+<td>105.35</td>
+<td>3688.6</td>
+<td>No</td>
+<td>0</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">6395</th>
+<td>3058-HJCUY</td>
+<td>Male</td>
+<td>0</td>
+<td>Yes</td>
+<td>Yes</td>
+<td>41</td>
+<td>Yes</td>
+<td>Yes</td>
+<td>Fiber optic</td>
+<td>No</td>
+<td>...</td>
+<td>Yes</td>
+<td>Yes</td>
+<td>Yes</td>
+<td>One year</td>
+<td>Yes</td>
+<td>Electronic check</td>
+<td>102.60</td>
+<td>4213.35</td>
+<td>Yes</td>
+<td>1</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">5298</th>
+<td>5647-FXOTP</td>
+<td>Female</td>
+<td>1</td>
+<td>Yes</td>
+<td>No</td>
+<td>60</td>
+<td>Yes</td>
+<td>Yes</td>
+<td>Fiber optic</td>
+<td>No</td>
+<td>...</td>
+<td>No</td>
+<td>Yes</td>
+<td>Yes</td>
+<td>Month-to-month</td>
+<td>Yes</td>
+<td>Electronic check</td>
+<td>105.90</td>
+<td>6401.25</td>
+<td>No</td>
+<td>0</td>
+</tr>
+</tbody>
+</table>
+
+<p>5282 rows × 22 columns</p>
+</div>
+</div>
+</div>
+</section>
+<section id="estimate-overall-retention-with-kaplanmeier" class="level2">
+<h2 class="anchored" data-anchor-id="estimate-overall-retention-with-kaplanmeier">2. Estimate overall retention with Kaplan–Meier</h2>
+<p>Kaplan–Meier uses only observed durations and event indicators. It needs neither one-hot encoding nor scaling. Here, survival means remaining with the service. At any month on the horizontal axis, the curve estimates the probability that a customer stays beyond that month.</p>
+<p><strong>Predict:</strong> How does a censored customer contribute before their observation ends?</p>
+<div id="lecture20-012" class="cell" data-execution_count="6">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb12"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a>km_all <span class="op">=</span> KaplanMeierFitter(label<span class="op">=</span><span class="st">"All training customers"</span>)</span>
+<span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a>km_all.fit(train[<span class="st">"tenure"</span>], event_observed<span class="op">=</span>train[<span class="st">"event"</span>])</span>
+<span id="cb12-3"><a href="#cb12-3" aria-hidden="true" tabindex="-1"></a>fig, ax <span class="op">=</span> plt.subplots(figsize<span class="op">=</span>(<span class="dv">8</span>, <span class="dv">6</span>))</span>
+<span id="cb12-4"><a href="#cb12-4" aria-hidden="true" tabindex="-1"></a>km_all.plot_survival_function(ax<span class="op">=</span>ax, show_censors<span class="op">=</span><span class="va">True</span>)</span>
+<span id="cb12-5"><a href="#cb12-5" aria-hidden="true" tabindex="-1"></a>ax.<span class="bu">set</span>(title<span class="op">=</span><span class="st">"Estimated customer retention"</span>, xlabel<span class="op">=</span><span class="st">"Months since joining"</span>,</span>
+<span id="cb12-6"><a href="#cb12-6" aria-hidden="true" tabindex="-1"></a>       ylabel<span class="op">=</span><span class="st">"Probability of remaining"</span>, ylim<span class="op">=</span>(<span class="dv">0</span>, <span class="fl">1.02</span>))</span>
+<span id="cb12-7"><a href="#cb12-7" aria-hidden="true" tabindex="-1"></a>add_at_risk_counts(km_all, ax<span class="op">=</span>ax, rows_to_show<span class="op">=</span>[<span class="st">"At risk"</span>])</span>
+<span id="cb12-8"><a href="#cb12-8" aria-hidden="true" tabindex="-1"></a><span class="co"># Replace the package’s statistical label with a plain-language description.</span></span>
+<span id="cb12-9"><a href="#cb12-9" aria-hidden="true" tabindex="-1"></a>count_ax <span class="op">=</span> fig.axes[<span class="op">-</span><span class="dv">1</span>]</span>
+<span id="cb12-10"><a href="#cb12-10" aria-hidden="true" tabindex="-1"></a>count_ax.set_xticklabels([</span>
+<span id="cb12-11"><a href="#cb12-11" aria-hidden="true" tabindex="-1"></a>    label.get_text().replace(<span class="st">"At risk"</span>, <span class="st">"Still observed; not yet churned"</span>)</span>
+<span id="cb12-12"><a href="#cb12-12" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> label <span class="kw">in</span> count_ax.get_xticklabels()</span>
+<span id="cb12-13"><a href="#cb12-13" aria-hidden="true" tabindex="-1"></a>])</span>
+<span id="cb12-14"><a href="#cb12-14" aria-hidden="true" tabindex="-1"></a>plt.tight_layout()</span>
+<span id="cb12-15"><a href="#cb12-15" aria-hidden="true" tabindex="-1"></a>plt.show()</span>
+<span id="cb12-16"><a href="#cb12-16" aria-hidden="true" tabindex="-1"></a>display(km_all.survival_function_at_times([<span class="dv">12</span>, <span class="dv">24</span>]).rename(<span class="st">"estimated survival"</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="demo-chapter-20-survival-analysis_files/figure-html/cell-7-output-1.png" class="img-fluid figure-img"></p>
+</figure>
+</div>
+</div>
+<div class="cell-output cell-output-display">
+<pre><code>12    0.839878
+24    0.788243
+Name: estimated survival, dtype: float64</code></pre>
+</div>
+</div>
+<p><strong>Discuss:</strong> How would you explain the curve’s value at 12 months to a retention team?</p>
+<details>
+<summary>
+Reveal explanation
+</summary>
+<p>The curve’s value at 12 months estimates the probability of remaining beyond 12 months under the assumptions of this analysis. A customer who has not churned is counted among the customers still being observed until their recorded tenure ends. Their observation ending is not counted as a departure.</p>
+<p>A steep early decline can motivate testing earlier outreach. The shaded band shows uncertainty around the estimated curve: a wider band means a less precise estimate. Near the right-hand end, fewer customers are still being observed, so avoid drawing strong conclusions from small differences. The row labeled “Still observed; not yet churned” counts customers whose observations have not ended and who have not yet left. The package calls these customers “at risk” because they could still churn—not because their predicted survival probability falls below a threshold. A customer whose observation ended at month 8 is no longer counted at month 12, even if they had not churned.</p>
+<p>We assume that customers whose observations end would have similar future retention to those still observed. If observations end because customers are about to leave, this assumption would be questionable. The curve helps us decide when to test outreach; it does not show whether outreach will work.</p>
+</details>
+</section>
+<section id="compare-contract-types" class="level2">
+<h2 class="anchored" data-anchor-id="compare-contract-types">3. Compare contract types</h2>
+<p><strong>Predict:</strong> Which contract group will have the highest retention? Will that difference necessarily be caused by the contract?</p>
+<div id="lecture20-016" class="cell" data-execution_count="7">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb14"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a>contract_order <span class="op">=</span> [<span class="st">"Month-to-month"</span>, <span class="st">"One year"</span>, <span class="st">"Two year"</span>]</span>
+<span id="cb14-2"><a href="#cb14-2" aria-hidden="true" tabindex="-1"></a>fig, ax <span class="op">=</span> plt.subplots(figsize<span class="op">=</span>(<span class="dv">8</span>, <span class="dv">6</span>))</span>
+<span id="cb14-3"><a href="#cb14-3" aria-hidden="true" tabindex="-1"></a>contract_fitters <span class="op">=</span> []</span>
+<span id="cb14-4"><a href="#cb14-4" aria-hidden="true" tabindex="-1"></a>contract_summary <span class="op">=</span> []</span>
+<span id="cb14-5"><a href="#cb14-5" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> contract <span class="kw">in</span> contract_order:</span>
+<span id="cb14-6"><a href="#cb14-6" aria-hidden="true" tabindex="-1"></a>    group <span class="op">=</span> train.loc[train[<span class="st">"Contract"</span>].eq(contract)]</span>
+<span id="cb14-7"><a href="#cb14-7" aria-hidden="true" tabindex="-1"></a>    km <span class="op">=</span> KaplanMeierFitter(label<span class="op">=</span>contract)</span>
+<span id="cb14-8"><a href="#cb14-8" aria-hidden="true" tabindex="-1"></a>    km.fit(group[<span class="st">"tenure"</span>], event_observed<span class="op">=</span>group[<span class="st">"event"</span>])</span>
+<span id="cb14-9"><a href="#cb14-9" aria-hidden="true" tabindex="-1"></a>    km.plot_survival_function(ax<span class="op">=</span>ax)</span>
+<span id="cb14-10"><a href="#cb14-10" aria-hidden="true" tabindex="-1"></a>    contract_fitters.append(km)</span>
+<span id="cb14-11"><a href="#cb14-11" aria-hidden="true" tabindex="-1"></a>    contract_summary.append({</span>
+<span id="cb14-12"><a href="#cb14-12" aria-hidden="true" tabindex="-1"></a>        <span class="st">"Contract"</span>: contract, <span class="st">"Customers"</span>: <span class="bu">len</span>(group), <span class="st">"Observed churns"</span>: group[<span class="st">"event"</span>].<span class="bu">sum</span>(),</span>
+<span id="cb14-13"><a href="#cb14-13" aria-hidden="true" tabindex="-1"></a>        <span class="st">"12-month retention"</span>: km.predict(<span class="dv">12</span>), <span class="st">"24-month retention"</span>: km.predict(<span class="dv">24</span>),</span>
+<span id="cb14-14"><a href="#cb14-14" aria-hidden="true" tabindex="-1"></a>    })</span>
+<span id="cb14-15"><a href="#cb14-15" aria-hidden="true" tabindex="-1"></a>ax.<span class="bu">set</span>(title<span class="op">=</span><span class="st">"Retention by recorded contract type"</span>, xlabel<span class="op">=</span><span class="st">"Months since joining"</span>,</span>
+<span id="cb14-16"><a href="#cb14-16" aria-hidden="true" tabindex="-1"></a>       ylabel<span class="op">=</span><span class="st">"Probability of remaining"</span>, ylim<span class="op">=</span>(<span class="dv">0</span>, <span class="fl">1.02</span>))</span>
+<span id="cb14-17"><a href="#cb14-17" aria-hidden="true" tabindex="-1"></a>add_at_risk_counts(<span class="op">*</span>contract_fitters, ax<span class="op">=</span>ax, rows_to_show<span class="op">=</span>[<span class="st">"At risk"</span>])</span>
+<span id="cb14-18"><a href="#cb14-18" aria-hidden="true" tabindex="-1"></a><span class="co"># Replace the package’s statistical label with a plain-language description.</span></span>
+<span id="cb14-19"><a href="#cb14-19" aria-hidden="true" tabindex="-1"></a>count_ax <span class="op">=</span> fig.axes[<span class="op">-</span><span class="dv">1</span>]</span>
+<span id="cb14-20"><a href="#cb14-20" aria-hidden="true" tabindex="-1"></a>count_ax.set_xticklabels([</span>
+<span id="cb14-21"><a href="#cb14-21" aria-hidden="true" tabindex="-1"></a>    label.get_text().replace(<span class="st">"At risk"</span>, <span class="st">"Still observed; not yet churned"</span>)</span>
+<span id="cb14-22"><a href="#cb14-22" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> label <span class="kw">in</span> count_ax.get_xticklabels()</span>
+<span id="cb14-23"><a href="#cb14-23" aria-hidden="true" tabindex="-1"></a>])</span>
+<span id="cb14-24"><a href="#cb14-24" aria-hidden="true" tabindex="-1"></a>plt.tight_layout()</span>
+<span id="cb14-25"><a href="#cb14-25" aria-hidden="true" tabindex="-1"></a>plt.show()</span>
+<span id="cb14-26"><a href="#cb14-26" aria-hidden="true" tabindex="-1"></a>display(pd.DataFrame(contract_summary).set_index(<span class="st">"Contract"</span>).<span class="bu">round</span>(<span class="dv">3</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="demo-chapter-20-survival-analysis_files/figure-html/cell-8-output-1.png" class="img-fluid figure-img"></p>
+</figure>
+</div>
+</div>
+<div class="cell-output cell-output-display">
+<div>
+
+
+<table class="dataframe caption-top table table-sm table-striped small" data-border="1">
+<thead>
+<tr class="header">
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th">Customers</th>
+<th data-quarto-table-cell-role="th">Observed churns</th>
+<th data-quarto-table-cell-role="th">12-month retention</th>
+<th data-quarto-table-cell-role="th">24-month retention</th>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">Contract</th>
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th"></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">Month-to-month</th>
+<td>2924</td>
+<td>1251</td>
+<td>0.699</td>
+<td>0.588</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">One year</th>
+<td>1093</td>
+<td>117</td>
+<td>0.991</td>
+<td>0.980</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">Two year</th>
+<td>1265</td>
+<td>34</td>
+<td>1.000</td>
+<td>1.000</td>
+</tr>
+</tbody>
+</table>
+
+</div>
+</div>
+</div>
+<p><strong>Discuss:</strong> Would these curves justify moving everyone to a two-year contract? What else might differ between these customers?</p>
+<details>
+<summary>
+Reveal explanation
+</summary>
+<p>Customers select contracts and may differ in price, service needs, satisfaction, or other characteristics. Contract changes during follow-up are also unobserved. These curves compare the groups as they are; they do not separate contract type from the other ways the customers differ. They do not tell us what would happen if we changed someone’s contract.</p>
+<p>A possible next step is to test a voluntary contract offer with a randomized retention experiment, measuring both retention and business costs. The curves help identify a hypothesis and audience for that test.</p>
+</details>
+</section>
+<section id="adjust-for-several-features-with-a-cox-model" class="level2">
+<h2 class="anchored" data-anchor-id="adjust-for-several-features-with-a-cox-model">4. Adjust for several features with a Cox model</h2>
+<p>Can we examine these associations together? <code>CoxPHFitter</code> lets us relate several customer characteristics to time to churn while accounting for censoring. We will focus on fitting the model, reading its summary table, and interpreting its plots.</p>
+<p>For the main demo, focus on the <strong>sign of each coefficient</strong>: positive values are associated with faster churn, and negative values with slower churn, holding the other included features fixed. We will use predicted survival curves to understand the differences in retention probabilities.</p>
+<p>We use a compact set of predictors: contract, internet service, monthly charges, and senior-citizen status. Monthly charges are divided by 10, so one unit means <strong>$10/month</strong>. We choose a comparison group for each categorical feature so the results are easier to read. We reuse our familiar <code>ColumnTransformer</code>: rescale monthly charges, one-hot encode categorical features, and pass through <code>SeniorCitizen</code>. <code>drop="first"</code> leaves one comparison group out of each categorical encoding.</p>
+<p>Fit the preprocessor on training predictors only, then use <code>transform</code> for the test set and new customers. Keep <code>tenure</code> and <code>event</code> outside the predictor preprocessor. After transforming, append these two outcome columns so <code>lifelines</code> knows how long each customer was observed and whether churn occurred. Unlike a classifier with one target, this estimator needs both pieces of outcome information.</p>
+<p>The comparison groups are <strong>one-year contracts</strong> and <strong>DSL</strong>. We put these categories first in the encoder and use <code>drop="first"</code>. This gives us explicit month-to-month and two-year coefficients, each compared with a one-year contract. The omitted one-year category is still represented: both contract indicators are 0 for those customers. We use a small L2 penalty (regularization, as in ridge regression) to keep coefficients from becoming too large. We still need to check whether the model is a reasonable fit.</p>
+<div id="lecture20-020" class="cell" data-execution_count="8">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb15"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a>numeric_features <span class="op">=</span> [<span class="st">"MonthlyCharges"</span>]</span>
+<span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a>categorical_features <span class="op">=</span> [<span class="st">"Contract"</span>, <span class="st">"InternetService"</span>]</span>
+<span id="cb15-3"><a href="#cb15-3" aria-hidden="true" tabindex="-1"></a>passthrough_features <span class="op">=</span> [<span class="st">"SeniorCitizen"</span>]</span>
+<span id="cb15-4"><a href="#cb15-4" aria-hidden="true" tabindex="-1"></a>raw_predictor_columns <span class="op">=</span> numeric_features <span class="op">+</span> categorical_features <span class="op">+</span> passthrough_features</span>
+<span id="cb15-5"><a href="#cb15-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb15-6"><a href="#cb15-6" aria-hidden="true" tabindex="-1"></a><span class="co"># A $10 increase becomes a one-unit increase; retain an informative column name.</span></span>
+<span id="cb15-7"><a href="#cb15-7" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> dollars_to_tens(values):</span>
+<span id="cb15-8"><a href="#cb15-8" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> values <span class="op">/</span> <span class="dv">10</span></span>
+<span id="cb15-9"><a href="#cb15-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb15-10"><a href="#cb15-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb15-11"><a href="#cb15-11" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> charge_feature_names(transformer, input_features):</span>
+<span id="cb15-12"><a href="#cb15-12" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> [<span class="st">"MonthlyCharges10"</span>]</span>
+<span id="cb15-13"><a href="#cb15-13" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb15-14"><a href="#cb15-14" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb15-15"><a href="#cb15-15" aria-hidden="true" tabindex="-1"></a>preprocessor <span class="op">=</span> ColumnTransformer(</span>
+<span id="cb15-16"><a href="#cb15-16" aria-hidden="true" tabindex="-1"></a>    transformers<span class="op">=</span>[</span>
+<span id="cb15-17"><a href="#cb15-17" aria-hidden="true" tabindex="-1"></a>        (<span class="st">"charges"</span>, FunctionTransformer(</span>
+<span id="cb15-18"><a href="#cb15-18" aria-hidden="true" tabindex="-1"></a>            dollars_to_tens, feature_names_out<span class="op">=</span>charge_feature_names</span>
+<span id="cb15-19"><a href="#cb15-19" aria-hidden="true" tabindex="-1"></a>        ), numeric_features),</span>
+<span id="cb15-20"><a href="#cb15-20" aria-hidden="true" tabindex="-1"></a>        (<span class="st">"categorical"</span>, OneHotEncoder(</span>
+<span id="cb15-21"><a href="#cb15-21" aria-hidden="true" tabindex="-1"></a>            categories<span class="op">=</span>[[<span class="st">"One year"</span>, <span class="st">"Month-to-month"</span>, <span class="st">"Two year"</span>], [<span class="st">"DSL"</span>, <span class="st">"Fiber optic"</span>, <span class="st">"No"</span>]],</span>
+<span id="cb15-22"><a href="#cb15-22" aria-hidden="true" tabindex="-1"></a>            drop<span class="op">=</span><span class="st">"first"</span>, sparse_output<span class="op">=</span><span class="va">False</span>,</span>
+<span id="cb15-23"><a href="#cb15-23" aria-hidden="true" tabindex="-1"></a>        ), categorical_features),</span>
+<span id="cb15-24"><a href="#cb15-24" aria-hidden="true" tabindex="-1"></a>        (<span class="st">"passthrough"</span>, <span class="st">"passthrough"</span>, passthrough_features),</span>
+<span id="cb15-25"><a href="#cb15-25" aria-hidden="true" tabindex="-1"></a>    ],</span>
+<span id="cb15-26"><a href="#cb15-26" aria-hidden="true" tabindex="-1"></a>    remainder<span class="op">=</span><span class="st">"drop"</span>,</span>
+<span id="cb15-27"><a href="#cb15-27" aria-hidden="true" tabindex="-1"></a>    verbose_feature_names_out<span class="op">=</span><span class="va">False</span>,</span>
+<span id="cb15-28"><a href="#cb15-28" aria-hidden="true" tabindex="-1"></a>).set_output(transform<span class="op">=</span><span class="st">"pandas"</span>)</span>
+<span id="cb15-29"><a href="#cb15-29" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb15-30"><a href="#cb15-30" aria-hidden="true" tabindex="-1"></a>X_train <span class="op">=</span> preprocessor.fit_transform(train[raw_predictor_columns])</span>
+<span id="cb15-31"><a href="#cb15-31" aria-hidden="true" tabindex="-1"></a>X_test <span class="op">=</span> preprocessor.transform(test[raw_predictor_columns])</span>
+<span id="cb15-32"><a href="#cb15-32" aria-hidden="true" tabindex="-1"></a>predictor_columns <span class="op">=</span> X_train.columns.tolist()</span>
+<span id="cb15-33"><a href="#cb15-33" aria-hidden="true" tabindex="-1"></a>display(X_train.head())</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display">
+<div>
+
+
+<table class="dataframe caption-top table table-sm table-striped small" data-border="1">
+<thead>
+<tr class="header">
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th">MonthlyCharges10</th>
+<th data-quarto-table-cell-role="th">Contract_Month-to-month</th>
+<th data-quarto-table-cell-role="th">Contract_Two year</th>
+<th data-quarto-table-cell-role="th">InternetService_Fiber optic</th>
+<th data-quarto-table-cell-role="th">InternetService_No</th>
+<th data-quarto-table-cell-role="th">SeniorCitizen</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">1487</th>
+<td>10.680</td>
+<td>0.0</td>
+<td>0.0</td>
+<td>1.0</td>
+<td>0.0</td>
+<td>0</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">1485</th>
+<td>9.670</td>
+<td>1.0</td>
+<td>0.0</td>
+<td>1.0</td>
+<td>0.0</td>
+<td>1</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">4731</th>
+<td>1.990</td>
+<td>0.0</td>
+<td>0.0</td>
+<td>0.0</td>
+<td>1.0</td>
+<td>0</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">5987</th>
+<td>2.035</td>
+<td>0.0</td>
+<td>1.0</td>
+<td>0.0</td>
+<td>1.0</td>
+<td>0</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">5058</th>
+<td>4.880</td>
+<td>1.0</td>
+<td>0.0</td>
+<td>0.0</td>
+<td>0.0</td>
+<td>0</td>
+</tr>
+</tbody>
+</table>
+
+</div>
+</div>
+</div>
+<div id="f5d934fe-5fbf-4550-92c8-dc1a180fb366" class="cell" data-execution_count="9">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb16"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Outcomes bypass preprocessing; preserving row indices keeps them aligned.</span></span>
+<span id="cb16-2"><a href="#cb16-2" aria-hidden="true" tabindex="-1"></a>train_surv <span class="op">=</span> X_train.join(train[[<span class="st">"tenure"</span>, <span class="st">"event"</span>]])</span>
+<span id="cb16-3"><a href="#cb16-3" aria-hidden="true" tabindex="-1"></a>test_surv <span class="op">=</span> X_test.join(test[[<span class="st">"tenure"</span>, <span class="st">"event"</span>]])</span>
+<span id="cb16-4"><a href="#cb16-4" aria-hidden="true" tabindex="-1"></a><span class="cf">assert</span> <span class="kw">not</span> train_surv.isna().<span class="bu">any</span>().<span class="bu">any</span>(), <span class="st">"Inspect missing model inputs before fitting"</span></span>
+<span id="cb16-5"><a href="#cb16-5" aria-hidden="true" tabindex="-1"></a>cph <span class="op">=</span> CoxPHFitter(penalizer<span class="op">=</span><span class="fl">0.01</span>, l1_ratio<span class="op">=</span><span class="fl">0.0</span>)</span>
+<span id="cb16-6"><a href="#cb16-6" aria-hidden="true" tabindex="-1"></a>cph.fit(train_surv, duration_col<span class="op">=</span><span class="st">"tenure"</span>, event_col<span class="op">=</span><span class="st">"event"</span>)</span>
+<span id="cb16-7"><a href="#cb16-7" aria-hidden="true" tabindex="-1"></a>coefficients <span class="op">=</span> cph.params_.sort_values(ascending<span class="op">=</span><span class="va">False</span>).rename(<span class="st">"Coefficient"</span>)</span>
+<span id="cb16-8"><a href="#cb16-8" aria-hidden="true" tabindex="-1"></a>display(coefficients.to_frame().<span class="bu">round</span>(<span class="dv">3</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display">
+<div>
+
+
+<table class="dataframe caption-top table table-sm table-striped small" data-border="1">
+<thead>
+<tr class="header">
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th">Coefficient</th>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">covariate</th>
+<th data-quarto-table-cell-role="th"></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">Contract_Month-to-month</th>
+<td>1.903</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">InternetService_Fiber optic</th>
+<td>1.186</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">SeniorCitizen</th>
+<td>-0.002</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">MonthlyCharges10</th>
+<td>-0.227</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">InternetService_No</th>
+<td>-0.975</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">Contract_Two year</th>
+<td>-1.510</td>
+</tr>
+</tbody>
+</table>
+
+</div>
+</div>
+</div>
+<section id="read-the-coefficients" class="level3">
+<h3 class="anchored" data-anchor-id="read-the-coefficients">Read the coefficients</h3>
+<ul>
+<li><strong>Positive:</strong> associated with faster churn, holding the other included features fixed.</li>
+<li><strong>Negative:</strong> associated with slower churn, holding the other included features fixed.</li>
+<li>For a categorical feature, compare with its omitted group: <strong>one-year contracts</strong> or <strong>DSL</strong>. For monthly charges, one unit means a <strong>$10/month increase</strong>.</li>
+<li>The table is sorted from the most positive to the most negative coefficient. This makes the directions easier to scan; it is not a feature-importance ranking because the features have different units and comparison groups.</li>
+<li>In the plot, each dot is an estimated coefficient. The horizontal line shows uncertainty: a longer line means a less precise estimate. The vertical line at <strong>0</strong> means no difference according to the model. If a horizontal line crosses 0, avoid claiming a clear direction from this result alone.</li>
+</ul>
+<p>Coefficient values are not changes in churn probability or months of service. For a practical comparison, read the predicted retention curves next.</p>
+<p><strong>Discuss:</strong> Which features are associated with faster or slower churn? Why might these results tell a different story from the separate group curves?</p>
+<details>
+<summary>
+Reveal explanation
+</summary>
+<p>The separate group curves mix together differences in contract, price, and other customer features. The Cox model considers several features together, so its comparisons can look different. Features we have not included and changes during a customer’s time with the service can still affect the results. The coefficients do not tell us what would happen if we changed a customer’s plan. Regularization also pulls estimates toward zero.</p>
+<p>To answer “What proportion of customers might stay beyond 12 months?”, use the predicted survival curve rather than interpreting a coefficient as a probability.</p>
+</details>
+<details>
+<summary>
+Optional: what is the hazard ratio in the lifelines summary?
+</summary>
+<p>The full <code>cph.summary</code> table also includes <code>exp(coef)</code>, called a <strong>hazard ratio</strong>. It compares how quickly customers leave at a given point in time, among those who have stayed until then, while holding the other included features fixed.</p>
+<p>A value above 1 corresponds to a positive coefficient; below 1 corresponds to a negative coefficient. A value of 1 means the same churn hazard as the comparison group. For example, 1.5 means 50% higher churn hazard—not a 50-percentage-point increase in churn probability or 50% shorter lifetime.</p>
+<p>This is optional detail; coefficient signs and predicted survival curves are enough for our main walkthrough.</p>
+</details>
+</section>
+</section>
+<section id="compare-predicted-survival-curves-if-time-permits" class="level2">
+<h2 class="anchored" data-anchor-id="compare-predicted-survival-curves-if-time-permits">5. Compare predicted survival curves (if time permits)</h2>
+<p>Use one observed training customer as a reference profile, then vary the contract while retaining their other features. These are model-based comparisons, not estimates of what would happen if we changed that customer’s contract.</p>
+<div id="lecture20-024" class="cell" data-execution_count="10">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb17"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a>raw_profiles <span class="op">=</span> pd.concat([train[raw_predictor_columns].iloc[[<span class="dv">0</span>]]] <span class="op">*</span> <span class="dv">3</span>, ignore_index<span class="op">=</span><span class="va">True</span>)</span>
+<span id="cb17-2"><a href="#cb17-2" aria-hidden="true" tabindex="-1"></a>raw_profiles[<span class="st">"Contract"</span>] <span class="op">=</span> contract_order</span>
+<span id="cb17-3"><a href="#cb17-3" aria-hidden="true" tabindex="-1"></a>raw_profiles.index <span class="op">=</span> pd.Index(contract_order, name<span class="op">=</span><span class="st">"Contract scenario"</span>)</span>
+<span id="cb17-4"><a href="#cb17-4" aria-hidden="true" tabindex="-1"></a>display(raw_profiles)</span>
+<span id="cb17-5"><a href="#cb17-5" aria-hidden="true" tabindex="-1"></a><span class="co"># Reuse the training-fitted preprocessor; do not fit on these new profiles.</span></span>
+<span id="cb17-6"><a href="#cb17-6" aria-hidden="true" tabindex="-1"></a>profiles <span class="op">=</span> preprocessor.transform(raw_profiles)</span>
+<span id="cb17-7"><a href="#cb17-7" aria-hidden="true" tabindex="-1"></a>profiles.index <span class="op">=</span> pd.Index(contract_order, name<span class="op">=</span><span class="st">"Contract scenario"</span>)</span>
+<span id="cb17-8"><a href="#cb17-8" aria-hidden="true" tabindex="-1"></a>display(profiles)</span>
+<span id="cb17-9"><a href="#cb17-9" aria-hidden="true" tabindex="-1"></a>curves <span class="op">=</span> cph.predict_survival_function(profiles)</span>
+<span id="cb17-10"><a href="#cb17-10" aria-hidden="true" tabindex="-1"></a>ax <span class="op">=</span> curves.plot(figsize<span class="op">=</span>(<span class="dv">8</span>, <span class="dv">6</span>))</span>
+<span id="cb17-11"><a href="#cb17-11" aria-hidden="true" tabindex="-1"></a>ax.<span class="bu">set</span>(title<span class="op">=</span><span class="st">"Predicted retention for three contract scenarios"</span>, xlabel<span class="op">=</span><span class="st">"Months since joining"</span>,</span>
+<span id="cb17-12"><a href="#cb17-12" aria-hidden="true" tabindex="-1"></a>       ylabel<span class="op">=</span><span class="st">"Probability of remaining"</span>, ylim<span class="op">=</span>(<span class="dv">0</span>, <span class="fl">1.02</span>))</span>
+<span id="cb17-13"><a href="#cb17-13" aria-hidden="true" tabindex="-1"></a>plt.tight_layout()</span>
+<span id="cb17-14"><a href="#cb17-14" aria-hidden="true" tabindex="-1"></a>plt.show()</span>
+<span id="cb17-15"><a href="#cb17-15" aria-hidden="true" tabindex="-1"></a>display(cph.predict_survival_function(profiles, times<span class="op">=</span>[<span class="dv">12</span>, <span class="dv">24</span>]).T.rename(columns<span class="op">=</span>{<span class="dv">12</span>: <span class="st">"12-month retention"</span>, <span class="dv">24</span>: <span class="st">"24-month retention"</span>}).<span class="bu">round</span>(<span class="dv">3</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display">
+<div>
+
+
+<table class="dataframe caption-top table table-sm table-striped small" data-border="1">
+<thead>
+<tr class="header">
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th">MonthlyCharges</th>
+<th data-quarto-table-cell-role="th">Contract</th>
+<th data-quarto-table-cell-role="th">InternetService</th>
+<th data-quarto-table-cell-role="th">SeniorCitizen</th>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">Contract scenario</th>
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th"></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">Month-to-month</th>
+<td>106.8</td>
+<td>Month-to-month</td>
+<td>Fiber optic</td>
+<td>0</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">One year</th>
+<td>106.8</td>
+<td>One year</td>
+<td>Fiber optic</td>
+<td>0</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">Two year</th>
+<td>106.8</td>
+<td>Two year</td>
+<td>Fiber optic</td>
+<td>0</td>
+</tr>
+</tbody>
+</table>
+
+</div>
+</div>
+<div class="cell-output cell-output-display">
+<div>
+
+
+<table class="dataframe caption-top table table-sm table-striped small" data-border="1">
+<thead>
+<tr class="header">
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th">MonthlyCharges10</th>
+<th data-quarto-table-cell-role="th">Contract_Month-to-month</th>
+<th data-quarto-table-cell-role="th">Contract_Two year</th>
+<th data-quarto-table-cell-role="th">InternetService_Fiber optic</th>
+<th data-quarto-table-cell-role="th">InternetService_No</th>
+<th data-quarto-table-cell-role="th">SeniorCitizen</th>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">Contract scenario</th>
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th"></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">Month-to-month</th>
+<td>10.68</td>
+<td>1.0</td>
+<td>0.0</td>
+<td>1.0</td>
+<td>0.0</td>
+<td>0</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">One year</th>
+<td>10.68</td>
+<td>0.0</td>
+<td>0.0</td>
+<td>1.0</td>
+<td>0.0</td>
+<td>0</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">Two year</th>
+<td>10.68</td>
+<td>0.0</td>
+<td>1.0</td>
+<td>1.0</td>
+<td>0.0</td>
+<td>0</td>
+</tr>
+</tbody>
+</table>
+
+</div>
+</div>
+<div class="cell-output cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="demo-chapter-20-survival-analysis_files/figure-html/cell-11-output-3.png" class="img-fluid figure-img"></p>
+</figure>
+</div>
+</div>
+<div class="cell-output cell-output-display">
+<div>
+
+
+<table class="dataframe caption-top table table-sm table-striped small" data-border="1">
+<thead>
+<tr class="header">
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th">12-month retention</th>
+<th data-quarto-table-cell-role="th">24-month retention</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">Month-to-month</th>
+<td>0.780</td>
+<td>0.688</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">One year</th>
+<td>0.964</td>
+<td>0.946</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">Two year</th>
+<td>0.992</td>
+<td>0.988</td>
+</tr>
+</tbody>
+</table>
+
+</div>
+</div>
+</div>
+<p><strong>Discuss:</strong> With a limited retention budget, is predicted churn risk sufficient to decide whom to contact?</p>
+<details>
+<summary>
+Reveal explanation
+</summary>
+<p>We also need intervention effectiveness, contact costs, customer value, and the consequences of contacting different customers. A high-risk customer is not necessarily someone whose behavior the intervention can change. Test the proposed action rather than treating risk as treatment benefit.</p>
+</details>
+</section>
+<section id="main-demo-takeaways" class="level2">
+<h2 class="anchored" data-anchor-id="main-demo-takeaways">Main-demo takeaways</h2>
+<ol type="1">
+<li>Whitespace can hide missing values; inspect representations and types.</li>
+<li>A cleaned feature can still be inappropriate: <code>TotalCharges</code> accumulates during the duration being modeled.</li>
+<li>Kaplan–Meier describes retention while accounting for right censoring; subgroup curves suggest hypotheses.</li>
+<li>Cox coefficient signs indicate faster or slower churn while accounting for the other included features. Use survival curves for retention probabilities, and experiments to test whether an action improves retention.</li>
+</ol>
+<p><strong>Stop here for the short class demo.</strong> The sections below are optional.</p>
+</section>
+<section id="optional-a.-compare-online-security-among-internet-customers" class="level2">
+<h2 class="anchored" data-anchor-id="optional-a.-compare-online-security-among-internet-customers">Optional A. Compare online security among internet customers</h2>
+<p>Exclude customers without internet: “no internet service” is not the same comparison as declining online security. This comparison does not account for other differences between the groups and is not included in the compact Cox model.</p>
+<p><strong>Predict:</strong> Would an association justify selling online security as a churn-prevention intervention?</p>
+<div id="lecture20-029" class="cell" data-execution_count="11">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb18"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb18-1"><a href="#cb18-1" aria-hidden="true" tabindex="-1"></a>internet <span class="op">=</span> train.loc[train[<span class="st">"InternetService"</span>].isin([<span class="st">"DSL"</span>, <span class="st">"Fiber optic"</span>])]</span>
+<span id="cb18-2"><a href="#cb18-2" aria-hidden="true" tabindex="-1"></a>fig, ax <span class="op">=</span> plt.subplots(figsize<span class="op">=</span>(<span class="dv">8</span>, <span class="dv">6</span>))</span>
+<span id="cb18-3"><a href="#cb18-3" aria-hidden="true" tabindex="-1"></a>security_summary <span class="op">=</span> []</span>
+<span id="cb18-4"><a href="#cb18-4" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> security <span class="kw">in</span> [<span class="st">"No"</span>, <span class="st">"Yes"</span>]:</span>
+<span id="cb18-5"><a href="#cb18-5" aria-hidden="true" tabindex="-1"></a>    group <span class="op">=</span> internet.loc[internet[<span class="st">"OnlineSecurity"</span>].eq(security)]</span>
+<span id="cb18-6"><a href="#cb18-6" aria-hidden="true" tabindex="-1"></a>    km <span class="op">=</span> KaplanMeierFitter(label<span class="op">=</span><span class="ss">f"Online security: </span><span class="sc">{</span>security<span class="sc">}</span><span class="ss"> (n=</span><span class="sc">{</span><span class="bu">len</span>(group)<span class="sc">}</span><span class="ss">)"</span>)</span>
+<span id="cb18-7"><a href="#cb18-7" aria-hidden="true" tabindex="-1"></a>    km.fit(group[<span class="st">"tenure"</span>], event_observed<span class="op">=</span>group[<span class="st">"event"</span>])</span>
+<span id="cb18-8"><a href="#cb18-8" aria-hidden="true" tabindex="-1"></a>    km.plot_survival_function(ax<span class="op">=</span>ax)</span>
+<span id="cb18-9"><a href="#cb18-9" aria-hidden="true" tabindex="-1"></a>    security_summary.append({<span class="st">"Online security"</span>: security, <span class="st">"Customers"</span>: <span class="bu">len</span>(group),</span>
+<span id="cb18-10"><a href="#cb18-10" aria-hidden="true" tabindex="-1"></a>                             <span class="st">"12-month retention"</span>: km.predict(<span class="dv">12</span>), <span class="st">"24-month retention"</span>: km.predict(<span class="dv">24</span>)})</span>
+<span id="cb18-11"><a href="#cb18-11" aria-hidden="true" tabindex="-1"></a>ax.<span class="bu">set</span>(title<span class="op">=</span><span class="st">"Retention among customers with internet service"</span>, xlabel<span class="op">=</span><span class="st">"Months since joining"</span>,</span>
+<span id="cb18-12"><a href="#cb18-12" aria-hidden="true" tabindex="-1"></a>       ylabel<span class="op">=</span><span class="st">"Probability of remaining"</span>, ylim<span class="op">=</span>(<span class="dv">0</span>, <span class="fl">1.02</span>))</span>
+<span id="cb18-13"><a href="#cb18-13" aria-hidden="true" tabindex="-1"></a>plt.tight_layout()</span>
+<span id="cb18-14"><a href="#cb18-14" aria-hidden="true" tabindex="-1"></a>plt.show()</span>
+<span id="cb18-15"><a href="#cb18-15" aria-hidden="true" tabindex="-1"></a>display(pd.DataFrame(security_summary).set_index(<span class="st">"Online security"</span>).<span class="bu">round</span>(<span class="dv">3</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="demo-chapter-20-survival-analysis_files/figure-html/cell-12-output-1.png" class="img-fluid figure-img"></p>
+</figure>
+</div>
+</div>
+<div class="cell-output cell-output-display">
+<div>
+
+
+<table class="dataframe caption-top table table-sm table-striped small" data-border="1">
+<thead>
+<tr class="header">
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th">Customers</th>
+<th data-quarto-table-cell-role="th">12-month retention</th>
+<th data-quarto-table-cell-role="th">24-month retention</th>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">Online security</th>
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th"></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">No</th>
+<td>2642</td>
+<td>0.735</td>
+<td>0.651</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">Yes</th>
+<td>1497</td>
+<td>0.953</td>
+<td>0.926</td>
+</tr>
+</tbody>
+</table>
+
+</div>
+</div>
+</div>
+<details>
+<summary>
+Reveal explanation
+</summary>
+<p>Service bundles, customer preferences, internet type, and contract may differ between groups. Treat the result as a hypothesis for further investigation or an experiment; the curve does not measure the causal benefit of adding online security.</p>
+</details>
+</section>
+<section id="optional-b.-predict-remaining-retention-for-an-active-customer" class="level2">
+<h2 class="anchored" data-anchor-id="optional-b.-predict-remaining-retention-for-an-active-customer">Optional B. Predict remaining retention for an active customer</h2>
+<p>The earlier curves start at signup. For an active customer, we can instead ask: <strong>“Given that this customer has already stayed this long, how likely are they to remain for another 12 months?”</strong></p>
+<p>Pass their observed tenure to <code>conditional_after</code> to account for how long they have already stayed; the resulting time axis is months into the future. Restrict the horizon to available follow-up rather than extrapolating an unsupported lifetime.</p>
+<div id="lecture20-034" class="cell" data-execution_count="12">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb19"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a>active <span class="op">=</span> train_surv.loc[train_surv[<span class="st">"event"</span>].eq(<span class="dv">0</span>)].iloc[[<span class="dv">0</span>]]</span>
+<span id="cb19-2"><a href="#cb19-2" aria-hidden="true" tabindex="-1"></a>current_tenure <span class="op">=</span> <span class="bu">float</span>(active[<span class="st">"tenure"</span>].iloc[<span class="dv">0</span>])</span>
+<span id="cb19-3"><a href="#cb19-3" aria-hidden="true" tabindex="-1"></a>remaining_horizon <span class="op">=</span> <span class="bu">min</span>(<span class="dv">12</span>, <span class="bu">float</span>(train_surv[<span class="st">"tenure"</span>].<span class="bu">max</span>()) <span class="op">-</span> current_tenure)</span>
+<span id="cb19-4"><a href="#cb19-4" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"Customer has already remained for </span><span class="sc">{</span>current_tenure<span class="sc">:g}</span><span class="ss"> months."</span>)</span>
+<span id="cb19-5"><a href="#cb19-5" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> remaining_horizon <span class="op">&gt;</span> <span class="dv">0</span>:</span>
+<span id="cb19-6"><a href="#cb19-6" aria-hidden="true" tabindex="-1"></a>    future_times <span class="op">=</span> np.linspace(<span class="dv">0</span>, remaining_horizon, <span class="dv">25</span>)</span>
+<span id="cb19-7"><a href="#cb19-7" aria-hidden="true" tabindex="-1"></a>    conditional <span class="op">=</span> cph.predict_survival_function(</span>
+<span id="cb19-8"><a href="#cb19-8" aria-hidden="true" tabindex="-1"></a>        active[predictor_columns], times<span class="op">=</span>future_times, conditional_after<span class="op">=</span>[current_tenure]</span>
+<span id="cb19-9"><a href="#cb19-9" aria-hidden="true" tabindex="-1"></a>    )</span>
+<span id="cb19-10"><a href="#cb19-10" aria-hidden="true" tabindex="-1"></a>    ax <span class="op">=</span> conditional.plot(figsize<span class="op">=</span>(<span class="dv">8</span>, <span class="dv">6</span>), legend<span class="op">=</span><span class="va">False</span>)</span>
+<span id="cb19-11"><a href="#cb19-11" aria-hidden="true" tabindex="-1"></a>    ax.<span class="bu">set</span>(title<span class="op">=</span><span class="st">"Predicted remaining retention, conditional on tenure so far"</span>,</span>
+<span id="cb19-12"><a href="#cb19-12" aria-hidden="true" tabindex="-1"></a>           xlabel<span class="op">=</span><span class="st">"Months into the future"</span>, ylabel<span class="op">=</span><span class="st">"Probability of remaining"</span>, ylim<span class="op">=</span>(<span class="dv">0</span>, <span class="fl">1.02</span>))</span>
+<span id="cb19-13"><a href="#cb19-13" aria-hidden="true" tabindex="-1"></a>    plt.tight_layout()</span>
+<span id="cb19-14"><a href="#cb19-14" aria-hidden="true" tabindex="-1"></a>    plt.show()</span>
+<span id="cb19-15"><a href="#cb19-15" aria-hidden="true" tabindex="-1"></a><span class="cf">else</span>:</span>
+<span id="cb19-16"><a href="#cb19-16" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="st">"No additional follow-up horizon is supported for this customer."</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>Customer has already remained for 56 months.</code></pre>
+</div>
+<div class="cell-output cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="demo-chapter-20-survival-analysis_files/figure-html/cell-13-output-2.png" class="img-fluid figure-img"></p>
+</figure>
+</div>
+</div>
+</div>
+</section>
+<section id="optional-c.-evaluate-ranking-on-the-reserved-test-set" class="level2">
+<h2 class="anchored" data-anchor-id="optional-c.-evaluate-ranking-on-the-reserved-test-set">Optional C. Evaluate ranking on the reserved test set</h2>
+<p>The <strong>concordance index</strong> asks whether the model tends to assign higher churn risk to customers who leave sooner. It accounts for the fact that we do not know the eventual departure time of censored customers, and only uses pairs whose order can be determined.</p>
+<p>A score around 0.5 means chance-level ranking; 1 means all the compared pairs are ranked correctly. A good ranking does not guarantee accurate retention probabilities or tell us whether an intervention will work.</p>
+<p>Use this test set once after settling the model. If its results guide further changes, reserve new data for final evaluation.</p>
+<div id="lecture20-036" class="cell" data-execution_count="13">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb21"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb21-1"><a href="#cb21-1" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"Training concordance: </span><span class="sc">{</span>cph<span class="sc">.</span>concordance_index_<span class="sc">:.3f}</span><span class="ss">"</span>)</span>
+<span id="cb21-2"><a href="#cb21-2" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"Test concordance: </span><span class="sc">{</span>cph<span class="sc">.</span>score(test_surv, scoring_method<span class="op">=</span><span class="st">'concordance_index'</span>)<span class="sc">:.3f}</span><span class="ss">"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>Training concordance: 0.828
+Test concordance: 0.817</code></pre>
+</div>
+</div>
+</section>
+<section id="references" class="level2">
+<h2 class="anchored" data-anchor-id="references">References</h2>
+<ul>
+<li><a href="https://www.kaggle.com/datasets/blastchar/telco-customer-churn">Telco Customer Churn dataset</a></li>
+<li><a href="https://lifelines.readthedocs.io/en/latest/fitters/univariate/KaplanMeierFitter.html">Kaplan–Meier estimation in lifelines</a></li>
+<li><a href="https://lifelines.readthedocs.io/en/latest/Survival%20Regression.html">Survival regression in lifelines</a></li>
+<li><a href="https://lifelines.readthedocs.io/en/latest/fitters/regression/CoxPHFitter.html">Cox model API, prediction, and penalties</a></li>
+</ul>
+
+
+
+</section>
+
+</main> <!-- /main -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copied!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copied!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp("https:\/\/UBC-CS\.github\.io\/cpsc330-book\/");
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+      window.quartoDecorateExternalLinks = function (root) {
+     var links = (root || window.document).querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+          if (!link.classList.contains('no-external-icon')) {
+          }
+        }
+      }
+      };
+      window.quartoDecorateExternalLinks(window.document);
+    // Esc closes the popup (WCAG 1.4.13) and focus leaving both trigger and
+    // popup closes it (WCAG 2.4.11); tippy handles neither for interactive popups.
+    const hideOnEscAndFocusOut = {
+      name: 'hideOnEscAndFocusOut',
+      defaultValue: true,
+      fn(instance) {
+        const dismiss = () => {
+          // A show scheduled by the trigger delay would otherwise reopen it
+          instance.clearDelayTimeouts();
+          instance.hide();
+        };
+        const onKeyDown = (event) => {
+          if (event.key !== 'Escape') {
+            return;
+          }
+          // Keep Esc from also reaching page handlers (e.g. reveal.js overview),
+          // except an open reveal.js slide menu, which Esc should close too.
+          // The menu handles keys only when its keyboard option is on.
+          const menuHandlesEsc = window.Reveal?.getPlugin?.('menu')?.isOpen() &&
+            window.Reveal.getConfig().menu?.keyboard !== false;
+          if (!menuHandlesEsc) {
+            event.stopPropagation();
+          }
+          if (instance.popper.contains(window.document.activeElement)) {
+            // Disabled while refocusing so the focus trigger does not reopen it
+            instance.disable();
+            instance.reference.focus();
+            instance.enable();
+          }
+          dismiss();
+        };
+        const onFocusOut = (event) => {
+          const target = event.relatedTarget;
+          if (target && !instance.reference.contains(target) &&
+              !instance.popper.contains(target)) {
+            dismiss();
+          }
+        };
+        // On the trigger too: a click trigger (code-annotations: select) has no
+        // blur handling. Attached for the instance's lifetime so leaving the
+        // trigger also cancels a show still pending on the trigger delay.
+        instance.reference.addEventListener('focusout', onFocusOut);
+        return {
+          onShow() {
+            window.document.addEventListener('keydown', onKeyDown, true);
+            instance.popper.addEventListener('focusout', onFocusOut);
+          },
+          onHide() {
+            window.document.removeEventListener('keydown', onKeyDown, true);
+            instance.popper.removeEventListener('focusout', onFocusOut);
+          },
+          onDestroy() {
+            instance.reference.removeEventListener('focusout', onFocusOut);
+          },
+        };
+      },
+    };
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+        plugins: [hideOnEscAndFocusOut],
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          // Each band is positioned against its own containing block, which is
+          // not the offsetParent of the lines, so place it from client rects.
+          const placeBand = (band, firstEl, lastEl, codeBlock) => {
+            const container = band.offsetParent;
+            if (container === null) {
+              return;
+            }
+            const containerRect = container.getBoundingClientRect();
+            // Reveal.js scales slides with a transform, so convert client
+            // pixels back to the CSS pixels of the container.
+            const scale = containerRect.height / container.offsetHeight || 1;
+            const firstRect = firstEl.getBoundingClientRect();
+            const lastRect = lastEl.getBoundingClientRect();
+            const top = (firstRect.top - containerRect.top) / scale - container.clientTop + container.scrollTop;
+            const height = (lastRect.bottom - firstRect.top) / scale;
+            band.style.top = top - 2 + "px";
+            band.style.height = height + 4 + "px";
+            if (codeBlock) {
+              // Without the copy button wrapper, the containing block is wider
+              // than the code block, so span the code block explicitly.
+              const blockRect = codeBlock.getBoundingClientRect();
+              band.style.left = (blockRect.left - containerRect.left) / scale - container.clientLeft + container.scrollLeft + "px";
+              band.style.width = blockRect.width / scale + "px";
+            }
+          };
+          if (lineIds.length > 0) {
+            const el = window.document.getElementById(lineIds[0]);
+            const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+            const parent = el.parentElement.parentElement;
+            // cook up a div (if necessary) and position it
+            let div = window.document.getElementById("code-annotation-line-highlight");
+            if (div === null) {
+              div = window.document.createElement("div");
+              div.setAttribute("id", "code-annotation-line-highlight");
+              div.style.position = 'absolute';
+              parent.appendChild(div);
+            }
+            placeBand(div, el, lastEl, parent.closest("div.sourceCode") || parent);
+            let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+            if (gutterDiv === null) {
+              gutterDiv = window.document.createElement("div");
+              gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+              gutterDiv.style.position = 'absolute';
+              const codeCell = window.document.getElementById(targetCell);
+              const gutter = codeCell.querySelector('.code-annotation-gutter');
+              gutter.appendChild(gutterDiv);
+            }
+            placeBand(gutterDiv, el, lastEl);
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+  <script type="application/javascript">
+  window.quartoScrollableRegionsLabels = {"code":"Scrollable code","output":"Scrollable output"};
+  </script>
+<nav class="page-navigation" aria-label="Page">
+  <div class="nav-page nav-page-previous">
+      <a href="../book/demo-chapter-19-time-series.html" class="pagination-link" aria-label="Chapter 19 demo: Rain in Australia">
+        <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text">Chapter 19 demo: Rain in Australia</span>
+      </a>          
+  </div>
+  <div class="nav-page nav-page-next">
+      <a href="../book/demo-chapter-22-ethics.html" class="pagination-link" aria-label="Chapter 22 demo: Auditing an income classifier">
+        <span class="nav-page-text">Chapter 22 demo: Auditing an income classifier</span> <i class="bi bi-arrow-right-short"></i>
+      </a>
+  </div>
+</nav>
+</div> <!-- /content -->
+
+
+
+
+<script src="../site_libs/quarto-html/zenscroll-min.js"></script>
+</body></html>

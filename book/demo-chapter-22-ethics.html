@@ -1,0 +1,1342 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.11.9">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+
+<title>Chapter 22 demo: Auditing an income classifier – CPSC 330: Applied Machine Learning</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+</style>
+
+
+<script src="https://cdn.jsdelivr.net/npm/jquery@3.5.1/dist/jquery.min.js" integrity="sha384-ZvpUoO/+PpLXR1lu4jmpXWu80pZlYUAfxl5NsBMWOEPSjUn/6Z/hRTt8+pR6L4N2" crossorigin="anonymous"></script><script src="../site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="../site_libs/quarto-nav/headroom.min.js"></script>
+<script src="../site_libs/clipboard/clipboard.min.js"></script>
+<script src="../site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="../site_libs/quarto-search/fuse.min.js"></script>
+<script src="../site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="../">
+<link href="../book/demo-chapter-20-survival-analysis.html" rel="prev">
+<link href="../book/img/UBC-CS-logo.png" rel="icon" type="image/png">
+<script src="../site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="../site_libs/quarto-html/scrollable-regions/scrollable-regions.js" type="module"></script>
+<script src="../site_libs/quarto-html/popper.min.js"></script>
+<script src="../site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="../site_libs/quarto-html/anchor.min.js"></script>
+<link href="../site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="../site_libs/quarto-html/quarto-syntax-highlighting-63b5708e65d6cd79cd7618c58d0c21e7.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="../site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="../site_libs/bootstrap/bootstrap-b0411c18390e2402e0b3261b63c4bf0b.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "navbar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "end",
+  "type": "overlay",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "No results",
+    "search-matching-documents-text": "matching documents",
+    "search-copy-link-title": "Copy link to search",
+    "search-hide-matches-text": "Hide additional matches",
+    "search-more-match-text": "more match in this document",
+    "search-more-matches-text": "more matches in this document",
+    "search-clear-button-title": "Clear",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancel",
+    "search-submit-button-title": "Submit",
+    "search-label": "Search"
+  }
+}</script>
+<style>html{ scroll-behavior: smooth; }</style>
+<script src="https://cdn.jsdelivr.net/npm/requirejs@2.3.6/require.min.js" integrity="sha384-c9c+LnTbwQ3aujuU7ULEPVvgLs+Fn6fJUvIGTsuu1ZcCf11fiEubah0ttpca4ntM sha384-6V1/AdqZRWk1KAlWbKBlGhN7VG4iE/yAZcO6NZPMF8od0vukrvr0tg4qY6NSrItx" crossorigin="anonymous"></script>
+
+<script type="application/javascript">define('jquery', [],function() {return window.jQuery;})</script>
+
+  <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
+  <script defer="" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-chtml.js" type="text/javascript"></script>
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN" && texText && texText.data) {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
+
+<link rel="stylesheet" href="../style.css">
+</head>
+
+<body class="nav-sidebar floating nav-fixed quarto-light"><a id="quarto-skip-link" class="visually-hidden-focusable" href="#quarto-document-content">Skip to main content</a>
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+    <nav class="navbar navbar-expand-lg " data-bs-theme="dark" aria-label="Site">
+      <div class="navbar-container container-fluid">
+      <div class="navbar-brand-container mx-auto">
+    <a class="navbar-brand" href="../index.html">
+    <span class="navbar-title">CPSC 330: Applied Machine Learning</span>
+    </a>
+  </div>
+          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" aria-expanded="false" aria-label="Toggle navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+  <span class="navbar-toggler-icon"></span>
+</button>
+          <div class="collapse navbar-collapse" id="navbarCollapse">
+            <ul class="navbar-nav navbar-nav-scroll me-auto">
+  <li class="nav-item">
+    <a class="nav-link" href="../index.html"> 
+<span class="menu-text">Book</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link active" href="../demos.html" aria-current="page"> 
+<span class="menu-text">Demos</span></a>
+  </li>  
+</ul>
+          </div> <!-- /navcollapse -->
+            <div class="quarto-navbar-tools">
+  <a href="" class="quarto-reader-toggle quarto-navigation-tool px-1" onclick="window.quartoToggleReader(); return false;" title="Toggle reader mode">
+  <div class="quarto-reader-toggle-btn">
+  <i class="bi"></i>
+  </div>
+</a>
+</div>
+            <div id="quarto-search" class="" title="Search"></div>
+      </div> <!-- /container-fluid -->
+    </nav>
+  <nav class="quarto-secondary-nav" aria-label="Toolbar">
+    <div class="container-fluid d-flex">
+      <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+        <i class="bi bi-layout-text-sidebar-reverse"></i>
+      </button>
+        <nav class="quarto-page-breadcrumbs" aria-label="Breadcrumbs"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../book/demo-chapter-22-ethics.html">Responsible ML Practice</a></li><li class="breadcrumb-item"><a href="../book/demo-chapter-22-ethics.html">Chapter 22 demo: Auditing an income classifier</a></li></ol></nav>
+        <a class="flex-grow-1" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
+        </a>
+    </div>
+  </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article page-navbar">
+<!-- sidebar -->
+  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation floating overflow-auto" aria-label="Section">
+    <div class="pt-lg-2 mt-2 text-left sidebar-header sidebar-header-stacked">
+      <a href="../index.html" class="sidebar-logo-link">
+      <img src="../book/img/UBC-CS-logo.png" alt="" class="sidebar-logo light-content py-0 d-lg-inline d-none">
+      <img src="../book/img/UBC-CS-logo.png" alt="" class="sidebar-logo dark-content py-0 d-lg-inline d-none">
+      </a>
+      </div>
+    <div class="sidebar-menu-container"> 
+    <ul class="list-unstyled mt-1">
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../demos.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Class demos</span></a>
+  </div>
+</li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" aria-controls="quarto-sidebar-section-1" aria-expanded="false">
+ <span class="menu-text" id="quarto-sidebar-section-1-label">Foundations and Supervised Learning</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-1" aria-labelledby="quarto-sidebar-section-1-label" class="collapse list-unstyled sidebar-section depth1 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../book/demo-chapter-03-ml-fundamentals.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Chapter 3 demo: ML fundamentals</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../book/demo-chapter-04-decision-boundaries-knn.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Chapter 4 demo: Decision boundaries and image similarity</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../book/demo-chapter-05-06-preprocessing.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Chapter 5–6 demo: Preprocessing mixed data</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../book/demo-chapter-07-linear-models.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Chapter 7 demo: Interpreting sentiment classifiers</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../book/demo-chapter-13-feature-engineering-selection.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Chapter 13 demo: Feature engineering and selection</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" aria-controls="quarto-sidebar-section-2" aria-expanded="false">
+ <span class="menu-text" id="quarto-sidebar-section-2-label">Unsupervised Learning</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-2" aria-labelledby="quarto-sidebar-section-2-label" class="collapse list-unstyled sidebar-section depth1 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../book/demo-chapter-14-k-means.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Chapter 14 demo: Clustering image representations</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../book/demo-chapter-15-dbscan-hierarchical.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Chapter 15 demo: Comparing clustering methods</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-3" aria-controls="quarto-sidebar-section-3" aria-expanded="false">
+ <span class="menu-text" id="quarto-sidebar-section-3-label">Working with Different Types of Data</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-3" aria-labelledby="quarto-sidebar-section-3-label" class="collapse list-unstyled sidebar-section depth1 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../book/demo-chapter-16-recommender-systems.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Chapter 16 demo: Recommending movies</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../book/demo-chapter-17-transfer-learning.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Chapter 17 demo: Using pretrained image models</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../book/demo-chapter-19-time-series.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Chapter 19 demo: Rain in Australia</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../book/demo-chapter-20-survival-analysis.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Chapter 20 demo: Customer retention with survival analysis</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-4" aria-controls="quarto-sidebar-section-4" aria-expanded="true">
+ <span class="menu-text" id="quarto-sidebar-section-4-label">Responsible ML Practice</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-4" aria-labelledby="quarto-sidebar-section-4-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../book/demo-chapter-22-ethics.html" class="sidebar-item-text sidebar-link active">
+ <span class="menu-text">Chapter 22 demo: Auditing an income classifier</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+    </ul>
+    </div>
+</nav>
+<div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" aria-labelledby="toc-title" class="toc-active">
+    <h2 id="toc-title">On this page</h2>
+   
+  <ul>
+  <li><a href="#learning-outcomes" id="toc-learning-outcomes" class="nav-link active" data-scroll-target="#learning-outcomes">Learning outcomes</a></li>
+  <li><a href="#setup-and-data" id="toc-setup-and-data" class="nav-link" data-scroll-target="#setup-and-data">Setup and data</a></li>
+  <li><a href="#the-data-and-the-proposed-decision" id="toc-the-data-and-the-proposed-decision" class="nav-link" data-scroll-target="#the-data-and-the-proposed-decision">The data and the proposed decision</a>
+  <ul>
+  <li><a href="#evaluation-plan-fit-once-inspect-on-validation-data" id="toc-evaluation-plan-fit-once-inspect-on-validation-data" class="nav-link" data-scroll-target="#evaluation-plan-fit-once-inspect-on-validation-data">Evaluation plan: fit once, inspect on validation data</a></li>
+  </ul></li>
+  <li><a href="#task-1-what-does-overall-accuracy-hide-7-minutes" id="toc-task-1-what-does-overall-accuracy-hide-7-minutes" class="nav-link" data-scroll-target="#task-1-what-does-overall-accuracy-hide-7-minutes">Task 1: What does overall accuracy hide? (7 minutes)</a></li>
+  <li><a href="#task-2-does-removing-sex-fix-the-problem-6-minutes" id="toc-task-2-does-removing-sex-fix-the-problem-6-minutes" class="nav-link" data-scroll-target="#task-2-does-removing-sex-fix-the-problem-6-minutes">Task 2: Does removing <code>sex</code> fix the problem? (6 minutes)</a></li>
+  <li><a href="#task-3-should-this-model-decide-who-receives-a-loan-7-minutes" id="toc-task-3-should-this-model-decide-who-receives-a-loan-7-minutes" class="nav-link" data-scroll-target="#task-3-should-this-model-decide-who-receives-a-loan-7-minutes">Task 3: Should this model decide who receives a loan? (7 minutes)</a></li>
+  <li><a href="#optional-extensions" id="toc-optional-extensions" class="nav-link" data-scroll-target="#optional-extensions">Optional extensions</a></li>
+  <li><a href="#take-away" id="toc-take-away" class="nav-link" data-scroll-target="#take-away">Take-away</a></li>
+  </ul>
+</nav>
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content" tabindex="-1">
+
+<header id="title-block-header" class="quarto-title-block default"><nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="Breadcrumbs"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../book/demo-chapter-22-ethics.html">Responsible ML Practice</a></li><li class="breadcrumb-item"><a href="../book/demo-chapter-22-ethics.html">Chapter 22 demo: Auditing an income classifier</a></li></ol></nav>
+<div class="quarto-title">
+<h1 class="title">Chapter 22 demo: Auditing an income classifier</h1>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<p><a href="../book/22_ethics.html">Read Chapter 22</a> · <a href="../downloads/demo-chapter-22-ethics.ipynb" download="">Download notebook (.ipynb)</a></p>
+<p>A model can predict historical labels reasonably well while making different mistakes for different groups. In this activity, we move from Chapter 22’s synthetic admissions example to historical Adult income data. Our aim is to interpret an audit and assess a proposed use of the model.</p>
+<p><strong>Allow 20–25 minutes:</strong> setup and prediction (3 minutes), Task 1 (7 minutes), Task 2 (6 minutes), and Task 3 with debrief (7 minutes). Run the folded setup cells before class; students can inspect them without spending class time rebuilding the pipeline.</p>
+<section id="learning-outcomes" class="level2 unnumbered callout-lo">
+<h2 class="unnumbered anchored" data-anchor-id="learning-outcomes">Learning outcomes</h2>
+<p>By the end of the activity, you should be able to interpret group confusion matrices and fairness measures, explain why removing a sensitive feature does not establish fairness, and recommend a next action that matches the evidence.</p>
+</section>
+<p>The activity connects to Chapter 22’s sections on <strong>where bias enters the ML workflow</strong>, <strong>evaluating fairness across groups</strong>, and <strong>responding to ethical concerns</strong>. Read the <a href="../book/22_ethics.html">chapter</a> for the broader discussion of privacy, accountability, and responsible use.</p>
+<section id="setup-and-data" class="level2">
+<h2 class="anchored" data-anchor-id="setup-and-data">Setup and data</h2>
+<p>Compare group metrics, examine removing a sensitive feature, and critique a proposed lending use.</p>
+<p>Run cells in order with the repository’s Python environment selected as the kernel. From the repository root, start Jupyter with <code>uv run --locked jupyter lab</code>, then open <code>book/demo-chapter-22-ethics.ipynb</code>. Data paths work from either the repository root or <code>book/</code>. If using a downloaded notebook separately, place its required files in a <code>data/</code> folder beside it.</p>
+<p>Use <code>data/adult.csv</code>, included in the repository. Source: <a href="https://archive.ics.uci.edu/dataset/2/adult">UCI Adult</a>. Recorded income labels are not measures of creditworthiness or repayment.</p>
+<p><strong>Class route:</strong> Allow 20–25 minutes for the three guided tasks. Folded setup can be run before class; instructor discussions are expandable. Intersecting-group and threshold comparisons are optional.</p>
+<p>Pause at prediction and discussion questions before revealing results. Rendered pages show saved outputs; controls that depend on a running Python kernel require Jupyter. General environment and download guidance is on the <a href="../demos.html">Demos page</a>.</p>
+</section>
+<section id="the-data-and-the-proposed-decision" class="level2">
+<h2 class="anchored" data-anchor-id="the-data-and-the-proposed-decision">The data and the proposed decision</h2>
+<p>The <a href="https://archive.ics.uci.edu/dataset/2/adult">UCI Adult dataset</a> was extracted from the 1994 Census database. We use the local <code>adult.csv</code> already used in the book. Our prediction target is whether recorded annual income exceeds $50,000. These historical labels are <strong>not measures of merit, creditworthiness, or loan repayment</strong>. The threshold also refers to historical dollars, not current purchasing power.</p>
+<p>The dataset’s <code>sex</code> field records only <code>Female</code> and <code>Male</code>. We use those recorded categories for an audit; they do not represent the full range of sex or gender identities. We will not infer the cause of a disparity merely from its presence.</p>
+<p>We drop <code>race</code> from the predictors and retain it separately for possible additional audits. Our first model includes <code>sex</code>; our second excludes it while keeping it available for evaluation. Neither exclusion establishes fairness because related information can remain in other features.</p>
+<p>We also drop <code>fnlwgt</code>, a sampling-weight field. All reported rates are <strong>unweighted comparisons within this sample</strong>, not estimates for the US population.</p>
+<p>A company proposes using the predictions to approve loans: approve if predicted income is <code>&gt;50K</code>, otherwise reject. Treat this as a proposal to critique, not a justified lending policy. We have income labels but no repayment outcomes.</p>
+<section id="evaluation-plan-fit-once-inspect-on-validation-data" class="level3">
+<h3 class="anchored" data-anchor-id="evaluation-plan-fit-once-inspect-on-validation-data">Evaluation plan: fit once, inspect on validation data</h3>
+<p>We reserve 20% of the data as a test set. Of the remaining development data, we use 75% for fitting and 25% for validation, giving a 60/20/20 split overall. All activity comparisons use validation data. We leave the test set untouched because our discussion may lead to changes in features or decision rules.</p>
+<p>Run the notebook from the book directory or repository root. No download is required if <code>book/data/adult.csv</code> is present.</p>
+<div id="2511093d" class="cell" data-quarto-private-1="{&quot;key&quot;:&quot;execution&quot;,&quot;value&quot;:{&quot;iopub.execute_input&quot;:&quot;2026-11-30T03:17:34.525982Z&quot;,&quot;iopub.status.busy&quot;:&quot;2026-11-30T03:17:34.525829Z&quot;,&quot;iopub.status.idle&quot;:&quot;2026-11-30T03:17:35.290637Z&quot;,&quot;shell.execute_reply&quot;:&quot;2026-11-30T03:17:35.290334Z&quot;}}" data-execution_count="1">
+<details class="code-fold">
+<summary>Show imports, data loading, and splits</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> pathlib <span class="im">import</span> Path</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> matplotlib.pyplot <span class="im">as</span> plt</span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> pandas <span class="im">as</span> pd</span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> IPython.display <span class="im">import</span> display</span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> sklearn.compose <span class="im">import</span> ColumnTransformer</span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> sklearn.dummy <span class="im">import</span> DummyClassifier</span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> sklearn.impute <span class="im">import</span> SimpleImputer</span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> sklearn.linear_model <span class="im">import</span> LogisticRegression</span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> sklearn.metrics <span class="im">import</span> ConfusionMatrixDisplay, accuracy_score, confusion_matrix</span>
+<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> sklearn.model_selection <span class="im">import</span> train_test_split</span>
+<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> sklearn.pipeline <span class="im">import</span> make_pipeline</span>
+<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> sklearn.preprocessing <span class="im">import</span> OneHotEncoder, OrdinalEncoder, StandardScaler</span>
+<span id="cb1-15"><a href="#cb1-15" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-16"><a href="#cb1-16" aria-hidden="true" tabindex="-1"></a>DATA_PATH <span class="op">=</span> Path(<span class="st">"data/adult.csv"</span>)</span>
+<span id="cb1-17"><a href="#cb1-17" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> <span class="kw">not</span> DATA_PATH.exists():</span>
+<span id="cb1-18"><a href="#cb1-18" aria-hidden="true" tabindex="-1"></a>    DATA_PATH <span class="op">=</span> Path(<span class="st">"book/data/adult.csv"</span>)</span>
+<span id="cb1-19"><a href="#cb1-19" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> <span class="kw">not</span> DATA_PATH.exists():</span>
+<span id="cb1-20"><a href="#cb1-20" aria-hidden="true" tabindex="-1"></a>    <span class="cf">raise</span> <span class="pp">FileNotFoundError</span>(<span class="st">"Run from the book directory or repository root with adult.csv available."</span>)</span>
+<span id="cb1-21"><a href="#cb1-21" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-22"><a href="#cb1-22" aria-hidden="true" tabindex="-1"></a>adult <span class="op">=</span> pd.read_csv(DATA_PATH).replace(<span class="st">"?"</span>, np.nan)</span>
+<span id="cb1-23"><a href="#cb1-23" aria-hidden="true" tabindex="-1"></a><span class="cf">assert</span> <span class="bu">set</span>(adult[<span class="st">"income"</span>]) <span class="op">==</span> {<span class="st">"&lt;=50K"</span>, <span class="st">"&gt;50K"</span>}</span>
+<span id="cb1-24"><a href="#cb1-24" aria-hidden="true" tabindex="-1"></a>development, test <span class="op">=</span> train_test_split(</span>
+<span id="cb1-25"><a href="#cb1-25" aria-hidden="true" tabindex="-1"></a>    adult, test_size<span class="op">=</span><span class="fl">0.2</span>, random_state<span class="op">=</span><span class="dv">42</span>, stratify<span class="op">=</span>adult[<span class="st">"income"</span>]</span>
+<span id="cb1-26"><a href="#cb1-26" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb1-27"><a href="#cb1-27" aria-hidden="true" tabindex="-1"></a>fit, valid <span class="op">=</span> train_test_split(</span>
+<span id="cb1-28"><a href="#cb1-28" aria-hidden="true" tabindex="-1"></a>    development, test_size<span class="op">=</span><span class="fl">0.25</span>, random_state<span class="op">=</span><span class="dv">123</span>,</span>
+<span id="cb1-29"><a href="#cb1-29" aria-hidden="true" tabindex="-1"></a>    stratify<span class="op">=</span>development[<span class="st">"income"</span>],</span>
+<span id="cb1-30"><a href="#cb1-30" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb1-31"><a href="#cb1-31" aria-hidden="true" tabindex="-1"></a>y_fit <span class="op">=</span> fit[<span class="st">"income"</span>].eq(<span class="st">"&gt;50K"</span>).astype(<span class="bu">int</span>)</span>
+<span id="cb1-32"><a href="#cb1-32" aria-hidden="true" tabindex="-1"></a>y_valid <span class="op">=</span> valid[<span class="st">"income"</span>].eq(<span class="st">"&gt;50K"</span>).astype(<span class="bu">int</span>)</span>
+<span id="cb1-33"><a href="#cb1-33" aria-hidden="true" tabindex="-1"></a>audit_valid <span class="op">=</span> valid[[<span class="st">"sex"</span>, <span class="st">"race"</span>]].copy()</span>
+<span id="cb1-34"><a href="#cb1-34" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"Fit: </span><span class="sc">{</span><span class="bu">len</span>(fit)<span class="sc">:,}</span><span class="ss">; validation: </span><span class="sc">{</span><span class="bu">len</span>(valid)<span class="sc">:,}</span><span class="ss">; reserved test: </span><span class="sc">{</span><span class="bu">len</span>(test)<span class="sc">:,}</span><span class="ss">"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-stdout">
+<pre><code>Fit: 19,536; validation: 6,512; reserved test: 6,513</code></pre>
+</div>
+</div>
+<p>The preprocessing follows Chapters 11–12. The education order matches the dataset’s numerical education codes. An assertion checks that order, not just category membership.</p>
+<p>We use <code>class_weight="balanced"</code> to change the relative training weight of the two <strong>income classes</strong>. It does not impose equal outcomes or error rates across demographic groups. We keep this choice fixed throughout the activity rather than search for a favourable fairness result.</p>
+<div id="3e61a1c7" class="cell" data-quarto-private-1="{&quot;key&quot;:&quot;execution&quot;,&quot;value&quot;:{&quot;iopub.execute_input&quot;:&quot;2026-11-30T03:17:35.291734Z&quot;,&quot;iopub.status.busy&quot;:&quot;2026-11-30T03:17:35.291669Z&quot;,&quot;iopub.status.idle&quot;:&quot;2026-11-30T03:17:35.423629Z&quot;,&quot;shell.execute_reply&quot;:&quot;2026-11-30T03:17:35.423249Z&quot;}}" data-execution_count="2">
+<details class="code-fold">
+<summary>Show preprocessing, baseline, and initial model</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb3"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>numeric_features <span class="op">=</span> [<span class="st">"age"</span>, <span class="st">"capital.gain"</span>, <span class="st">"capital.loss"</span>, <span class="st">"hours.per.week"</span>]</span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>categorical_features <span class="op">=</span> [</span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>    <span class="st">"workclass"</span>, <span class="st">"marital.status"</span>, <span class="st">"occupation"</span>, <span class="st">"relationship"</span>, <span class="st">"native.country"</span></span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>]</span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a>education_levels <span class="op">=</span> [</span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a>    <span class="st">"Preschool"</span>, <span class="st">"1st-4th"</span>, <span class="st">"5th-6th"</span>, <span class="st">"7th-8th"</span>, <span class="st">"9th"</span>, <span class="st">"10th"</span>, <span class="st">"11th"</span>,</span>
+<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a>    <span class="st">"12th"</span>, <span class="st">"HS-grad"</span>, <span class="st">"Some-college"</span>, <span class="st">"Assoc-voc"</span>, <span class="st">"Assoc-acdm"</span>, <span class="st">"Bachelors"</span>,</span>
+<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a>    <span class="st">"Masters"</span>, <span class="st">"Prof-school"</span>, <span class="st">"Doctorate"</span>,</span>
+<span id="cb3-9"><a href="#cb3-9" aria-hidden="true" tabindex="-1"></a>]</span>
+<span id="cb3-10"><a href="#cb3-10" aria-hidden="true" tabindex="-1"></a>observed_order <span class="op">=</span> (</span>
+<span id="cb3-11"><a href="#cb3-11" aria-hidden="true" tabindex="-1"></a>    fit[[<span class="st">"education"</span>, <span class="st">"education.num"</span>]].drop_duplicates()</span>
+<span id="cb3-12"><a href="#cb3-12" aria-hidden="true" tabindex="-1"></a>    .sort_values(<span class="st">"education.num"</span>)[<span class="st">"education"</span>].tolist()</span>
+<span id="cb3-13"><a href="#cb3-13" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb3-14"><a href="#cb3-14" aria-hidden="true" tabindex="-1"></a><span class="cf">assert</span> education_levels <span class="op">==</span> observed_order</span>
+<span id="cb3-15"><a href="#cb3-15" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-16"><a href="#cb3-16" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> make_income_model(include_sex):</span>
+<span id="cb3-17"><a href="#cb3-17" aria-hidden="true" tabindex="-1"></a>    <span class="co"># Each call constructs fresh preprocessing and estimator objects.</span></span>
+<span id="cb3-18"><a href="#cb3-18" aria-hidden="true" tabindex="-1"></a>    categories <span class="op">=</span> categorical_features <span class="op">+</span> ([<span class="st">"sex"</span>] <span class="cf">if</span> include_sex <span class="cf">else</span> [])</span>
+<span id="cb3-19"><a href="#cb3-19" aria-hidden="true" tabindex="-1"></a>    preprocessor <span class="op">=</span> ColumnTransformer([</span>
+<span id="cb3-20"><a href="#cb3-20" aria-hidden="true" tabindex="-1"></a>        (<span class="st">"numeric"</span>, StandardScaler(), numeric_features),</span>
+<span id="cb3-21"><a href="#cb3-21" aria-hidden="true" tabindex="-1"></a>        (<span class="st">"education"</span>, OrdinalEncoder(categories<span class="op">=</span>[education_levels]), [<span class="st">"education"</span>]),</span>
+<span id="cb3-22"><a href="#cb3-22" aria-hidden="true" tabindex="-1"></a>        (<span class="st">"categorical"</span>, make_pipeline(</span>
+<span id="cb3-23"><a href="#cb3-23" aria-hidden="true" tabindex="-1"></a>            SimpleImputer(strategy<span class="op">=</span><span class="st">"constant"</span>, fill_value<span class="op">=</span><span class="st">"missing"</span>),</span>
+<span id="cb3-24"><a href="#cb3-24" aria-hidden="true" tabindex="-1"></a>            OneHotEncoder(handle_unknown<span class="op">=</span><span class="st">"ignore"</span>, sparse_output<span class="op">=</span><span class="va">False</span>),</span>
+<span id="cb3-25"><a href="#cb3-25" aria-hidden="true" tabindex="-1"></a>        ), categories),</span>
+<span id="cb3-26"><a href="#cb3-26" aria-hidden="true" tabindex="-1"></a>    ], remainder<span class="op">=</span><span class="st">"drop"</span>)</span>
+<span id="cb3-27"><a href="#cb3-27" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> make_pipeline(</span>
+<span id="cb3-28"><a href="#cb3-28" aria-hidden="true" tabindex="-1"></a>        preprocessor, LogisticRegression(class_weight<span class="op">=</span><span class="st">"balanced"</span>, max_iter<span class="op">=</span><span class="dv">2000</span>)</span>
+<span id="cb3-29"><a href="#cb3-29" aria-hidden="true" tabindex="-1"></a>    )</span>
+<span id="cb3-30"><a href="#cb3-30" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-31"><a href="#cb3-31" aria-hidden="true" tabindex="-1"></a>features_with_sex <span class="op">=</span> numeric_features <span class="op">+</span> [<span class="st">"education"</span>] <span class="op">+</span> categorical_features <span class="op">+</span> [<span class="st">"sex"</span>]</span>
+<span id="cb3-32"><a href="#cb3-32" aria-hidden="true" tabindex="-1"></a>X_fit <span class="op">=</span> fit[features_with_sex]</span>
+<span id="cb3-33"><a href="#cb3-33" aria-hidden="true" tabindex="-1"></a>X_valid <span class="op">=</span> valid[features_with_sex]</span>
+<span id="cb3-34"><a href="#cb3-34" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-35"><a href="#cb3-35" aria-hidden="true" tabindex="-1"></a>baseline <span class="op">=</span> DummyClassifier(strategy<span class="op">=</span><span class="st">"most_frequent"</span>).fit(X_fit, y_fit)</span>
+<span id="cb3-36"><a href="#cb3-36" aria-hidden="true" tabindex="-1"></a>model_with_sex <span class="op">=</span> make_income_model(include_sex<span class="op">=</span><span class="va">True</span>).fit(X_fit, y_fit)</span>
+<span id="cb3-37"><a href="#cb3-37" aria-hidden="true" tabindex="-1"></a>valid_predictions <span class="op">=</span> pd.Series(model_with_sex.predict(X_valid), index<span class="op">=</span>valid.index)</span>
+<span id="cb3-38"><a href="#cb3-38" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-39"><a href="#cb3-39" aria-hidden="true" tabindex="-1"></a>aggregate <span class="op">=</span> pd.DataFrame({</span>
+<span id="cb3-40"><a href="#cb3-40" aria-hidden="true" tabindex="-1"></a>    <span class="st">"model"</span>: [<span class="st">"Most-frequent baseline"</span>, <span class="st">"Logistic regression with sex"</span>],</span>
+<span id="cb3-41"><a href="#cb3-41" aria-hidden="true" tabindex="-1"></a>    <span class="st">"validation_accuracy"</span>: [</span>
+<span id="cb3-42"><a href="#cb3-42" aria-hidden="true" tabindex="-1"></a>        accuracy_score(y_valid, baseline.predict(X_valid)),</span>
+<span id="cb3-43"><a href="#cb3-43" aria-hidden="true" tabindex="-1"></a>        accuracy_score(y_valid, valid_predictions),</span>
+<span id="cb3-44"><a href="#cb3-44" aria-hidden="true" tabindex="-1"></a>    ],</span>
+<span id="cb3-45"><a href="#cb3-45" aria-hidden="true" tabindex="-1"></a>})</span>
+<span id="cb3-46"><a href="#cb3-46" aria-hidden="true" tabindex="-1"></a>display(aggregate.<span class="bu">round</span>(<span class="dv">3</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-display">
+<div>
+
+
+<table class="dataframe caption-top table table-sm table-striped small" data-border="1">
+<thead>
+<tr class="header">
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th">model</th>
+<th data-quarto-table-cell-role="th">validation_accuracy</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">0</th>
+<td>Most-frequent baseline</td>
+<td>0.759</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">1</th>
+<td>Logistic regression with sex</td>
+<td>0.812</td>
+</tr>
+</tbody>
+</table>
+
+</div>
+</div>
+</div>
+</section>
+</section>
+<section id="task-1-what-does-overall-accuracy-hide-7-minutes" class="level2">
+<h2 class="anchored" data-anchor-id="task-1-what-does-overall-accuracy-hide-7-minutes">Task 1: What does overall accuracy hide? (7 minutes)</h2>
+<p><strong>Predict before revealing the next output.</strong> Does beating the baseline tell us whether recall will be similar for both recorded groups? Can one group have higher accuracy but lower recall for <code>&gt;50K</code>?</p>
+<p>The table below includes the denominators needed to interpret the rates. Here, a positive prediction means predicted income <code>&gt;50K</code>, not an observed loan approval.</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Quantity</th>
+<th>Definition</th>
+<th>Chapter 22 connection</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Label prevalence</td>
+<td>Actual positives / group size</td>
+<td>Helps interpret the mix of recorded outcomes</td>
+</tr>
+<tr class="even">
+<td>Selection rate</td>
+<td>Predicted positives / group size</td>
+<td>Compare for statistical parity</td>
+</tr>
+<tr class="odd">
+<td>Recall / TPR</td>
+<td>TP / (TP + FN)</td>
+<td>Compare for equal opportunity</td>
+</tr>
+<tr class="even">
+<td>FPR</td>
+<td>FP / (FP + TN)</td>
+<td>Compare for predictive equality</td>
+</tr>
+<tr class="odd">
+<td>Precision</td>
+<td>TP / (TP + FP)</td>
+<td>Among positive predictions, how often is the income label positive?</td>
+</tr>
+</tbody>
+</table>
+<p>The term <em>selection rate</em> becomes an approval rate only if someone actually uses positive predictions to grant approval. Equality against income labels would still not establish fairness in lending.</p>
+<div id="5b592dc7" class="cell" data-quarto-private-1="{&quot;key&quot;:&quot;execution&quot;,&quot;value&quot;:{&quot;iopub.execute_input&quot;:&quot;2026-11-30T03:17:35.424605Z&quot;,&quot;iopub.status.busy&quot;:&quot;2026-11-30T03:17:35.424551Z&quot;,&quot;iopub.status.idle&quot;:&quot;2026-11-30T03:17:35.430040Z&quot;,&quot;shell.execute_reply&quot;:&quot;2026-11-30T03:17:35.429712Z&quot;}}" data-execution_count="3">
+<details class="code-fold">
+<summary>Show the group audit calculation</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb4"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> group_audit(labels, predictions, groups):</span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>    data <span class="op">=</span> pd.DataFrame({<span class="st">"y"</span>: labels, <span class="st">"prediction"</span>: predictions, <span class="st">"group"</span>: groups})</span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a>    rows <span class="op">=</span> []</span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a>    <span class="kw">def</span> rate(numerator, denominator):</span>
+<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> numerator <span class="op">/</span> denominator <span class="cf">if</span> denominator <span class="cf">else</span> np.nan</span>
+<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> group, part <span class="kw">in</span> data.groupby(<span class="st">"group"</span>, dropna<span class="op">=</span><span class="va">False</span>):</span>
+<span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a>        tn, fp, fn, tp <span class="op">=</span> confusion_matrix(</span>
+<span id="cb4-8"><a href="#cb4-8" aria-hidden="true" tabindex="-1"></a>            part[<span class="st">"y"</span>], part[<span class="st">"prediction"</span>], labels<span class="op">=</span>[<span class="dv">0</span>, <span class="dv">1</span>]</span>
+<span id="cb4-9"><a href="#cb4-9" aria-hidden="true" tabindex="-1"></a>        ).ravel()</span>
+<span id="cb4-10"><a href="#cb4-10" aria-hidden="true" tabindex="-1"></a>        rows.append({</span>
+<span id="cb4-11"><a href="#cb4-11" aria-hidden="true" tabindex="-1"></a>            <span class="st">"group"</span>: group, <span class="st">"n"</span>: <span class="bu">len</span>(part),</span>
+<span id="cb4-12"><a href="#cb4-12" aria-hidden="true" tabindex="-1"></a>            <span class="st">"TN"</span>: tn, <span class="st">"FP"</span>: fp, <span class="st">"FN"</span>: fn, <span class="st">"TP"</span>: tp,</span>
+<span id="cb4-13"><a href="#cb4-13" aria-hidden="true" tabindex="-1"></a>            <span class="st">"prevalence"</span>: part[<span class="st">"y"</span>].mean(),</span>
+<span id="cb4-14"><a href="#cb4-14" aria-hidden="true" tabindex="-1"></a>            <span class="st">"accuracy"</span>: (tn <span class="op">+</span> tp) <span class="op">/</span> <span class="bu">len</span>(part),</span>
+<span id="cb4-15"><a href="#cb4-15" aria-hidden="true" tabindex="-1"></a>            <span class="st">"selection_rate"</span>: part[<span class="st">"prediction"</span>].mean(),</span>
+<span id="cb4-16"><a href="#cb4-16" aria-hidden="true" tabindex="-1"></a>            <span class="st">"recall_TPR"</span>: rate(tp, tp <span class="op">+</span> fn),</span>
+<span id="cb4-17"><a href="#cb4-17" aria-hidden="true" tabindex="-1"></a>            <span class="st">"FPR"</span>: rate(fp, fp <span class="op">+</span> tn),</span>
+<span id="cb4-18"><a href="#cb4-18" aria-hidden="true" tabindex="-1"></a>            <span class="st">"precision"</span>: rate(tp, tp <span class="op">+</span> fp),</span>
+<span id="cb4-19"><a href="#cb4-19" aria-hidden="true" tabindex="-1"></a>        })</span>
+<span id="cb4-20"><a href="#cb4-20" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> pd.DataFrame(rows).set_index(<span class="st">"group"</span>)</span>
+<span id="cb4-21"><a href="#cb4-21" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-22"><a href="#cb4-22" aria-hidden="true" tabindex="-1"></a>with_sex_report <span class="op">=</span> group_audit(y_valid, valid_predictions, audit_valid[<span class="st">"sex"</span>])</span>
+<span id="cb4-23"><a href="#cb4-23" aria-hidden="true" tabindex="-1"></a>display(with_sex_report.<span class="bu">round</span>(<span class="dv">3</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-display">
+<div>
+
+
+<table class="dataframe caption-top table table-sm table-striped small" data-border="1">
+<thead>
+<tr class="header">
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th">n</th>
+<th data-quarto-table-cell-role="th">TN</th>
+<th data-quarto-table-cell-role="th">FP</th>
+<th data-quarto-table-cell-role="th">FN</th>
+<th data-quarto-table-cell-role="th">TP</th>
+<th data-quarto-table-cell-role="th">prevalence</th>
+<th data-quarto-table-cell-role="th">accuracy</th>
+<th data-quarto-table-cell-role="th">selection_rate</th>
+<th data-quarto-table-cell-role="th">recall_TPR</th>
+<th data-quarto-table-cell-role="th">FPR</th>
+<th data-quarto-table-cell-role="th">precision</th>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">group</th>
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th"></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">Female</th>
+<td>2124</td>
+<td>1741</td>
+<td>143</td>
+<td>58</td>
+<td>182</td>
+<td>0.113</td>
+<td>0.905</td>
+<td>0.153</td>
+<td>0.758</td>
+<td>0.076</td>
+<td>0.560</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">Male</th>
+<td>4388</td>
+<td>2194</td>
+<td>866</td>
+<td>156</td>
+<td>1172</td>
+<td>0.303</td>
+<td>0.767</td>
+<td>0.464</td>
+<td>0.883</td>
+<td>0.283</td>
+<td>0.575</td>
+</tr>
+</tbody>
+</table>
+
+</div>
+</div>
+</div>
+<div id="8780f876" class="cell" data-quarto-private-1="{&quot;key&quot;:&quot;execution&quot;,&quot;value&quot;:{&quot;iopub.execute_input&quot;:&quot;2026-11-30T03:17:35.430814Z&quot;,&quot;iopub.status.busy&quot;:&quot;2026-11-30T03:17:35.430765Z&quot;,&quot;iopub.status.idle&quot;:&quot;2026-11-30T03:17:35.518013Z&quot;,&quot;shell.execute_reply&quot;:&quot;2026-11-30T03:17:35.517610Z&quot;}}" data-execution_count="4">
+<details class="code-fold">
+<summary>Show count and normalized confusion-matrix plotting code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb5"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a>groups <span class="op">=</span> [<span class="st">"Female"</span>, <span class="st">"Male"</span>]</span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>fig, axes <span class="op">=</span> plt.subplots(<span class="dv">2</span>, <span class="dv">2</span>, figsize<span class="op">=</span>(<span class="dv">10</span>, <span class="dv">8</span>))</span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>count_limit <span class="op">=</span> <span class="bu">int</span>(with_sex_report[[<span class="st">"TN"</span>, <span class="st">"FP"</span>, <span class="st">"FN"</span>, <span class="st">"TP"</span>]].to_numpy().<span class="bu">max</span>())</span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> column, group <span class="kw">in</span> <span class="bu">enumerate</span>(groups):</span>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a>    mask <span class="op">=</span> audit_valid[<span class="st">"sex"</span>].eq(group)</span>
+<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> row, normalization <span class="kw">in</span> <span class="bu">enumerate</span>([<span class="va">None</span>, <span class="st">"true"</span>]):</span>
+<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a>        ConfusionMatrixDisplay.from_predictions(</span>
+<span id="cb5-8"><a href="#cb5-8" aria-hidden="true" tabindex="-1"></a>            y_valid[mask], valid_predictions[mask], labels<span class="op">=</span>[<span class="dv">0</span>, <span class="dv">1</span>],</span>
+<span id="cb5-9"><a href="#cb5-9" aria-hidden="true" tabindex="-1"></a>            display_labels<span class="op">=</span>[<span class="st">"&lt;=50K"</span>, <span class="st">"&gt;50K"</span>], normalize<span class="op">=</span>normalization,</span>
+<span id="cb5-10"><a href="#cb5-10" aria-hidden="true" tabindex="-1"></a>            ax<span class="op">=</span>axes[row, column], colorbar<span class="op">=</span><span class="va">False</span>,</span>
+<span id="cb5-11"><a href="#cb5-11" aria-hidden="true" tabindex="-1"></a>            values_format<span class="op">=</span><span class="st">"d"</span> <span class="cf">if</span> normalization <span class="kw">is</span> <span class="va">None</span> <span class="cf">else</span> <span class="st">".2f"</span>,</span>
+<span id="cb5-12"><a href="#cb5-12" aria-hidden="true" tabindex="-1"></a>            im_kw<span class="op">=</span>{<span class="st">"vmin"</span>: <span class="dv">0</span>, <span class="st">"vmax"</span>: count_limit <span class="cf">if</span> normalization <span class="kw">is</span> <span class="va">None</span> <span class="cf">else</span> <span class="dv">1</span>},</span>
+<span id="cb5-13"><a href="#cb5-13" aria-hidden="true" tabindex="-1"></a>        )</span>
+<span id="cb5-14"><a href="#cb5-14" aria-hidden="true" tabindex="-1"></a>        axes[row, column].set_title(</span>
+<span id="cb5-15"><a href="#cb5-15" aria-hidden="true" tabindex="-1"></a>            <span class="ss">f"Recorded sex: </span><span class="sc">{</span>group<span class="sc">}</span><span class="ss"> — "</span></span>
+<span id="cb5-16"><a href="#cb5-16" aria-hidden="true" tabindex="-1"></a>            <span class="op">+</span> (<span class="st">"counts"</span> <span class="cf">if</span> normalization <span class="kw">is</span> <span class="va">None</span> <span class="cf">else</span> <span class="st">"row proportions"</span>)</span>
+<span id="cb5-17"><a href="#cb5-17" aria-hidden="true" tabindex="-1"></a>        )</span>
+<span id="cb5-18"><a href="#cb5-18" aria-hidden="true" tabindex="-1"></a>fig.suptitle(<span class="st">"Validation income predictions: identical colour scales within each row"</span>)</span>
+<span id="cb5-19"><a href="#cb5-19" aria-hidden="true" tabindex="-1"></a>fig.tight_layout()</span>
+<span id="cb5-20"><a href="#cb5-20" aria-hidden="true" tabindex="-1"></a>plt.show()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="demo-chapter-22-ethics_files/figure-html/cell-5-output-1.png" class="img-fluid figure-img"></p>
+</figure>
+</div>
+</div>
+</div>
+<p>Discuss with a partner:</p>
+<ol type="1">
+<li>Which group has higher accuracy? Which has higher recall for <code>&gt;50K</code>? Support your answer with the table.</li>
+<li>Which parity criteria show disparities? Explain one comparison using its denominator.</li>
+<li>Among people <strong>recorded as earning <code>&gt;50K</code></strong>, how does the rate of positive predictions compare? Why does this not establish equal treatment of otherwise similar individuals?</li>
+<li>How could different label prevalences help explain different precision values? Can this table tell us why those prevalences differ?</li>
+</ol>
+<details>
+<summary>
+Instructor notes: reveal after discussion
+</summary>
+<p>With the fixed split, the recorded Female group has accuracy about 0.905 versus 0.767 for Male, but recall about 0.758 versus 0.883. Overall logistic-regression accuracy is about 0.812, compared with 0.759 for the baseline. Use the executed results if software changes alter the last digits. Higher accuracy can coexist with lower recall because accuracy weights both classes according to their frequencies. Selection rates use everyone in a group; TPR uses actual positives; FPR uses actual negatives. Precision uses predicted positives and depends on prevalence as well as TPR and FPR. None of these comparisons identifies the cause of a disparity. The historical target, sampling process, and group categories limit the conclusions. Counts help assess whether rates are based on enough observations; even a large group difference does not by itself establish causation.</p>
+</details>
+</section>
+<section id="task-2-does-removing-sex-fix-the-problem-6-minutes" class="level2">
+<h2 class="anchored" data-anchor-id="task-2-does-removing-sex-fix-the-problem-6-minutes">Task 2: Does removing <code>sex</code> fix the problem? (6 minutes)</h2>
+<p><strong>Predict first.</strong> Will removing <code>sex</code> make the group selection rates and error rates equal? What other columns could carry related information?</p>
+<p>We now fit a fresh pipeline with the same training rows and settings, excluding <code>sex</code>. We keep its recorded values separately for the audit. We do not refit the preprocessing of the already fitted first model.</p>
+<div id="2b8c9a2e" class="cell" data-quarto-private-1="{&quot;key&quot;:&quot;execution&quot;,&quot;value&quot;:{&quot;iopub.execute_input&quot;:&quot;2026-11-30T03:17:35.518982Z&quot;,&quot;iopub.status.busy&quot;:&quot;2026-11-30T03:17:35.518897Z&quot;,&quot;iopub.status.idle&quot;:&quot;2026-11-30T03:17:35.640549Z&quot;,&quot;shell.execute_reply&quot;:&quot;2026-11-30T03:17:35.640245Z&quot;}}" data-execution_count="5">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb6"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a>features_without_sex <span class="op">=</span> [name <span class="cf">for</span> name <span class="kw">in</span> features_with_sex <span class="cf">if</span> name <span class="op">!=</span> <span class="st">"sex"</span>]</span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a>model_without_sex <span class="op">=</span> make_income_model(include_sex<span class="op">=</span><span class="va">False</span>).fit(</span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a>    fit[features_without_sex], y_fit</span>
+<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a>without_sex_predictions <span class="op">=</span> pd.Series(</span>
+<span id="cb6-6"><a href="#cb6-6" aria-hidden="true" tabindex="-1"></a>    model_without_sex.predict(valid[features_without_sex]), index<span class="op">=</span>valid.index</span>
+<span id="cb6-7"><a href="#cb6-7" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb6-8"><a href="#cb6-8" aria-hidden="true" tabindex="-1"></a>without_sex_report <span class="op">=</span> group_audit(</span>
+<span id="cb6-9"><a href="#cb6-9" aria-hidden="true" tabindex="-1"></a>    y_valid, without_sex_predictions, audit_valid[<span class="st">"sex"</span>]</span>
+<span id="cb6-10"><a href="#cb6-10" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb6-11"><a href="#cb6-11" aria-hidden="true" tabindex="-1"></a>comparison <span class="op">=</span> pd.concat(</span>
+<span id="cb6-12"><a href="#cb6-12" aria-hidden="true" tabindex="-1"></a>    {<span class="st">"With sex"</span>: with_sex_report, <span class="st">"Without sex"</span>: without_sex_report},</span>
+<span id="cb6-13"><a href="#cb6-13" aria-hidden="true" tabindex="-1"></a>    names<span class="op">=</span>[<span class="st">"model"</span>, <span class="st">"recorded_sex"</span>],</span>
+<span id="cb6-14"><a href="#cb6-14" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb6-15"><a href="#cb6-15" aria-hidden="true" tabindex="-1"></a>display(comparison[[</span>
+<span id="cb6-16"><a href="#cb6-16" aria-hidden="true" tabindex="-1"></a>    <span class="st">"n"</span>, <span class="st">"accuracy"</span>, <span class="st">"selection_rate"</span>, <span class="st">"recall_TPR"</span>, <span class="st">"FPR"</span>, <span class="st">"precision"</span></span>
+<span id="cb6-17"><a href="#cb6-17" aria-hidden="true" tabindex="-1"></a>]].<span class="bu">round</span>(<span class="dv">3</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display">
+<div>
+
+
+<table class="dataframe caption-top table table-sm table-striped small" data-border="1">
+<thead>
+<tr class="header">
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th">n</th>
+<th data-quarto-table-cell-role="th">accuracy</th>
+<th data-quarto-table-cell-role="th">selection_rate</th>
+<th data-quarto-table-cell-role="th">recall_TPR</th>
+<th data-quarto-table-cell-role="th">FPR</th>
+<th data-quarto-table-cell-role="th">precision</th>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">model</th>
+<th data-quarto-table-cell-role="th">recorded_sex</th>
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th"></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<th rowspan="2" data-quarto-table-cell-role="th" data-valign="top">With sex</th>
+<th data-quarto-table-cell-role="th">Female</th>
+<td>2124</td>
+<td>0.905</td>
+<td>0.153</td>
+<td>0.758</td>
+<td>0.076</td>
+<td>0.560</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">Male</th>
+<td>4388</td>
+<td>0.767</td>
+<td>0.464</td>
+<td>0.883</td>
+<td>0.283</td>
+<td>0.575</td>
+</tr>
+<tr class="odd">
+<th rowspan="2" data-quarto-table-cell-role="th" data-valign="top">Without sex</th>
+<th data-quarto-table-cell-role="th">Female</th>
+<td>2124</td>
+<td>0.893</td>
+<td>0.172</td>
+<td>0.788</td>
+<td>0.093</td>
+<td>0.518</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">Male</th>
+<td>4388</td>
+<td>0.770</td>
+<td>0.456</td>
+<td>0.873</td>
+<td>0.275</td>
+<td>0.579</td>
+</tr>
+</tbody>
+</table>
+
+</div>
+</div>
+</div>
+<p>Discuss:</p>
+<ol type="1">
+<li>Which rates changed, and which disparities remain? Does any improvement hold for every measure?</li>
+<li>What does this experiment show about removing a column? What does it <strong>not</strong> establish about causation or suitability for use?</li>
+<li>Why is retaining <code>sex</code> for an audit different from using it to determine a prediction? What privacy and access controls would an actual project need?</li>
+</ol>
+<details>
+<summary>
+Instructor notes: reveal after discussion
+</summary>
+<p>Removing an explicit attribute does not remove all associated information: relationship, occupation, and other features may act as proxies. Compare the displayed values rather than promise that removal must improve or worsen a particular metric. This two-model experiment does not isolate the social causes of disparities or prove that a particular column caused discrimination. Both models predict historical income, and neither has been evaluated for repayment or the effects of lending decisions. Collecting sensitive attributes for evaluation also requires a justified purpose and appropriate safeguards.</p>
+<p>We explored alternatives on validation data. If we choose a model or threshold using these comparisons, validation results remain development evidence; a final assessment needs the reserved test set after choices are fixed. This activity deliberately does not use that test set or declare a winner.</p>
+</details>
+</section>
+<section id="task-3-should-this-model-decide-who-receives-a-loan-7-minutes" class="level2">
+<h2 class="anchored" data-anchor-id="task-3-should-this-model-decide-who-receives-a-loan-7-minutes">Task 3: Should this model decide who receives a loan? (7 minutes)</h2>
+<p>Return to the company’s proposal: approve a loan if predicted income is <code>&gt;50K</code> and reject it otherwise.</p>
+<p>A false positive here means <strong>predicted income above $50,000 when the recorded income is at most $50,000</strong>. It does not mean the person would default. Similarly, a false negative is an income-prediction error, not evidence that a rejected applicant would repay a loan. Even knowing someone’s actual income would not by itself establish repayment or a fair decision.</p>
+<p>Discuss which assumptions the proposal adds beyond the prediction task. What would we need to know about the intended applicants, requested loans, repayment, and consequences of decisions? Would higher accuracy or equal error rates against these income labels answer those questions?</p>
+<p>Write a three-sentence recommendation for the project lead:</p>
+<ol type="1">
+<li>State one finding the audit supports, with the relevant comparison.</li>
+<li>State one consequential limitation it cannot resolve.</li>
+<li>Recommend a specific next action and identify who should be involved.</li>
+</ol>
+<p>You may recommend further investigation, a revised process, or declining the proposed automation. Do not invent repayment results. Explain what an appeal process or human review would need to accomplish rather than assuming either automatically solves the problem.</p>
+<details>
+<summary>
+Instructor debrief: reveal after recommendations
+</summary>
+<p>A defensible recommendation distinguishes income prediction from lending suitability. The existing evidence does not justify automatic approval or rejection. Useful next actions include clarifying the decision and harms with affected applicants and domain specialists, investigating whether appropriate outcome evidence can be obtained responsibly, and considering a process that does not use this proxy to exclude applicants. Human reviewers need evidence, time, authority, and accountability; an appeal process must permit corrections and reconsideration.</p>
+<p>Connect back to Chapter 22: the choice of income as a proxy raises a measurement concern; historical income can reflect unequal opportunity; the sample and audit categories affect representation; validation on this dataset does not evaluate a future lending population. The table alone cannot establish the presence or cause of each kind of bias. Fairness measures support investigation rather than certify a decision process.</p>
+</details>
+</section>
+<section id="optional-extensions" class="level2">
+<h2 class="anchored" data-anchor-id="optional-extensions">Optional extensions</h2>
+<p><strong>Intersecting groups.</strong> Use the retained <code>race</code> field to examine intersections with recorded <code>sex</code>. Report counts of positives and negatives alongside rates, and identify estimates that are too poorly supported to interpret confidently. Treat the dataset’s historical categories critically. Avoid publishing sensitive results about very small groups in a real project.</p>
+<p><strong>Thresholds.</strong> On validation data, examine one alternative threshold for the model’s <code>&gt;50K</code> score. Predict how selection, TPR, and FPR will change before calculating. Does a smaller gap in one measure settle the others? Do not describe these scores as calibrated probabilities without supporting evidence. Reserve the test set for a final assessment after all choices are fixed.</p>
+</section>
+<section id="take-away" class="level2">
+<h2 class="anchored" data-anchor-id="take-away">Take-away</h2>
+<p>An audit can reveal patterns hidden by aggregate performance. Its conclusions depend on the labels, population, group definitions, and decision being considered. Removing a sensitive feature or matching a single metric is insufficient to establish fairness. A responsible recommendation explains what the evidence supports and what must change before relying on the system.</p>
+<p>Further context: <a href="../book/22_ethics.html">Chapter 22</a>, <a href="https://archive.ics.uci.edu/dataset/2/adult">UCI Adult documentation</a>, and <a href="https://fairlearn.org/v0.13/user_guide/assessment/perform_fairness_assessment.html">Fairlearn’s fairness-assessment guide</a>.</p>
+
+
+
+</section>
+
+</main> <!-- /main -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copied!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copied!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp("https:\/\/UBC-CS\.github\.io\/cpsc330-book\/");
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+      window.quartoDecorateExternalLinks = function (root) {
+     var links = (root || window.document).querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+          if (!link.classList.contains('no-external-icon')) {
+          }
+        }
+      }
+      };
+      window.quartoDecorateExternalLinks(window.document);
+    // Esc closes the popup (WCAG 1.4.13) and focus leaving both trigger and
+    // popup closes it (WCAG 2.4.11); tippy handles neither for interactive popups.
+    const hideOnEscAndFocusOut = {
+      name: 'hideOnEscAndFocusOut',
+      defaultValue: true,
+      fn(instance) {
+        const dismiss = () => {
+          // A show scheduled by the trigger delay would otherwise reopen it
+          instance.clearDelayTimeouts();
+          instance.hide();
+        };
+        const onKeyDown = (event) => {
+          if (event.key !== 'Escape') {
+            return;
+          }
+          // Keep Esc from also reaching page handlers (e.g. reveal.js overview),
+          // except an open reveal.js slide menu, which Esc should close too.
+          // The menu handles keys only when its keyboard option is on.
+          const menuHandlesEsc = window.Reveal?.getPlugin?.('menu')?.isOpen() &&
+            window.Reveal.getConfig().menu?.keyboard !== false;
+          if (!menuHandlesEsc) {
+            event.stopPropagation();
+          }
+          if (instance.popper.contains(window.document.activeElement)) {
+            // Disabled while refocusing so the focus trigger does not reopen it
+            instance.disable();
+            instance.reference.focus();
+            instance.enable();
+          }
+          dismiss();
+        };
+        const onFocusOut = (event) => {
+          const target = event.relatedTarget;
+          if (target && !instance.reference.contains(target) &&
+              !instance.popper.contains(target)) {
+            dismiss();
+          }
+        };
+        // On the trigger too: a click trigger (code-annotations: select) has no
+        // blur handling. Attached for the instance's lifetime so leaving the
+        // trigger also cancels a show still pending on the trigger delay.
+        instance.reference.addEventListener('focusout', onFocusOut);
+        return {
+          onShow() {
+            window.document.addEventListener('keydown', onKeyDown, true);
+            instance.popper.addEventListener('focusout', onFocusOut);
+          },
+          onHide() {
+            window.document.removeEventListener('keydown', onKeyDown, true);
+            instance.popper.removeEventListener('focusout', onFocusOut);
+          },
+          onDestroy() {
+            instance.reference.removeEventListener('focusout', onFocusOut);
+          },
+        };
+      },
+    };
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+        plugins: [hideOnEscAndFocusOut],
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          // Each band is positioned against its own containing block, which is
+          // not the offsetParent of the lines, so place it from client rects.
+          const placeBand = (band, firstEl, lastEl, codeBlock) => {
+            const container = band.offsetParent;
+            if (container === null) {
+              return;
+            }
+            const containerRect = container.getBoundingClientRect();
+            // Reveal.js scales slides with a transform, so convert client
+            // pixels back to the CSS pixels of the container.
+            const scale = containerRect.height / container.offsetHeight || 1;
+            const firstRect = firstEl.getBoundingClientRect();
+            const lastRect = lastEl.getBoundingClientRect();
+            const top = (firstRect.top - containerRect.top) / scale - container.clientTop + container.scrollTop;
+            const height = (lastRect.bottom - firstRect.top) / scale;
+            band.style.top = top - 2 + "px";
+            band.style.height = height + 4 + "px";
+            if (codeBlock) {
+              // Without the copy button wrapper, the containing block is wider
+              // than the code block, so span the code block explicitly.
+              const blockRect = codeBlock.getBoundingClientRect();
+              band.style.left = (blockRect.left - containerRect.left) / scale - container.clientLeft + container.scrollLeft + "px";
+              band.style.width = blockRect.width / scale + "px";
+            }
+          };
+          if (lineIds.length > 0) {
+            const el = window.document.getElementById(lineIds[0]);
+            const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+            const parent = el.parentElement.parentElement;
+            // cook up a div (if necessary) and position it
+            let div = window.document.getElementById("code-annotation-line-highlight");
+            if (div === null) {
+              div = window.document.createElement("div");
+              div.setAttribute("id", "code-annotation-line-highlight");
+              div.style.position = 'absolute';
+              parent.appendChild(div);
+            }
+            placeBand(div, el, lastEl, parent.closest("div.sourceCode") || parent);
+            let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+            if (gutterDiv === null) {
+              gutterDiv = window.document.createElement("div");
+              gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+              gutterDiv.style.position = 'absolute';
+              const codeCell = window.document.getElementById(targetCell);
+              const gutter = codeCell.querySelector('.code-annotation-gutter');
+              gutter.appendChild(gutterDiv);
+            }
+            placeBand(gutterDiv, el, lastEl);
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+  <script type="application/javascript">
+  window.quartoScrollableRegionsLabels = {"code":"Scrollable code","output":"Scrollable output"};
+  </script>
+<nav class="page-navigation" aria-label="Page">
+  <div class="nav-page nav-page-previous">
+      <a href="../book/demo-chapter-20-survival-analysis.html" class="pagination-link" aria-label="Chapter 20 demo: Customer retention with survival analysis">
+        <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text">Chapter 20 demo: Customer retention with survival analysis</span>
+      </a>          
+  </div>
+  <div class="nav-page nav-page-next">
+  </div>
+</nav>
+</div> <!-- /content -->
+
+
+
+
+<script src="../site_libs/quarto-html/zenscroll-min.js"></script>
+</body></html>

@@ -71,7 +71,8 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <script src="../site_libs/quarto-search/fuse.min.js"></script>
 <script src="../site_libs/quarto-search/quarto-search.js"></script>
 <meta name="quarto:offset" content="../">
-<link href="../book/chapter-05-06-preprocessing-demo.html" rel="prev">
+<link href="../book/demo-chapter-20-survival-analysis.html" rel="next">
+<link href="../book/demo-chapter-17-transfer-learning.html" rel="prev">
 <link href="../book/img/UBC-CS-logo.png" rel="icon" type="image/png">
 <script src="../site_libs/quarto-html/quarto.js" type="module"></script>
 <script src="../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
@@ -190,7 +191,7 @@ window.Quarto = {
       <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
         <i class="bi bi-layout-text-sidebar-reverse"></i>
       </button>
-        <nav class="quarto-page-breadcrumbs" aria-label="Breadcrumbs"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../book/chapter-19-time-series-demo.html">Chapter 19 demo: Rain in Australia</a></li></ol></nav>
+        <nav class="quarto-page-breadcrumbs" aria-label="Breadcrumbs"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../book/demo-chapter-16-recommender-systems.html">Working with Different Types of Data</a></li><li class="breadcrumb-item"><a href="../book/demo-chapter-19-time-series.html">Chapter 19 demo: Rain in Australia</a></li></ol></nav>
         <a class="flex-grow-1" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
         </a>
     </div>
@@ -211,33 +212,113 @@ window.Quarto = {
         <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="../demos.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">Demos</span></a>
+ <span class="menu-text">Class demos</span></a>
   </div>
 </li>
-        <li class="sidebar-item">
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" aria-controls="quarto-sidebar-section-1" aria-expanded="false">
+ <span class="menu-text" id="quarto-sidebar-section-1-label">Foundations and Supervised Learning</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-1" aria-labelledby="quarto-sidebar-section-1-label" class="collapse list-unstyled sidebar-section depth1 ">  
+          <li class="sidebar-item">
   <div class="sidebar-item-container"> 
-  <a href="../book/chapter-03-ml-fundamentals-demo.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">Chapter 3: Machine learning fundamentals</span></a>
+  <a href="../book/demo-chapter-03-ml-fundamentals.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Chapter 3 demo: ML fundamentals</span></a>
   </div>
 </li>
-        <li class="sidebar-item">
+          <li class="sidebar-item">
   <div class="sidebar-item-container"> 
-  <a href="../book/chapter-04-decision-boundaries-KNN-demo.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">Chapter 4: Decision boundaries and image similarity</span></a>
+  <a href="../book/demo-chapter-04-decision-boundaries-knn.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Chapter 4 demo: Decision boundaries and image similarity</span></a>
   </div>
 </li>
-        <li class="sidebar-item">
+          <li class="sidebar-item">
   <div class="sidebar-item-container"> 
-  <a href="../book/chapter-05-06-preprocessing-demo.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">Chapters 5 and 6: From messy data to a preprocessing pipeline</span></a>
+  <a href="../book/demo-chapter-05-06-preprocessing.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Chapter 5–6 demo: Preprocessing mixed data</span></a>
   </div>
 </li>
-        <li class="sidebar-item">
+          <li class="sidebar-item">
   <div class="sidebar-item-container"> 
-  <a href="../book/chapter-19-time-series-demo.html" class="sidebar-item-text sidebar-link active">
+  <a href="../book/demo-chapter-07-linear-models.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Chapter 7 demo: Interpreting sentiment classifiers</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../book/demo-chapter-13-feature-engineering-selection.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Chapter 13 demo: Feature engineering and selection</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" aria-controls="quarto-sidebar-section-2" aria-expanded="false">
+ <span class="menu-text" id="quarto-sidebar-section-2-label">Unsupervised Learning</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-2" aria-labelledby="quarto-sidebar-section-2-label" class="collapse list-unstyled sidebar-section depth1 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../book/demo-chapter-14-k-means.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Chapter 14 demo: Clustering image representations</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../book/demo-chapter-15-dbscan-hierarchical.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Chapter 15 demo: Comparing clustering methods</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-3" aria-controls="quarto-sidebar-section-3" aria-expanded="true">
+ <span class="menu-text" id="quarto-sidebar-section-3-label">Working with Different Types of Data</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-3" aria-labelledby="quarto-sidebar-section-3-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../book/demo-chapter-16-recommender-systems.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Chapter 16 demo: Recommending movies</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../book/demo-chapter-17-transfer-learning.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Chapter 17 demo: Using pretrained image models</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../book/demo-chapter-19-time-series.html" class="sidebar-item-text sidebar-link active">
  <span class="menu-text">Chapter 19 demo: Rain in Australia</span></a>
   </div>
 </li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../book/demo-chapter-20-survival-analysis.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Chapter 20 demo: Customer retention with survival analysis</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-4" aria-controls="quarto-sidebar-section-4" aria-expanded="false">
+ <span class="menu-text" id="quarto-sidebar-section-4-label">Responsible ML Practice</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-4" aria-labelledby="quarto-sidebar-section-4-label" class="collapse list-unstyled sidebar-section depth1 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../book/demo-chapter-22-ethics.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Chapter 22 demo: Auditing an income classifier</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
     </ul>
     </div>
 </nav>
@@ -248,7 +329,8 @@ window.Quarto = {
     <h2 id="toc-title">On this page</h2>
    
   <ul>
-  <li><a href="#define-the-prediction-task" id="toc-define-the-prediction-task" class="nav-link active" data-scroll-target="#define-the-prediction-task">Define the prediction task</a></li>
+  <li><a href="#setup-and-data" id="toc-setup-and-data" class="nav-link active" data-scroll-target="#setup-and-data">Setup and data</a></li>
+  <li><a href="#define-the-prediction-task" id="toc-define-the-prediction-task" class="nav-link" data-scroll-target="#define-the-prediction-task">Define the prediction task</a></li>
   <li><a href="#identify-the-separate-time-series" id="toc-identify-the-separate-time-series" class="nav-link" data-scroll-target="#identify-the-separate-time-series">Identify the separate time series</a></li>
   <li><a href="#inspect-spacing-within-each-series" id="toc-inspect-spacing-within-each-series" class="nav-link" data-scroll-target="#inspect-spacing-within-each-series">Inspect spacing within each series</a></li>
   <li><a href="#understand-shifts-and-the-future-target" id="toc-understand-shifts-and-the-future-target" class="nav-link" data-scroll-target="#understand-shifts-and-the-future-target">Understand shifts and the future target</a></li>
@@ -267,7 +349,7 @@ window.Quarto = {
 <!-- main -->
 <main class="content" id="quarto-document-content" tabindex="-1">
 
-<header id="title-block-header" class="quarto-title-block default">
+<header id="title-block-header" class="quarto-title-block default"><nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="Breadcrumbs"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../book/demo-chapter-16-recommender-systems.html">Working with Different Types of Data</a></li><li class="breadcrumb-item"><a href="../book/demo-chapter-19-time-series.html">Chapter 19 demo: Rain in Australia</a></li></ol></nav>
 <div class="quarto-title">
 <h1 class="title">Chapter 19 demo: Rain in Australia</h1>
 </div>
@@ -286,10 +368,18 @@ window.Quarto = {
 </header>
 
 
+<p><a href="../book/19_time-series.html">Read Chapter 19</a> · <a href="../downloads/demo-chapter-19-time-series.ipynb" download="">Download notebook (.ipynb)</a></p>
 <p>This walkthrough uses Rain in Australia to practise a workflow you can adapt to HW8: identify separate time series, inspect their spacing, understand a future target, establish a persistence baseline, and compare calendar and lag features.</p>
 <p>We keep a classification task: predict whether it will rain tomorrow. In HW8, you will adapt these ideas to regression and a weekly forecast horizon.</p>
 <p>Run the cells in order. Download the dataset from <a href="https://www.kaggle.com/datasets/jsphyg/weather-dataset-rattle-package">here</a> and place <code>weatherAUS.csv</code> in a <code>data</code> folder beside this notebook.</p>
-<div id="a2ded848" class="cell" data-execution_count="1">
+<section id="setup-and-data" class="level2">
+<h2 class="anchored" data-anchor-id="setup-and-data">Setup and data</h2>
+<p>Investigate multiple time series, calendar and lag features, and time-aware validation.</p>
+<p>Run cells in order with the repository’s Python environment selected as the kernel. From the repository root, start Jupyter with <code>uv run --locked jupyter lab</code>, then open <code>book/demo-chapter-19-time-series.ipynb</code>. Data paths work from either the repository root or <code>book/</code>. If using a downloaded notebook separately, place its required files in a <code>data/</code> folder beside it.</p>
+<p>Use <code>data/weatherAUS.csv</code>. Source: <a href="https://www.kaggle.com/datasets/jsphyg/weather-dataset-rattle-package">Rain in Australia</a>. The class example predicts tomorrow’s rain; adapting it to a weekly regression task changes the target and forecast horizon.</p>
+<p><strong>Class route:</strong> Follow the class route through time structure, a persistence baseline, and calendar/lag comparisons. Use the later exploration where time permits.</p>
+<p>Pause at prediction and discussion questions before revealing results. Rendered pages show saved outputs; controls that depend on a running Python kernel require Jupyter. General environment and download guidance is on the <a href="../demos.html">Demos page</a>.</p>
+<div id="a2ded848" class="cell" data-quarto-private-1="{&quot;key&quot;:&quot;execution&quot;,&quot;value&quot;:{&quot;iopub.execute_input&quot;:&quot;2026-11-30T03:17:28.795760Z&quot;,&quot;iopub.status.busy&quot;:&quot;2026-11-30T03:17:28.795677Z&quot;,&quot;iopub.status.idle&quot;:&quot;2026-11-30T03:17:29.475292Z&quot;,&quot;shell.execute_reply&quot;:&quot;2026-11-30T03:17:29.474871Z&quot;}}" data-execution_count="1">
 <details class="code-fold">
 <summary>Show imports and setup</summary>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> pathlib <span class="im">import</span> Path</span>
@@ -311,11 +401,12 @@ window.Quarto = {
 <span id="cb1-17"><a href="#cb1-17" aria-hidden="true" tabindex="-1"></a>DATA_DIR <span class="op">=</span> Path(<span class="st">"data"</span>) <span class="cf">if</span> Path(<span class="st">"data"</span>).is_dir() <span class="cf">else</span> Path(<span class="st">"book"</span>) <span class="op">/</span> <span class="st">"data"</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 </div>
+</section>
 <section id="define-the-prediction-task" class="level2">
 <h2 class="anchored" data-anchor-id="define-the-prediction-task">Define the prediction task</h2>
 <p>At the end of each measurement day, predict <code>RainTomorrow</code> at the same location. We assume that day’s listed measurements are available at this time. In deployment, publication delays and the exact observation windows would need checking.</p>
 <p>The target is categorical, so we use classification. We predict one day at a time: measurements arrive between predictions, while the fitted model stays fixed during each validation period. This is different from predicting an entire month’s rain at its beginning.</p>
-<div id="468909ac" class="cell" data-execution_count="2">
+<div id="468909ac" class="cell" data-quarto-private-1="{&quot;key&quot;:&quot;execution&quot;,&quot;value&quot;:{&quot;iopub.execute_input&quot;:&quot;2026-11-30T03:17:29.476388Z&quot;,&quot;iopub.status.busy&quot;:&quot;2026-11-30T03:17:29.476286Z&quot;,&quot;iopub.status.idle&quot;:&quot;2026-11-30T03:17:29.611806Z&quot;,&quot;shell.execute_reply&quot;:&quot;2026-11-30T03:17:29.611456Z&quot;}}" data-execution_count="2">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb2"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a>rain <span class="op">=</span> pd.read_csv(DATA_DIR <span class="op">/</span> <span class="st">"weatherAUS.csv"</span>, parse_dates<span class="op">=</span>[<span class="st">"Date"</span>])</span>
 <span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>rain <span class="op">=</span> rain.sort_values([<span class="st">"Location"</span>, <span class="st">"Date"</span>]).reset_index(drop<span class="op">=</span><span class="va">True</span>)</span>
 <span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a><span class="cf">assert</span> <span class="kw">not</span> rain.duplicated([<span class="st">"Location"</span>, <span class="st">"Date"</span>]).<span class="bu">any</span>()</span>
@@ -342,6 +433,7 @@ window.Quarto = {
 <th data-quarto-table-cell-role="th">WindGustSpeed</th>
 <th data-quarto-table-cell-role="th">WindDir9am</th>
 <th data-quarto-table-cell-role="th">...</th>
+<th data-quarto-table-cell-role="th">Humidity9am</th>
 <th data-quarto-table-cell-role="th">Humidity3pm</th>
 <th data-quarto-table-cell-role="th">Pressure9am</th>
 <th data-quarto-table-cell-role="th">Pressure3pm</th>
@@ -350,13 +442,36 @@ window.Quarto = {
 <th data-quarto-table-cell-role="th">Temp9am</th>
 <th data-quarto-table-cell-role="th">Temp3pm</th>
 <th data-quarto-table-cell-role="th">RainToday</th>
-<th data-quarto-table-cell-role="th">RISK_MM</th>
 <th data-quarto-table-cell-role="th">RainTomorrow</th>
 </tr>
 </thead>
 <tbody>
 <tr class="odd">
 <th data-quarto-table-cell-role="th">0</th>
+<td>2008-07-01</td>
+<td>Adelaide</td>
+<td>8.8</td>
+<td>15.7</td>
+<td>5.0</td>
+<td>1.6</td>
+<td>2.6</td>
+<td>NW</td>
+<td>48.0</td>
+<td>SW</td>
+<td>...</td>
+<td>92.0</td>
+<td>67.0</td>
+<td>1017.4</td>
+<td>1017.7</td>
+<td>NaN</td>
+<td>NaN</td>
+<td>13.5</td>
+<td>14.9</td>
+<td>Yes</td>
+<td>No</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">1</th>
 <td>2008-07-02</td>
 <td>Adelaide</td>
 <td>12.7</td>
@@ -368,6 +483,7 @@ window.Quarto = {
 <td>35.0</td>
 <td>SSW</td>
 <td>...</td>
+<td>75.0</td>
 <td>52.0</td>
 <td>1022.4</td>
 <td>1022.6</td>
@@ -376,11 +492,10 @@ window.Quarto = {
 <td>13.7</td>
 <td>15.5</td>
 <td>No</td>
-<td>0.0</td>
 <td>No</td>
 </tr>
-<tr class="even">
-<th data-quarto-table-cell-role="th">1</th>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">2</th>
 <td>2008-07-03</td>
 <td>Adelaide</td>
 <td>6.2</td>
@@ -392,6 +507,7 @@ window.Quarto = {
 <td>20.0</td>
 <td>NNE</td>
 <td>...</td>
+<td>81.0</td>
 <td>56.0</td>
 <td>1027.8</td>
 <td>1026.5</td>
@@ -400,11 +516,10 @@ window.Quarto = {
 <td>9.3</td>
 <td>13.9</td>
 <td>No</td>
-<td>0.0</td>
 <td>No</td>
 </tr>
-<tr class="odd">
-<th data-quarto-table-cell-role="th">2</th>
+<tr class="even">
+<th data-quarto-table-cell-role="th">3</th>
 <td>2008-07-04</td>
 <td>Adelaide</td>
 <td>5.3</td>
@@ -416,6 +531,7 @@ window.Quarto = {
 <td>30.0</td>
 <td>NNE</td>
 <td>...</td>
+<td>71.0</td>
 <td>46.0</td>
 <td>1028.7</td>
 <td>1025.6</td>
@@ -424,11 +540,10 @@ window.Quarto = {
 <td>10.2</td>
 <td>15.3</td>
 <td>No</td>
-<td>0.0</td>
 <td>No</td>
 </tr>
-<tr class="even">
-<th data-quarto-table-cell-role="th">3</th>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">4</th>
 <td>2008-07-05</td>
 <td>Adelaide</td>
 <td>9.8</td>
@@ -440,6 +555,7 @@ window.Quarto = {
 <td>30.0</td>
 <td>NNE</td>
 <td>...</td>
+<td>56.0</td>
 <td>67.0</td>
 <td>1023.6</td>
 <td>1020.2</td>
@@ -449,51 +565,26 @@ window.Quarto = {
 <td>13.8</td>
 <td>No</td>
 <td>NaN</td>
-<td>NaN</td>
-</tr>
-<tr class="odd">
-<th data-quarto-table-cell-role="th">4</th>
-<td>2008-07-06</td>
-<td>Adelaide</td>
-<td>11.3</td>
-<td>15.7</td>
-<td>NaN</td>
-<td>NaN</td>
-<td>1.5</td>
-<td>NNW</td>
-<td>52.0</td>
-<td>NNE</td>
-<td>...</td>
-<td>62.0</td>
-<td>1019.5</td>
-<td>1016.2</td>
-<td>NaN</td>
-<td>NaN</td>
-<td>13.0</td>
-<td>14.4</td>
-<td>NaN</td>
-<td>16.2</td>
-<td>Yes</td>
 </tr>
 </tbody>
 </table>
 
-<p>5 rows × 24 columns</p>
+<p>5 rows × 23 columns</p>
 </div>
 </div>
 <div class="cell-output cell-output-stdout">
-<pre><code>Locations: 46
-Date range: 2007-11-01 00:00:00 to 2012-01-30 00:00:00</code></pre>
+<pre><code>Locations: 49
+Date range: 2007-11-01 00:00:00 to 2017-06-25 00:00:00</code></pre>
 </div>
 <div class="cell-output cell-output-display">
-<pre><code>Sunshine         0.367777
-Cloud3pm         0.351997
-Evaporation      0.348309
-Cloud9am         0.338928
-Pressure9am      0.096852
-Pressure3pm      0.096310
-WindGustDir      0.091321
-WindGustSpeed    0.091131
+<pre><code>Sunshine       0.480098
+Evaporation    0.431665
+Cloud3pm       0.408071
+Cloud9am       0.384216
+Pressure9am    0.103568
+Pressure3pm    0.103314
+WindDir9am     0.072639
+WindGustDir    0.070989
 dtype: float64</code></pre>
 </div>
 </div>
@@ -501,7 +592,7 @@ dtype: float64</code></pre>
 <section id="identify-the-separate-time-series" class="level2">
 <h2 class="anchored" data-anchor-id="identify-the-separate-time-series">Identify the separate time series</h2>
 <p>Several locations can have observations on the same date. Inspect repeated dates, then check whether <code>(Location, Date)</code> uniquely identifies an observation. In another dataset, you may need a combination of categorical columns to identify each series.</p>
-<div id="ef1d03f9" class="cell" data-execution_count="3">
+<div id="ef1d03f9" class="cell" data-quarto-private-1="{&quot;key&quot;:&quot;execution&quot;,&quot;value&quot;:{&quot;iopub.execute_input&quot;:&quot;2026-11-30T03:17:29.612749Z&quot;,&quot;iopub.status.busy&quot;:&quot;2026-11-30T03:17:29.612692Z&quot;,&quot;iopub.status.idle&quot;:&quot;2026-11-30T03:17:29.625798Z&quot;,&quot;shell.execute_reply&quot;:&quot;2026-11-30T03:17:29.625429Z&quot;}}" data-execution_count="3">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb5"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a>first_date <span class="op">=</span> rain[<span class="st">"Date"</span>].value_counts().idxmax()</span>
 <span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>display(rain.loc[rain[<span class="st">"Date"</span>].eq(first_date), [<span class="st">"Date"</span>, <span class="st">"Location"</span>, <span class="st">"Rainfall"</span>]].head(<span class="dv">10</span>))</span>
 <span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>series_summary <span class="op">=</span> rain.groupby(<span class="st">"Location"</span>).agg(</span>
@@ -524,64 +615,64 @@ dtype: float64</code></pre>
 </thead>
 <tbody>
 <tr class="odd">
-<th data-quarto-table-cell-role="th">180</th>
-<td>2009-03-03</td>
+<th data-quarto-table-cell-role="th">1615</th>
+<td>2013-03-01</td>
 <td>Adelaide</td>
-<td>1.6</td>
+<td>0.0</td>
 </tr>
 <tr class="even">
-<th data-quarto-table-cell-role="th">948</th>
-<td>2009-03-03</td>
+<th data-quarto-table-cell-role="th">4655</th>
+<td>2013-03-01</td>
 <td>Albany</td>
+<td>0.0</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">7695</th>
+<td>2013-03-01</td>
+<td>Albury</td>
 <td>0.4</td>
 </tr>
-<tr class="odd">
-<th data-quarto-table-cell-role="th">1756</th>
-<td>2009-03-03</td>
-<td>Albury</td>
-<td>0.0</td>
-</tr>
 <tr class="even">
-<th data-quarto-table-cell-role="th">2550</th>
-<td>2009-03-03</td>
+<th data-quarto-table-cell-role="th">10735</th>
+<td>2013-03-01</td>
 <td>AliceSprings</td>
-<td>0.0</td>
+<td>2.0</td>
 </tr>
 <tr class="odd">
-<th data-quarto-table-cell-role="th">3323</th>
-<td>2009-03-03</td>
+<th data-quarto-table-cell-role="th">13744</th>
+<td>2013-03-01</td>
 <td>BadgerysCreek</td>
+<td>30.6</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">16784</th>
+<td>2013-03-01</td>
+<td>Ballarat</td>
 <td>0.0</td>
 </tr>
-<tr class="even">
-<th data-quarto-table-cell-role="th">4131</th>
-<td>2009-03-03</td>
-<td>Ballarat</td>
-<td>0.8</td>
-</tr>
 <tr class="odd">
-<th data-quarto-table-cell-role="th">4951</th>
-<td>2009-03-03</td>
+<th data-quarto-table-cell-role="th">19824</th>
+<td>2013-03-01</td>
 <td>Bendigo</td>
-<td>3.2</td>
-</tr>
-<tr class="even">
-<th data-quarto-table-cell-role="th">5851</th>
-<td>2009-03-03</td>
-<td>Brisbane</td>
 <td>0.2</td>
 </tr>
-<tr class="odd">
-<th data-quarto-table-cell-role="th">6635</th>
-<td>2009-03-03</td>
-<td>Cairns</td>
+<tr class="even">
+<th data-quarto-table-cell-role="th">23017</th>
+<td>2013-03-01</td>
+<td>Brisbane</td>
 <td>0.0</td>
 </tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">26057</th>
+<td>2013-03-01</td>
+<td>Cairns</td>
+<td>26.6</td>
+</tr>
 <tr class="even">
-<th data-quarto-table-cell-role="th">7722</th>
-<td>2009-03-03</td>
+<th data-quarto-table-cell-role="th">29493</th>
+<td>2013-03-01</td>
 <td>Canberra</td>
-<td>0.0</td>
+<td>11.8</td>
 </tr>
 </tbody>
 </table>
@@ -612,38 +703,38 @@ dtype: float64</code></pre>
 <tbody>
 <tr class="odd">
 <th data-quarto-table-cell-role="th">Adelaide</th>
-<td>887</td>
-<td>887</td>
-<td>2008-07-02</td>
-<td>2012-01-28</td>
+<td>3193</td>
+<td>3193</td>
+<td>2008-07-01</td>
+<td>2017-06-25</td>
 </tr>
 <tr class="even">
 <th data-quarto-table-cell-role="th">Albany</th>
-<td>802</td>
-<td>802</td>
+<td>3040</td>
+<td>3040</td>
 <td>2008-12-01</td>
-<td>2012-01-30</td>
+<td>2017-06-25</td>
 </tr>
 <tr class="odd">
 <th data-quarto-table-cell-role="th">Albury</th>
-<td>795</td>
-<td>795</td>
+<td>3040</td>
+<td>3040</td>
 <td>2008-12-01</td>
-<td>2012-01-29</td>
+<td>2017-06-25</td>
 </tr>
 <tr class="even">
 <th data-quarto-table-cell-role="th">AliceSprings</th>
-<td>792</td>
-<td>792</td>
-<td>2008-12-02</td>
-<td>2012-01-30</td>
+<td>3040</td>
+<td>3040</td>
+<td>2008-12-01</td>
+<td>2017-06-25</td>
 </tr>
 <tr class="odd">
 <th data-quarto-table-cell-role="th">BadgerysCreek</th>
-<td>788</td>
-<td>788</td>
+<td>3009</td>
+<td>3009</td>
 <td>2009-01-01</td>
-<td>2012-01-27</td>
+<td>2017-06-25</td>
 </tr>
 </tbody>
 </table>
@@ -657,7 +748,7 @@ dtype: float64</code></pre>
 <section id="inspect-spacing-within-each-series" class="level2">
 <h2 class="anchored" data-anchor-id="inspect-spacing-within-each-series">Inspect spacing within each series</h2>
 <p>Sort within each location before taking date differences. A difference across the whole dataframe could cross a location boundary.</p>
-<div id="13cafdc4" class="cell" data-execution_count="4">
+<div id="13cafdc4" class="cell" data-quarto-private-1="{&quot;key&quot;:&quot;execution&quot;,&quot;value&quot;:{&quot;iopub.execute_input&quot;:&quot;2026-11-30T03:17:29.626755Z&quot;,&quot;iopub.status.busy&quot;:&quot;2026-11-30T03:17:29.626702Z&quot;,&quot;iopub.status.idle&quot;:&quot;2026-11-30T03:17:29.714664Z&quot;,&quot;shell.execute_reply&quot;:&quot;2026-11-30T03:17:29.714359Z&quot;}}" data-execution_count="4">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb6"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a>spacing <span class="op">=</span> rain.groupby(<span class="st">"Location"</span>)[<span class="st">"Date"</span>].diff()</span>
 <span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a>display(spacing.value_counts().sort_index().rename(<span class="st">"Number of gaps"</span>))</span>
 <span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a>gap_summary <span class="op">=</span> rain.assign(gap<span class="op">=</span>spacing).groupby(<span class="st">"Location"</span>)[<span class="st">"gap"</span>].agg([<span class="st">"min"</span>, <span class="st">"max"</span>])</span>
@@ -667,23 +758,14 @@ dtype: float64</code></pre>
 <span id="cb6-7"><a href="#cb6-7" aria-hidden="true" tabindex="-1"></a>plt.show()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-display">
 <pre><code>Date
-1 days     25757
-2 days      7709
-3 days      2349
-4 days       685
-5 days       216
-6 days        50
-7 days        15
-8 days         2
-9 days         3
-10 days        2
-11 days        1
-31 days       24
-32 days        9
-33 days        8
-34 days        3
-35 days        1
-37 days        1
+1 days     145268
+2 days          2
+4 days          1
+6 days          1
+9 days          1
+29 days        46
+31 days        46
+32 days        46
 Name: Number of gaps, dtype: int64</code></pre>
 </div>
 <div class="cell-output cell-output-display">
@@ -705,54 +787,54 @@ Name: Number of gaps, dtype: int64</code></pre>
 </thead>
 <tbody>
 <tr class="odd">
-<th data-quarto-table-cell-role="th">Hobart</th>
+<th data-quarto-table-cell-role="th">Adelaide</th>
 <td>1 days</td>
-<td>37 days</td>
+<td>32 days</td>
 </tr>
 <tr class="even">
-<th data-quarto-table-cell-role="th">Wollongong</th>
+<th data-quarto-table-cell-role="th">SalmonGums</th>
 <td>1 days</td>
-<td>35 days</td>
+<td>32 days</td>
 </tr>
 <tr class="odd">
-<th data-quarto-table-cell-role="th">Portland</th>
+<th data-quarto-table-cell-role="th">NorfolkIsland</th>
 <td>1 days</td>
-<td>34 days</td>
+<td>32 days</td>
 </tr>
 <tr class="even">
-<th data-quarto-table-cell-role="th">Bendigo</th>
+<th data-quarto-table-cell-role="th">Nuriootpa</th>
 <td>1 days</td>
-<td>34 days</td>
+<td>32 days</td>
 </tr>
 <tr class="odd">
-<th data-quarto-table-cell-role="th">Cobar</th>
+<th data-quarto-table-cell-role="th">PearceRAAF</th>
 <td>1 days</td>
-<td>34 days</td>
-</tr>
-<tr class="even">
-<th data-quarto-table-cell-role="th">PerthAirport</th>
-<td>1 days</td>
-<td>33 days</td>
-</tr>
-<tr class="odd">
-<th data-quarto-table-cell-role="th">BadgerysCreek</th>
-<td>1 days</td>
-<td>33 days</td>
+<td>32 days</td>
 </tr>
 <tr class="even">
 <th data-quarto-table-cell-role="th">Penrith</th>
 <td>1 days</td>
-<td>33 days</td>
+<td>32 days</td>
 </tr>
 <tr class="odd">
-<th data-quarto-table-cell-role="th">Nuriootpa</th>
+<th data-quarto-table-cell-role="th">Perth</th>
 <td>1 days</td>
-<td>33 days</td>
+<td>32 days</td>
 </tr>
 <tr class="even">
-<th data-quarto-table-cell-role="th">Tuggeranong</th>
+<th data-quarto-table-cell-role="th">PerthAirport</th>
 <td>1 days</td>
-<td>33 days</td>
+<td>32 days</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">Portland</th>
+<td>1 days</td>
+<td>32 days</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">Richmond</th>
+<td>1 days</td>
+<td>32 days</td>
 </tr>
 </tbody>
 </table>
@@ -762,7 +844,7 @@ Name: Number of gaps, dtype: int64</code></pre>
 <div class="cell-output cell-output-display">
 <div>
 <figure class="figure">
-<p><img src="chapter-19-time-series-demo_files/figure-html/cell-5-output-3.png" class="img-fluid figure-img"></p>
+<p><img src="demo-chapter-19-time-series_files/figure-html/cell-5-output-3.png" class="img-fluid figure-img"></p>
 </figure>
 </div>
 </div>
@@ -773,7 +855,7 @@ Name: Number of gaps, dtype: int64</code></pre>
 <p>The file supplies <code>RainTomorrow</code>. To understand how a future target can be constructed, take the next row’s <code>RainToday</code> <strong>within the same location</strong>. Also shift its date so we can check the forecast horizon.</p>
 <p>Pandas uses <code>shift(1)</code> for the previous observation and <code>shift(-1)</code> for the next observation. HW8’s <code>create_lag_feature</code> helper uses the opposite sign convention in its <code>lag</code> argument: <strong>negative = past, positive = future</strong>. Inspect the helper rather than assuming its signs match pandas.</p>
 <p>A future value can define a target; it must not enter the predictors.</p>
-<div id="1db5e645" class="cell" data-execution_count="5">
+<div id="1db5e645" class="cell" data-quarto-private-1="{&quot;key&quot;:&quot;execution&quot;,&quot;value&quot;:{&quot;iopub.execute_input&quot;:&quot;2026-11-30T03:17:29.715588Z&quot;,&quot;iopub.status.busy&quot;:&quot;2026-11-30T03:17:29.715535Z&quot;,&quot;iopub.status.idle&quot;:&quot;2026-11-30T03:17:29.744669Z&quot;,&quot;shell.execute_reply&quot;:&quot;2026-11-30T03:17:29.744300Z&quot;}}" data-execution_count="5">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb8"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a>shift_example <span class="op">=</span> rain[[<span class="st">"Location"</span>, <span class="st">"Date"</span>, <span class="st">"RainToday"</span>, <span class="st">"RainTomorrow"</span>]].copy()</span>
 <span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a>by_location <span class="op">=</span> rain.groupby(<span class="st">"Location"</span>, sort<span class="op">=</span><span class="va">False</span>)</span>
 <span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a>shift_example[<span class="st">"PreviousRainToday"</span>] <span class="op">=</span> by_location[<span class="st">"RainToday"</span>].shift(<span class="dv">1</span>)</span>
@@ -809,18 +891,29 @@ Name: Number of gaps, dtype: int64</code></pre>
 </thead>
 <tbody>
 <tr class="odd">
-<th data-quarto-table-cell-role="th">28195</th>
+<th data-quarto-table-cell-role="th">110359</th>
 <td>Sydney</td>
 <td>2008-02-01</td>
 <td>Yes</td>
 <td>Yes</td>
 <td>NaN</td>
 <td>Yes</td>
-<td>2008-02-03</td>
-<td>NaN</td>
+<td>2008-02-02</td>
+<td>Yes</td>
 </tr>
 <tr class="even">
-<th data-quarto-table-cell-role="th">28196</th>
+<th data-quarto-table-cell-role="th">110360</th>
+<td>Sydney</td>
+<td>2008-02-02</td>
+<td>Yes</td>
+<td>Yes</td>
+<td>Yes</td>
+<td>Yes</td>
+<td>2008-02-03</td>
+<td>Yes</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">110361</th>
 <td>Sydney</td>
 <td>2008-02-03</td>
 <td>Yes</td>
@@ -830,8 +923,8 @@ Name: Number of gaps, dtype: int64</code></pre>
 <td>2008-02-04</td>
 <td>Yes</td>
 </tr>
-<tr class="odd">
-<th data-quarto-table-cell-role="th">28197</th>
+<tr class="even">
+<th data-quarto-table-cell-role="th">110362</th>
 <td>Sydney</td>
 <td>2008-02-04</td>
 <td>Yes</td>
@@ -841,8 +934,8 @@ Name: Number of gaps, dtype: int64</code></pre>
 <td>2008-02-05</td>
 <td>Yes</td>
 </tr>
-<tr class="even">
-<th data-quarto-table-cell-role="th">28198</th>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">110363</th>
 <td>Sydney</td>
 <td>2008-02-05</td>
 <td>Yes</td>
@@ -852,8 +945,8 @@ Name: Number of gaps, dtype: int64</code></pre>
 <td>2008-02-06</td>
 <td>Yes</td>
 </tr>
-<tr class="odd">
-<th data-quarto-table-cell-role="th">28199</th>
+<tr class="even">
+<th data-quarto-table-cell-role="th">110364</th>
 <td>Sydney</td>
 <td>2008-02-06</td>
 <td>Yes</td>
@@ -863,8 +956,8 @@ Name: Number of gaps, dtype: int64</code></pre>
 <td>2008-02-07</td>
 <td>Yes</td>
 </tr>
-<tr class="even">
-<th data-quarto-table-cell-role="th">28200</th>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">110365</th>
 <td>Sydney</td>
 <td>2008-02-07</td>
 <td>Yes</td>
@@ -874,8 +967,8 @@ Name: Number of gaps, dtype: int64</code></pre>
 <td>2008-02-08</td>
 <td>Yes</td>
 </tr>
-<tr class="odd">
-<th data-quarto-table-cell-role="th">28201</th>
+<tr class="even">
+<th data-quarto-table-cell-role="th">110366</th>
 <td>Sydney</td>
 <td>2008-02-08</td>
 <td>Yes</td>
@@ -883,17 +976,6 @@ Name: Number of gaps, dtype: int64</code></pre>
 <td>Yes</td>
 <td>Yes</td>
 <td>2008-02-09</td>
-<td>Yes</td>
-</tr>
-<tr class="even">
-<th data-quarto-table-cell-role="th">28202</th>
-<td>Sydney</td>
-<td>2008-02-09</td>
-<td>Yes</td>
-<td>Yes</td>
-<td>Yes</td>
-<td>Yes</td>
-<td>2008-02-10</td>
 <td>Yes</td>
 </tr>
 </tbody>
@@ -902,7 +984,7 @@ Name: Number of gaps, dtype: int64</code></pre>
 </div>
 </div>
 <div class="cell-output cell-output-stdout">
-<pre><code>Comparable next-day observations: 25324
+<pre><code>Comparable next-day observations: 142017
 Agreement with supplied target: 1.0</code></pre>
 </div>
 <div class="cell-output cell-output-display">
@@ -925,58 +1007,58 @@ Agreement with supplied target: 1.0</code></pre>
 </thead>
 <tbody>
 <tr class="odd">
-<th data-quarto-table-cell-role="th">8</th>
+<th data-quarto-table-cell-role="th">1003</th>
 <td>Adelaide</td>
-<td>2008-07-10</td>
+<td>2011-03-31</td>
+<td>No</td>
 <td>Yes</td>
 <td>No</td>
 <td>Yes</td>
-<td>NaN</td>
-<td>2008-07-12</td>
+<td>2011-05-01</td>
 <td>NaN</td>
 </tr>
 <tr class="even">
-<th data-quarto-table-cell-role="th">11</th>
+<th data-quarto-table-cell-role="th">1583</th>
 <td>Adelaide</td>
-<td>2008-07-14</td>
+<td>2012-11-30</td>
 <td>Yes</td>
-<td>Yes</td>
-<td>NaN</td>
 <td>No</td>
-<td>2008-07-16</td>
+<td>No</td>
+<td>No</td>
+<td>2013-01-01</td>
 <td>NaN</td>
 </tr>
 <tr class="odd">
-<th data-quarto-table-cell-role="th">14</th>
+<th data-quarto-table-cell-role="th">1614</th>
 <td>Adelaide</td>
-<td>2008-07-18</td>
+<td>2013-01-31</td>
 <td>Yes</td>
-<td>NaN</td>
 <td>No</td>
-<td>Yes</td>
-<td>2008-07-21</td>
+<td>No</td>
+<td>No</td>
+<td>2013-03-01</td>
 <td>NaN</td>
 </tr>
 <tr class="even">
-<th data-quarto-table-cell-role="th">17</th>
-<td>Adelaide</td>
-<td>2008-07-23</td>
+<th data-quarto-table-cell-role="th">4043</th>
+<td>Albany</td>
+<td>2011-03-31</td>
 <td>No</td>
+<td>Yes</td>
 <td>No</td>
-<td>No</td>
-<td>No</td>
-<td>2008-07-25</td>
+<td>Yes</td>
+<td>2011-05-01</td>
 <td>NaN</td>
 </tr>
 <tr class="odd">
-<th data-quarto-table-cell-role="th">18</th>
-<td>Adelaide</td>
-<td>2008-07-25</td>
-<td>No</td>
+<th data-quarto-table-cell-role="th">4623</th>
+<td>Albany</td>
+<td>2012-11-30</td>
+<td>Yes</td>
 <td>NaN</td>
-<td>No</td>
-<td>No</td>
-<td>2008-07-28</td>
+<td>Yes</td>
+<td>NaN</td>
+<td>2013-01-01</td>
 <td>NaN</td>
 </tr>
 </tbody>
@@ -987,7 +1069,7 @@ Agreement with supplied target: 1.0</code></pre>
 </div>
 <p>The date check prevents calling a later observation “tomorrow” when days are missing. Any disagreement with the supplied target warrants investigating the dataset’s definitions and missing-value handling. This is an illustration only: we retain the supplied <code>RainTomorrow</code> for modeling and keep these demonstration columns out of the model data.</p>
 <p>A previous observation is not always yesterday’s observation. We will construct yesterday’s measurement by matching the exact date and location. We do this before removing missing targets: a row without a target can still contain an observed measurement useful for the next day’s prediction.</p>
-<div id="fdbefd0c" class="cell" data-execution_count="6">
+<div id="fdbefd0c" class="cell" data-quarto-private-1="{&quot;key&quot;:&quot;execution&quot;,&quot;value&quot;:{&quot;iopub.execute_input&quot;:&quot;2026-11-30T03:17:29.745539Z&quot;,&quot;iopub.status.busy&quot;:&quot;2026-11-30T03:17:29.745488Z&quot;,&quot;iopub.status.idle&quot;:&quot;2026-11-30T03:17:29.798846Z&quot;,&quot;shell.execute_reply&quot;:&quot;2026-11-30T03:17:29.798471Z&quot;}}" data-execution_count="6">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb10"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a>yesterday <span class="op">=</span> rain[[<span class="st">"Location"</span>, <span class="st">"Date"</span>, <span class="st">"Rainfall"</span>, <span class="st">"Humidity3pm"</span>]].copy()</span>
 <span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a>yesterday[<span class="st">"Date"</span>] <span class="op">=</span> yesterday[<span class="st">"Date"</span>] <span class="op">+</span> pd.Timedelta(<span class="dv">1</span>, unit<span class="op">=</span><span class="st">"D"</span>)</span>
 <span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a>yesterday <span class="op">=</span> yesterday.rename(columns<span class="op">=</span>{</span>
@@ -1016,71 +1098,71 @@ Agreement with supplied target: 1.0</code></pre>
 <tr class="odd">
 <th data-quarto-table-cell-role="th">0</th>
 <td>Adelaide</td>
-<td>2008-07-02</td>
-<td>0.8</td>
+<td>2008-07-01</td>
+<td>5.0</td>
 <td>NaN</td>
 </tr>
 <tr class="even">
 <th data-quarto-table-cell-role="th">1</th>
 <td>Adelaide</td>
+<td>2008-07-02</td>
+<td>0.8</td>
+<td>5.0</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">2</th>
+<td>Adelaide</td>
 <td>2008-07-03</td>
 <td>0.0</td>
 <td>0.8</td>
 </tr>
-<tr class="odd">
-<th data-quarto-table-cell-role="th">2</th>
+<tr class="even">
+<th data-quarto-table-cell-role="th">3</th>
 <td>Adelaide</td>
 <td>2008-07-04</td>
 <td>0.0</td>
 <td>0.0</td>
 </tr>
-<tr class="even">
-<th data-quarto-table-cell-role="th">4</th>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">5</th>
 <td>Adelaide</td>
 <td>2008-07-06</td>
 <td>NaN</td>
 <td>0.0</td>
 </tr>
-<tr class="odd">
-<th data-quarto-table-cell-role="th">5</th>
+<tr class="even">
+<th data-quarto-table-cell-role="th">6</th>
 <td>Adelaide</td>
 <td>2008-07-07</td>
 <td>16.2</td>
 <td>NaN</td>
 </tr>
-<tr class="even">
-<th data-quarto-table-cell-role="th">6</th>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">7</th>
 <td>Adelaide</td>
 <td>2008-07-08</td>
 <td>17.0</td>
 <td>16.2</td>
 </tr>
-<tr class="odd">
-<th data-quarto-table-cell-role="th">7</th>
+<tr class="even">
+<th data-quarto-table-cell-role="th">8</th>
 <td>Adelaide</td>
 <td>2008-07-09</td>
 <td>1.8</td>
 <td>17.0</td>
 </tr>
-<tr class="even">
-<th data-quarto-table-cell-role="th">8</th>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">9</th>
 <td>Adelaide</td>
 <td>2008-07-10</td>
 <td>9.0</td>
 <td>1.8</td>
 </tr>
-<tr class="odd">
-<th data-quarto-table-cell-role="th">10</th>
+<tr class="even">
+<th data-quarto-table-cell-role="th">12</th>
 <td>Adelaide</td>
 <td>2008-07-13</td>
 <td>NaN</td>
-<td>NaN</td>
-</tr>
-<tr class="even">
-<th data-quarto-table-cell-role="th">11</th>
-<td>Adelaide</td>
-<td>2008-07-14</td>
-<td>3.8</td>
 <td>NaN</td>
 </tr>
 </tbody>
@@ -1095,7 +1177,7 @@ Agreement with supplied target: 1.0</code></pre>
 <h2 class="anchored" data-anchor-id="establish-a-holdout-and-validation-folds">Establish a holdout and validation folds</h2>
 <p>Use the first 80% of observed dates for development and the remaining dates for a final holdout. This adapts to the date range in the local CSV. How would ordinary <code>TimeSeriesSplit</code> behave if several rows share the same date?</p>
 <p>Splitting rows can place different locations from the same date on opposite sides of a boundary. Instead, split unique dates, then map each date window back to rows. All locations on a date stay together. This evaluates future predictions at the locations represented in our data; it does not evaluate transfer to unseen locations.</p>
-<div id="3b39b43f" class="cell" data-execution_count="7">
+<div id="3b39b43f" class="cell" data-quarto-private-1="{&quot;key&quot;:&quot;execution&quot;,&quot;value&quot;:{&quot;iopub.execute_input&quot;:&quot;2026-11-30T03:17:29.799738Z&quot;,&quot;iopub.status.busy&quot;:&quot;2026-11-30T03:17:29.799686Z&quot;,&quot;iopub.status.idle&quot;:&quot;2026-11-30T03:17:29.850172Z&quot;,&quot;shell.execute_reply&quot;:&quot;2026-11-30T03:17:29.849875Z&quot;}}" data-execution_count="7">
 <details class="code-fold">
 <summary>Show chronological holdout and date-based validation folds</summary>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb11"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a>all_dates <span class="op">=</span> np.sort(rain[<span class="st">"Date"</span>].unique())</span>
@@ -1121,9 +1203,9 @@ Agreement with supplied target: 1.0</code></pre>
 <span id="cb11-21"><a href="#cb11-21" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(train.iloc[fit_rows][<span class="st">"Date"</span>].<span class="bu">max</span>().date(), <span class="st">"→"</span>, first_validation_date.date())</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 <div class="cell-output cell-output-stdout">
-<pre><code>2008-10-08 → 2008-10-10
-2009-07-29 → 2009-07-31
-2010-05-19 → 2010-05-21</code></pre>
+<pre><code>2009-09-18 → 2009-09-20
+2011-09-04 → 2011-09-06
+2013-09-18 → 2013-09-20</code></pre>
 </div>
 </div>
 <p>The extra gap conservatively allows the next day’s outcome to become available before fitting. The exact gap should reflect the observation and publication schedule in the real application.</p>
@@ -1132,7 +1214,7 @@ Agreement with supplied target: 1.0</code></pre>
 <h2 class="anchored" data-anchor-id="establish-two-baselines">Establish two baselines</h2>
 <p>A majority baseline always predicts the most frequent training class. A <strong>persistence baseline</strong> predicts tomorrow’s rain using today’s <code>RainToday</code>. If today’s value is missing, we use the most frequent training value.</p>
 <p>For a numeric target, persistence means predicting the next value with the current value, then evaluating with a regression metric such as <code>r2_score(y_next, y_current)</code>. Here we use classification metrics: accuracy and balanced accuracy. Balanced accuracy averages recall across the classes and helps reveal how a majority baseline performs on an imbalanced target.</p>
-<div id="1f3dc479" class="cell" data-execution_count="8">
+<div id="1f3dc479" class="cell" data-quarto-private-1="{&quot;key&quot;:&quot;execution&quot;,&quot;value&quot;:{&quot;iopub.execute_input&quot;:&quot;2026-11-30T03:17:29.851136Z&quot;,&quot;iopub.status.busy&quot;:&quot;2026-11-30T03:17:29.851086Z&quot;,&quot;iopub.status.idle&quot;:&quot;2026-11-30T03:17:30.103538Z&quot;,&quot;shell.execute_reply&quot;:&quot;2026-11-30T03:17:30.103219Z&quot;}}" data-execution_count="8">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb13"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a><span class="kw">class</span> PersistenceClassifier(ClassifierMixin, BaseEstimator):</span>
 <span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a>    <span class="co">"""Predict tomorrow's class using today's observed class."""</span></span>
 <span id="cb13-3"><a href="#cb13-3" aria-hidden="true" tabindex="-1"></a>    <span class="kw">def</span> fit(<span class="va">self</span>, X, y):</span>
@@ -1174,9 +1256,9 @@ Agreement with supplied target: 1.0</code></pre>
 </tr>
 <tr class="even">
 <th data-quarto-table-cell-role="th">Persistence baseline</th>
-<td>0.684743</td>
-<td>0.659733</td>
-<td>0.650066</td>
+<td>0.658726</td>
+<td>0.656555</td>
+<td>0.645534</td>
 </tr>
 </tbody>
 </table>
@@ -1196,7 +1278,7 @@ Agreement with supplied target: 1.0</code></pre>
 </ol>
 <p>For logistic regression, numeric month contributes a linear term to the log odds: moving from January to February has the same modeled increment as moving from November to December. It also fails to represent December and January as neighbors in a seasonal cycle. One-hot encoding lets each month have a separate effect. The same limitation applies to numeric time of day in a linear regression model. Sine/cosine encoding is another possible approach, beyond this comparison.</p>
 <p>The <code>ColumnTransformer</code> below selects predictors explicitly. The target and any other columns are excluded; in particular, if the local CSV includes <code>RISK_MM</code> (next-day rainfall), it must never be a predictor.</p>
-<div id="9c29ead2" class="cell" data-execution_count="9">
+<div id="9c29ead2" class="cell" data-quarto-private-1="{&quot;key&quot;:&quot;execution&quot;,&quot;value&quot;:{&quot;iopub.execute_input&quot;:&quot;2026-11-30T03:17:30.104514Z&quot;,&quot;iopub.status.busy&quot;:&quot;2026-11-30T03:17:30.104458Z&quot;,&quot;iopub.status.idle&quot;:&quot;2026-11-30T03:17:32.620579Z&quot;,&quot;shell.execute_reply&quot;:&quot;2026-11-30T03:17:32.620122Z&quot;}}" data-execution_count="9">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb14"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a>numeric <span class="op">=</span> [</span>
 <span id="cb14-2"><a href="#cb14-2" aria-hidden="true" tabindex="-1"></a>    <span class="st">"MinTemp"</span>, <span class="st">"MaxTemp"</span>, <span class="st">"Rainfall"</span>, <span class="st">"Evaporation"</span>, <span class="st">"Sunshine"</span>,</span>
 <span id="cb14-3"><a href="#cb14-3" aria-hidden="true" tabindex="-1"></a>    <span class="st">"WindGustSpeed"</span>, <span class="st">"WindSpeed9am"</span>, <span class="st">"WindSpeed3pm"</span>, <span class="st">"Humidity9am"</span>,</span>
@@ -1259,38 +1341,38 @@ Agreement with supplied target: 1.0</code></pre>
 </tr>
 <tr class="even">
 <th data-quarto-table-cell-role="th">Persistence baseline</th>
-<td>0.684743</td>
-<td>0.659733</td>
-<td>0.650066</td>
-<td>0.664847</td>
+<td>0.658726</td>
+<td>0.656555</td>
+<td>0.645534</td>
+<td>0.653605</td>
 </tr>
 <tr class="odd">
 <th data-quarto-table-cell-role="th">Measurements</th>
-<td>0.708412</td>
-<td>0.721213</td>
-<td>0.738322</td>
-<td>0.722649</td>
+<td>0.735711</td>
+<td>0.724348</td>
+<td>0.726031</td>
+<td>0.728696</td>
 </tr>
 <tr class="even">
 <th data-quarto-table-cell-role="th">Measurements + numeric month</th>
-<td>0.699834</td>
-<td>0.726957</td>
-<td>0.741160</td>
-<td>0.722650</td>
+<td>0.740709</td>
+<td>0.724609</td>
+<td>0.727704</td>
+<td>0.731007</td>
 </tr>
 <tr class="odd">
 <th data-quarto-table-cell-role="th">Measurements + month</th>
-<td>0.706047</td>
-<td>0.720391</td>
-<td>0.744117</td>
-<td>0.723518</td>
+<td>0.740814</td>
+<td>0.725420</td>
+<td>0.727878</td>
+<td>0.731371</td>
 </tr>
 <tr class="even">
 <th data-quarto-table-cell-role="th">Measurements + month + lags</th>
-<td>0.702681</td>
-<td>0.720770</td>
-<td>0.744688</td>
-<td>0.722713</td>
+<td>0.742189</td>
+<td>0.726692</td>
+<td>0.730206</td>
+<td>0.733029</td>
 </tr>
 </tbody>
 </table>
@@ -1330,7 +1412,7 @@ Agreement with supplied target: 1.0</code></pre>
 <section id="evaluate-the-selected-approach" class="level2">
 <h2 class="anchored" data-anchor-id="evaluate-the-selected-approach">Evaluate the selected approach</h2>
 <p>Select using validation balanced accuracy, then inspect the final holdout once. Small validation differences may be unstable; simplicity and consistency across periods matter too.</p>
-<div id="2107e88a" class="cell" data-execution_count="10">
+<div id="2107e88a" class="cell" data-quarto-private-1="{&quot;key&quot;:&quot;execution&quot;,&quot;value&quot;:{&quot;iopub.execute_input&quot;:&quot;2026-11-30T03:17:32.621462Z&quot;,&quot;iopub.status.busy&quot;:&quot;2026-11-30T03:17:32.621394Z&quot;,&quot;iopub.status.idle&quot;:&quot;2026-11-30T03:17:33.067164Z&quot;,&quot;shell.execute_reply&quot;:&quot;2026-11-30T03:17:33.066798Z&quot;}}" data-execution_count="10">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb15"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a>best_name <span class="op">=</span> validation[<span class="st">"Mean"</span>].idxmax()</span>
 <span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a>selected <span class="op">=</span> models[best_name]</span>
 <span id="cb15-3"><a href="#cb15-3" aria-hidden="true" tabindex="-1"></a>X_train <span class="op">=</span> train[[<span class="st">"RainToday"</span>]] <span class="cf">if</span> best_name <span class="kw">in</span> baselines <span class="cf">else</span> train</span>
@@ -1341,9 +1423,9 @@ Agreement with supplied target: 1.0</code></pre>
 <span id="cb15-8"><a href="#cb15-8" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"Holdout accuracy: </span><span class="sc">{</span>accuracy_score(y_test, predictions)<span class="sc">:.3f}</span><span class="ss">"</span>)</span>
 <span id="cb15-9"><a href="#cb15-9" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"Holdout balanced accuracy: </span><span class="sc">{</span>balanced_accuracy_score(y_test, predictions)<span class="sc">:.3f}</span><span class="ss">"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
-<pre><code>Selected: Measurements + month
-Holdout accuracy: 0.838
-Holdout balanced accuracy: 0.731</code></pre>
+<pre><code>Selected: Measurements + month + lags
+Holdout accuracy: 0.847
+Holdout balanced accuracy: 0.712</code></pre>
 </div>
 </div>
 <p>This estimate describes future dates at the observed locations under our information-availability assumptions. A different forecast horizon, a new location, or a change in measurement practices would require a different evaluation design.</p>
@@ -1845,11 +1927,14 @@ Holdout balanced accuracy: 0.731</code></pre>
   </script>
 <nav class="page-navigation" aria-label="Page">
   <div class="nav-page nav-page-previous">
-      <a href="../book/chapter-05-06-preprocessing-demo.html" class="pagination-link" aria-label="Chapters 5 and 6: From messy data to a preprocessing pipeline">
-        <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text">Chapters 5 and 6: From messy data to a preprocessing pipeline</span>
+      <a href="../book/demo-chapter-17-transfer-learning.html" class="pagination-link" aria-label="Chapter 17 demo: Using pretrained image models">
+        <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text">Chapter 17 demo: Using pretrained image models</span>
       </a>          
   </div>
   <div class="nav-page nav-page-next">
+      <a href="../book/demo-chapter-20-survival-analysis.html" class="pagination-link" aria-label="Chapter 20 demo: Customer retention with survival analysis">
+        <span class="nav-page-text">Chapter 20 demo: Customer retention with survival analysis</span> <i class="bi bi-arrow-right-short"></i>
+      </a>
   </div>
 </nav>
 </div> <!-- /content -->

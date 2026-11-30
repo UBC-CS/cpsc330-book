@@ -309,7 +309,7 @@ window.Quarto = {
         <li class="sidebar-item sidebar-item-section">
       <div class="sidebar-item-container"> 
             <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" aria-controls="quarto-sidebar-section-2" aria-expanded="false">
- <span class="menu-text" id="quarto-sidebar-section-2-label">Unsupervised Learning and Recommendation</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+ <span class="menu-text" id="quarto-sidebar-section-2-label">Unsupervised Learning</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
       </div>
       <ul id="quarto-sidebar-section-2" aria-labelledby="quarto-sidebar-section-2-label" class="collapse list-unstyled sidebar-section depth1 ">  
           <li class="sidebar-item">
@@ -559,6 +559,19 @@ Figure&nbsp;2: Joy Buolamwini discussing facial-analysis failures in her TEDx ta
 </section>
 <section id="evaluating-fairness-across-groups" class="level2">
 <h2 class="anchored" data-anchor-id="evaluating-fairness-across-groups">Evaluating fairness across groups</h2>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Class activity: audit an income classifier
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>The <a href="../book/demo-chapter-22-ethics.html">Chapter 22 activity demo</a> extends this discussion to historical Adult income data. Compare group metrics, test whether removing a sensitive feature resolves disparities, and assess a proposed use for lending decisions. Allow 20–25 minutes.</p>
+</div>
+</div>
 <p>Recall the group comparison in Chapter 9. We calculated familiar metrics separately for different subsets of people. This is <strong>disaggregated evaluation</strong>: it lets us see differences that an aggregate result may hide.</p>
 <p>The chart below gives a historical example of why these comparisons matter. The lowest accuracy in each set of bars is for darker-skinned females, using the categories reported in the audits. Looking only at a single overall score would obscure this pattern.</p>
 <div id="fig-ch22-facial-analysis" class="quarto-float quarto-figure quarto-figure-center anchored" alt="Grouped bar chart comparing Microsoft, Face++, IBM, Amazon, and Kairos across darker female, darker male, lighter female, and lighter male groups. Darker female accuracy is lowest for every system shown.">
