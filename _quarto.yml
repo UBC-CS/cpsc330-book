@@ -26,6 +26,7 @@ project:
     - book/18_natural-language-processing.ipynb
     - book/19_time-series.ipynb
     - book/21_communication.ipynb    
+    - book/22_ethics.ipynb
     - book/20_survival-analysis.ipynb
     - book/chapter-03-ml-fundamentals-demo.ipynb
     - book/chapter-04-decision-boundaries-KNN-demo.ipynb
@@ -86,6 +87,7 @@ website:
         - section: Responsible ML Practice
           contents:
             - book/21_communication.ipynb
+            - book/22_ethics.ipynb
 
     - id: demos
       title: Demos
