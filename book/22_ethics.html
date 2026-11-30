@@ -1,0 +1,1464 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.11.9">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+
+<title>Chapter 22: Ethics in Applied Machine Learning – CPSC 330: Applied Machine Learning</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+</style>
+
+
+<script src="https://cdn.jsdelivr.net/npm/jquery@3.5.1/dist/jquery.min.js" integrity="sha384-ZvpUoO/+PpLXR1lu4jmpXWu80pZlYUAfxl5NsBMWOEPSjUn/6Z/hRTt8+pR6L4N2" crossorigin="anonymous"></script><script src="../site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="../site_libs/quarto-nav/headroom.min.js"></script>
+<script src="../site_libs/clipboard/clipboard.min.js"></script>
+<script src="../site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="../site_libs/quarto-search/fuse.min.js"></script>
+<script src="../site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="../">
+<link href="../book/21_communication.html" rel="prev">
+<link href="../book/img/UBC-CS-logo.png" rel="icon" type="image/png">
+<script src="../site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="../site_libs/quarto-html/scrollable-regions/scrollable-regions.js" type="module"></script>
+<script src="../site_libs/quarto-html/popper.min.js"></script>
+<script src="../site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="../site_libs/quarto-html/anchor.min.js"></script>
+<link href="../site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="../site_libs/quarto-html/quarto-syntax-highlighting-63b5708e65d6cd79cd7618c58d0c21e7.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="../site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="../site_libs/bootstrap/bootstrap-b0411c18390e2402e0b3261b63c4bf0b.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "navbar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "end",
+  "type": "overlay",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "No results",
+    "search-matching-documents-text": "matching documents",
+    "search-copy-link-title": "Copy link to search",
+    "search-hide-matches-text": "Hide additional matches",
+    "search-more-match-text": "more match in this document",
+    "search-more-matches-text": "more matches in this document",
+    "search-clear-button-title": "Clear",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancel",
+    "search-submit-button-title": "Submit",
+    "search-label": "Search"
+  }
+}</script>
+<style>html{ scroll-behavior: smooth; }</style>
+<script src="https://cdn.jsdelivr.net/npm/requirejs@2.3.6/require.min.js" integrity="sha384-c9c+LnTbwQ3aujuU7ULEPVvgLs+Fn6fJUvIGTsuu1ZcCf11fiEubah0ttpca4ntM sha384-6V1/AdqZRWk1KAlWbKBlGhN7VG4iE/yAZcO6NZPMF8od0vukrvr0tg4qY6NSrItx" crossorigin="anonymous"></script>
+
+<script type="application/javascript">define('jquery', [],function() {return window.jQuery;})</script>
+
+  <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
+  <script defer="" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-chtml.js" type="text/javascript"></script>
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN" && texText && texText.data) {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
+
+<link rel="stylesheet" href="../style.css">
+</head>
+
+<body class="nav-sidebar floating nav-fixed quarto-light"><a id="quarto-skip-link" class="visually-hidden-focusable" href="#quarto-document-content">Skip to main content</a>
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+    <nav class="navbar navbar-expand-lg " data-bs-theme="dark" aria-label="Site">
+      <div class="navbar-container container-fluid">
+      <div class="navbar-brand-container mx-auto">
+    <a class="navbar-brand" href="../index.html">
+    <span class="navbar-title">CPSC 330: Applied Machine Learning</span>
+    </a>
+  </div>
+          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" aria-expanded="false" aria-label="Toggle navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+  <span class="navbar-toggler-icon"></span>
+</button>
+          <div class="collapse navbar-collapse" id="navbarCollapse">
+            <ul class="navbar-nav navbar-nav-scroll me-auto">
+  <li class="nav-item">
+    <a class="nav-link active" href="../index.html" aria-current="page"> 
+<span class="menu-text">Book</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../demos.html"> 
+<span class="menu-text">Demos</span></a>
+  </li>  
+</ul>
+          </div> <!-- /navcollapse -->
+            <div class="quarto-navbar-tools">
+  <a href="" class="quarto-reader-toggle quarto-navigation-tool px-1" onclick="window.quartoToggleReader(); return false;" title="Toggle reader mode">
+  <div class="quarto-reader-toggle-btn">
+  <i class="bi"></i>
+  </div>
+</a>
+</div>
+            <div id="quarto-search" class="" title="Search"></div>
+      </div> <!-- /container-fluid -->
+    </nav>
+  <nav class="quarto-secondary-nav" aria-label="Toolbar">
+    <div class="container-fluid d-flex">
+      <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+        <i class="bi bi-layout-text-sidebar-reverse"></i>
+      </button>
+        <nav class="quarto-page-breadcrumbs" aria-label="Breadcrumbs"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../book/21_communication.html">Responsible ML Practice</a></li><li class="breadcrumb-item"><a href="../book/22_ethics.html">Chapter 22: Ethics in Applied Machine Learning</a></li></ol></nav>
+        <a class="flex-grow-1" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
+        </a>
+    </div>
+  </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article page-navbar">
+<!-- sidebar -->
+  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation floating overflow-auto" aria-label="Section">
+    <div class="pt-lg-2 mt-2 text-left sidebar-header sidebar-header-stacked">
+      <a href="../index.html" class="sidebar-logo-link">
+      <img src="../book/img/UBC-CS-logo.png" alt="" class="sidebar-logo light-content py-0 d-lg-inline d-none">
+      <img src="../book/img/UBC-CS-logo.png" alt="" class="sidebar-logo dark-content py-0 d-lg-inline d-none">
+      </a>
+      </div>
+    <div class="sidebar-menu-container"> 
+    <ul class="list-unstyled mt-1">
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../index.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Preface</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../learning-objectives.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Detailed Learning Objectives</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../book/01_intro.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Chapter 1: Course Introduction</span></a>
+  </div>
+</li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" aria-controls="quarto-sidebar-section-1" aria-expanded="false">
+ <span class="menu-text" id="quarto-sidebar-section-1-label">Foundations and Supervised Learning</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-1" aria-labelledby="quarto-sidebar-section-1-label" class="collapse list-unstyled sidebar-section depth1 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../book/02_terminology-baselines-decision-trees.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Chapter 2: From Data to a First Model</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../book/03_ml-fundamentals.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Chapter 3: Machine Learning Fundamentals</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../book/04_kNNs-SVM-RBF.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Chapter 4: Similarity-Based Models</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../book/05_preprocessing-pipelines.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Chapter 5: Preprocessing and Pipelines</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../book/06_column-transformer-text-feats.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Chapter 6: Column Transformers and Text Features</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../book/07_linear-models.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Chapter 7: Linear Models</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../book/08_hyperparameter-optimization.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Chapter 8: Hyperparameter Optimization</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../book/09_classification-metrics.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Chapter 9: Classification Metrics</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../book/10_regression-metrics.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Chapter 10: Regression Metrics</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../book/11_ensembles.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Chapter 11: Ensembles</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../book/12_feat-importances.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Chapter 12: Feature Importances and Model Interpretation</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../book/13_feature-engineering-selection.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Chapter 13: Feature Engineering and Selection</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" aria-controls="quarto-sidebar-section-2" aria-expanded="false">
+ <span class="menu-text" id="quarto-sidebar-section-2-label">Unsupervised Learning and Recommendation</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-2" aria-labelledby="quarto-sidebar-section-2-label" class="collapse list-unstyled sidebar-section depth1 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../book/14_K-Means.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Chapter 14: K-Means Clustering</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../book/15_DBSCAN-hierarchical.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Chapter 15: DBSCAN and Hierarchical Clustering</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-3" aria-controls="quarto-sidebar-section-3" aria-expanded="false">
+ <span class="menu-text" id="quarto-sidebar-section-3-label">Working with Different Types of Data</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-3" aria-labelledby="quarto-sidebar-section-3-label" class="collapse list-unstyled sidebar-section depth1 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../book/16_recommender-systems.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Chapter 16: Recommender Systems</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../book/17_intro_to_computer-vision.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Chapter 17: Introduction to Computer Vision</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../book/18_natural-language-processing.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Chapter 18: Natural Language Processing</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../book/19_time-series.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Chapter 19: Time series</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../book/20_survival-analysis.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Chapter 20: Survival analysis</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-4" aria-controls="quarto-sidebar-section-4" aria-expanded="true">
+ <span class="menu-text" id="quarto-sidebar-section-4-label">Responsible ML Practice</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-4" aria-labelledby="quarto-sidebar-section-4-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../book/21_communication.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Chapter 21: Communication</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../book/22_ethics.html" class="sidebar-item-text sidebar-link active">
+ <span class="menu-text">Chapter 22: Ethics in Applied Machine Learning</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+    </ul>
+    </div>
+</nav>
+<div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" aria-labelledby="toc-title" class="toc-active">
+    <h2 id="toc-title">On this page</h2>
+   
+  <ul>
+  <li><a href="#learning-outcomes" id="toc-learning-outcomes" class="nav-link active" data-scroll-target="#learning-outcomes">Learning outcomes</a></li>
+  <li><a href="#why-accuracy-is-not-enough" id="toc-why-accuracy-is-not-enough" class="nav-link" data-scroll-target="#why-accuracy-is-not-enough">Why accuracy is not enough</a>
+  <ul>
+  <li><a href="#exercise-22.1-what-did-the-model-learn" id="toc-exercise-22.1-what-did-the-model-learn" class="nav-link" data-scroll-target="#exercise-22.1-what-did-the-model-learn">Exercise 22.1: What did the model learn?</a></li>
+  </ul></li>
+  <li><a href="#where-bias-enters-the-ml-workflow" id="toc-where-bias-enters-the-ml-workflow" class="nav-link" data-scroll-target="#where-bias-enters-the-ml-workflow">Where bias enters the ML workflow</a>
+  <ul>
+  <li><a href="#representation-who-appears-in-the-data" id="toc-representation-who-appears-in-the-data" class="nav-link" data-scroll-target="#representation-who-appears-in-the-data">Representation: who appears in the data?</a></li>
+  <li><a href="#measurement-what-do-the-columns-mean" id="toc-measurement-what-do-the-columns-mean" class="nav-link" data-scroll-target="#measurement-what-do-the-columns-mean">Measurement: what do the columns mean?</a></li>
+  <li><a href="#history-what-does-reproducing-the-past-preserve" id="toc-history-what-does-reproducing-the-past-preserve" class="nav-link" data-scroll-target="#history-what-does-reproducing-the-past-preserve">History: what does reproducing the past preserve?</a></li>
+  <li><a href="#evaluation-whose-performance-did-we-measure" id="toc-evaluation-whose-performance-did-we-measure" class="nav-link" data-scroll-target="#evaluation-whose-performance-did-we-measure">Evaluation: whose performance did we measure?</a></li>
+  </ul></li>
+  <li><a href="#evaluating-fairness-across-groups" id="toc-evaluating-fairness-across-groups" class="nav-link" data-scroll-target="#evaluating-fairness-across-groups">Evaluating fairness across groups</a>
+  <ul>
+  <li><a href="#fairness-criteria-ask-different-questions" id="toc-fairness-criteria-ask-different-questions" class="nav-link" data-scroll-target="#fairness-criteria-ask-different-questions">Fairness criteria ask different questions</a></li>
+  <li><a href="#what-fairness-metrics-canand-cannotdecide" id="toc-what-fairness-metrics-canand-cannotdecide" class="nav-link" data-scroll-target="#what-fairness-metrics-canand-cannotdecide">What fairness metrics can—and cannot—decide</a>
+  <ul class="collapse">
+  <li><a href="#changing-a-threshold-changes-the-decision" id="toc-changing-a-threshold-changes-the-decision" class="nav-link" data-scroll-target="#changing-a-threshold-changes-the-decision">Changing a threshold changes the decision</a></li>
+  <li><a href="#what-a-group-comparison-leaves-out" id="toc-what-a-group-comparison-leaves-out" class="nav-link" data-scroll-target="#what-a-group-comparison-leaves-out">What a group comparison leaves out</a></li>
+  </ul></li>
+  <li><a href="#exercise-22.2-audit-the-revised-recommendation" id="toc-exercise-22.2-audit-the-revised-recommendation" class="nav-link" data-scroll-target="#exercise-22.2-audit-the-revised-recommendation">Exercise 22.2: Audit the revised recommendation</a></li>
+  </ul></li>
+  <li><a href="#responding-to-ethical-concerns" id="toc-responding-to-ethical-concerns" class="nav-link" data-scroll-target="#responding-to-ethical-concerns">Responding to ethical concerns</a>
+  <ul>
+  <li><a href="#why-removing-a-column-is-insufficient" id="toc-why-removing-a-column-is-insufficient" class="nav-link" data-scroll-target="#why-removing-a-column-is-insufficient">Why removing a column is insufficient</a></li>
+  <li><a href="#accountability-needs-a-process" id="toc-accountability-needs-a-process" class="nav-link" data-scroll-target="#accountability-needs-a-process">Accountability needs a process</a></li>
+  <li><a href="#exercise-22.3-evaluate-a-proposed-fix" id="toc-exercise-22.3-evaluate-a-proposed-fix" class="nav-link" data-scroll-target="#exercise-22.3-evaluate-a-proposed-fix">Exercise 22.3: Evaluate a proposed fix</a></li>
+  </ul></li>
+  <li><a href="#wider-consequences-and-responsible-use" id="toc-wider-consequences-and-responsible-use" class="nav-link" data-scroll-target="#wider-consequences-and-responsible-use">Wider consequences and responsible use</a>
+  <ul>
+  <li><a href="#predictions-can-change-the-next-dataset" id="toc-predictions-can-change-the-next-dataset" class="nav-link" data-scroll-target="#predictions-can-change-the-next-dataset">Predictions can change the next dataset</a></li>
+  <li><a href="#privacy-and-appropriate-data-use" id="toc-privacy-and-appropriate-data-use" class="nav-link" data-scroll-target="#privacy-and-appropriate-data-use">Privacy and appropriate data use</a></li>
+  <li><a href="#environmental-costs-and-useful-improvements" id="toc-environmental-costs-and-useful-improvements" class="nav-link" data-scroll-target="#environmental-costs-and-useful-improvements">Environmental costs and useful improvements</a></li>
+  <li><a href="#optimizing-the-wrong-objective" id="toc-optimizing-the-wrong-objective" class="nav-link" data-scroll-target="#optimizing-the-wrong-objective">Optimizing the wrong objective</a></li>
+  <li><a href="#making-a-responsible-recommendation" id="toc-making-a-responsible-recommendation" class="nav-link" data-scroll-target="#making-a-responsible-recommendation">Making a responsible recommendation</a></li>
+  <li><a href="#exercise-22.4-write-the-decision-memo" id="toc-exercise-22.4-write-the-decision-memo" class="nav-link" data-scroll-target="#exercise-22.4-write-the-decision-memo">Exercise 22.4: Write the decision memo</a></li>
+  </ul></li>
+  <li><a href="#chapter-summary" id="toc-chapter-summary" class="nav-link" data-scroll-target="#chapter-summary">Chapter summary</a></li>
+  <li><a href="#sources-and-further-reading" id="toc-sources-and-further-reading" class="nav-link" data-scroll-target="#sources-and-further-reading">Sources and further reading</a></li>
+  </ul>
+</nav>
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content" tabindex="-1">
+
+<header id="title-block-header" class="quarto-title-block default"><nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="Breadcrumbs"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../book/21_communication.html">Responsible ML Practice</a></li><li class="breadcrumb-item"><a href="../book/22_ethics.html">Chapter 22: Ethics in Applied Machine Learning</a></li></ol></nav>
+<div class="quarto-title">
+<h1 class="title">Chapter 22: Ethics in Applied Machine Learning</h1>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<p>In Chapter 21, we asked what the evidence allows us to tell a decision-maker. Now consider a harder question: even if our predictions are accurate, should we use them to make the proposed decision?</p>
+<p>Suppose a university wants to use machine learning to recommend which applicants should receive admission offers. The team has followed familiar good practices: it uses a pipeline, compares against a baseline, tunes on validation data, and evaluates once on a held-out test set. Its predictions closely match past admission decisions.</p>
+<p>That result answers a question about prediction. It does not tell us whether past decisions were appropriate, whether errors fall disproportionately on particular applicants, or whether applicants can challenge a mistake. Before using the system, we need to examine the decision it will support and the people it will affect.</p>
+<section id="learning-outcomes" class="level2 unnumbered callout-lo">
+<h2 class="unnumbered anchored" data-anchor-id="learning-outcomes">Learning outcomes</h2>
+<p>By the end of this chapter, you should be able to:</p>
+<ul>
+<li>Identify ethical concerns at different stages of an ML workflow.</li>
+<li>Distinguish representation, measurement, historical, and evaluation bias from statistical bias.</li>
+<li>Calculate and interpret group selection rates, true-positive rates, and false-positive rates.</li>
+<li>Explain why neither high accuracy nor a single fairness measure establishes that a system is suitable for use.</li>
+<li>Recommend changes to data, evaluation, or a decision process, including when to postpone or decline automation.</li>
+</ul>
+</section>
+<section id="why-accuracy-is-not-enough" class="level2">
+<h2 class="anchored" data-anchor-id="why-accuracy-is-not-enough">Why accuracy is not enough</h2>
+<p>The university’s stated goal might be to support students who would benefit from its programs. But its training target is whether a previous admissions committee offered a place. Those are different things. A model can reproduce earlier decisions very accurately without identifying who would benefit from attending.</p>
+<p>Even changing the target to graduation does not settle the question. Graduation depends on financial circumstances, accessibility, teaching, and support after admission, as well as preparation before admission. A prediction of graduation under existing conditions is not a measure of a person’s intrinsic ability or worth. The university could also change those conditions.</p>
+<p>This gap between a measured target and a broader goal should feel familiar. In Chapter 9, accuracy alone did not capture the costs of missed fraud and false alarms. Here we extend that reasoning: who bears the cost, how was the target constructed, and is prediction the right way to address the problem?</p>
+<p>Three ideas from the lecture slides help organize these questions. <strong>Fairness</strong> concerns how a system distributes benefits, burdens, and opportunities, including whether it contributes to unjust disadvantage. People can disagree about what a fair decision requires; a numerical definition makes one interpretation explicit rather than resolving every disagreement. <strong>Accountability</strong> concerns who must explain decisions, respond to harms, and make changes. <strong>Transparency</strong> concerns what people can learn about the data, system, and decision process, including its limitations.</p>
+<p>These ideas are related but distinct. Publishing model code may improve transparency without giving a rejected applicant a way to correct an erroneous record. Assigning a staff member responsibility does not establish that the system treats applicants fairly. As Chapter 12 emphasized, explaining a prediction does not establish its fairness.</p>
+<section id="exercise-22.1-what-did-the-model-learn" class="level3 callout-exercise">
+<h3 class="anchored" data-anchor-id="exercise-22.1-what-did-the-model-learn">Exercise 22.1: What did the model learn?</h3>
+<p>A team reports: “Our model matches 95% of historical admission decisions, so it identifies the most deserving applicants.”</p>
+<ol type="1">
+<li>Identify the prediction task that was evaluated and the claim that goes beyond it.</li>
+<li>Would replacing the target with graduation automatically fix the problem? Explain one limitation.</li>
+<li>Propose a question the team should ask applicants or student-support staff before developing the system further.</li>
+</ol>
+</section>
+<details>
+<summary>
+Discussion: read after trying
+</summary>
+<p>The evaluated task is reproducing historical offers. “Most deserving” introduces a value judgement that the evaluation did not test. Graduation is an observable outcome, but it reflects opportunities and support as well as preparation; outcomes for rejected applicants at this university are also unavailable. Useful questions include what obstacles prevent students from succeeding and whether changing support would serve the goal better than ranking applicants.</p>
+</details>
+</section>
+<section id="where-bias-enters-the-ml-workflow" class="level2">
+<h2 class="anchored" data-anchor-id="where-bias-enters-the-ml-workflow">Where bias enters the ML workflow</h2>
+<p>Unfair outcomes need not result from someone explicitly instructing a model to discriminate. Choices about whose data to collect, what to measure, and how to act on predictions can introduce problems before training begins. Suresh and Guttag’s <a href="https://arxiv.org/abs/1901.10002">framework for sources of harm across the ML life cycle</a> develops this perspective. We focus on four sources highlighted in the lecture slides; they can overlap in one application.</p>
+<div id="fig-ch22-data-bias" class="quarto-float quarto-figure quarto-figure-center anchored" alt="A data-generation diagram tracing the world to a population, then a dataset and training and evaluation data. Historical bias is marked at data generation, representation bias at population selection, and measurement bias at measurement.">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-ch22-data-bias-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="img/ch22/sources-of-data-bias.png" class="img-fluid figure-img" alt="A data-generation diagram tracing the world to a population, then a dataset and training and evaluation data. Historical bias is marked at data generation, representation bias at population selection, and measurement bias at measurement." width="850">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-ch22-data-bias-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;1: Bias can enter before model training: historical conditions shape the world, population selection shapes the sample, and measurement shapes the recorded dataset. Diagram reproduced from slide 10 of the course ethics deck; see Suresh and Guttag’s <a href="https://arxiv.org/abs/1901.10002">framework for sources of harm</a>.
+</figcaption>
+</figure>
+</div>
+<p>Read the diagram from left to right. A train/test split happens after choices about population selection and measurement. Holding out data therefore cannot, by itself, correct problems introduced by those earlier choices.</p>
+<section id="representation-who-appears-in-the-data" class="level3">
+<h3 class="anchored" data-anchor-id="representation-who-appears-in-the-data">Representation: who appears in the data?</h3>
+<p><strong>Representation bias</strong> arises when the data do not adequately represent people or circumstances relevant to the intended use. If the university trains on applicants from schools that already send many students to its programs, it may have little evidence about applicants from other schools. A random train/test split can preserve that imbalance in both sets.</p>
+<p>The issue is not simply whether group counts are equal. We need to ask whether the sample supports the intended conclusions, including for people with different combinations of circumstances. Collecting more examples from already well-represented settings may leave the gap intact.</p>
+<p>A concrete research example is <a href="https://proceedings.mlr.press/v81/buolamwini18a.html"><em>Gender Shades</em> by Joy Buolamwini and Timnit Gebru</a>, which examined commercial systems that classified gender from images and found substantial performance disparities across groups defined by skin type and gender. This was a study of gender classification, not identifying a person’s identity. Its categories and task also do not capture the full range of human identities. The lesson here is methodological: examine who appears in benchmarks and whose errors disappear inside an overall score.</p>
+<div id="fig-ch22-buolamwini" class="quarto-float quarto-figure quarto-figure-center anchored" alt="Joy Buolamwini speaking on stage beside a projected image of herself holding a white mask in front of her face.">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-ch22-buolamwini-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="img/ch22/joy-buolamwini-face-detection.png" class="img-fluid figure-img" alt="Joy Buolamwini speaking on stage beside a projected image of herself holding a white mask in front of her face." width="650">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-ch22-buolamwini-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;2: Joy Buolamwini discussing facial-analysis failures in her TEDx talk, <a href="https://www.ted.com/talks/joy_buolamwini_how_i_m_fighting_bias_in_algorithms"><em>How I’m fighting bias in algorithms</em></a>. Image reproduced from slide 11 of the course ethics deck. The demonstration concerns detecting a face, a different task from the gender-classification study discussed above.
+</figcaption>
+</figure>
+</div>
+<p>The demonstration gives us a concrete question to ask about coverage: whose faces does the system detect under the conditions in which it will be used? Detection, identity recognition, and gender classification are different tasks; evidence about one should not be presented as an evaluation of another.</p>
+</section>
+<section id="measurement-what-do-the-columns-mean" class="level3">
+<h3 class="anchored" data-anchor-id="measurement-what-do-the-columns-mean">Measurement: what do the columns mean?</h3>
+<p><strong>Measurement bias</strong> concerns how features and labels represent what we want to understand. A <strong>proxy</strong> is an observable quantity used in place of something we cannot directly measure. An admissions test score might stand in for preparation, but also reflect access to tutoring, the language of the test, or whether accommodations were available.</p>
+<p>A proxy is not necessarily useless. The question is what it measures, what it misses, and whether those limitations differ across people. Even a consistently recorded number may be an incomplete representation of the concept we care about.</p>
+<p>Labels deserve the same scrutiny as features. If previous staff recorded an applicant as “unmotivated” after an interview, are different interviewers applying that label consistently? Could work or caring commitments have been mistaken for lack of interest? Calling the label the <em>ground truth</em> does not remove these questions.</p>
+</section>
+<section id="history-what-does-reproducing-the-past-preserve" class="level3">
+<h3 class="anchored" data-anchor-id="history-what-does-reproducing-the-past-preserve">History: what does reproducing the past preserve?</h3>
+<p><strong>Historical bias</strong> occurs when data reflect existing disadvantage that we do not want a new system to reproduce. Suppose access to advanced courses has been uneven across schools. A fully representative dataset could faithfully record that difference. A model that rewards those courses may preserve unequal access to an opportunity.</p>
+<p>This is why a better sample alone may be insufficient. Changes to the target, data, model, or decision policy may help, but they need to be justified against the underlying problem. No preprocessing step can by itself undo the circumstances that produced the records.</p>
+</section>
+<section id="evaluation-whose-performance-did-we-measure" class="level3">
+<h3 class="anchored" data-anchor-id="evaluation-whose-performance-did-we-measure">Evaluation: whose performance did we measure?</h3>
+<p><strong>Evaluation bias</strong> arises when the evaluation does not adequately assess intended use. A test set drawn from the same narrow source as the training data can give a reassuring score while missing important deployment conditions. An overall average can also conceal a large disparity between groups.</p>
+<p>Following the Golden Rule remains necessary: leakage would undermine our evidence further. But keeping training and testing separate does not guarantee that the test population, labels, or chosen metric answer the right question.</p>
+<div class="callout callout-style-simple callout-note callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Two meanings of bias
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Earlier chapters used <strong>bias</strong> to discuss systematic prediction error associated with a model’s assumptions, often in connection with underfitting. Here, bias concerns systematic patterns that can produce unfair disadvantage. A flexible model with low statistical bias can reproduce discriminatory decisions. Making a model more complex is therefore not a general remedy for unfairness.</p>
+</div>
+</div>
+<p>These problems are not confined to data. Optimizing average accuracy may prioritize patterns in the largest group. A threshold determines which mistakes become more common. Staff may use a model beyond the setting for which it was evaluated. We must examine the whole path from problem definition to action.</p>
+</section>
+</section>
+<section id="evaluating-fairness-across-groups" class="level2">
+<h2 class="anchored" data-anchor-id="evaluating-fairness-across-groups">Evaluating fairness across groups</h2>
+<p>Recall the group comparison in Chapter 9. We calculated familiar metrics separately for different subsets of people. This is <strong>disaggregated evaluation</strong>: it lets us see differences that an aggregate result may hide.</p>
+<p>The chart below gives a historical example of why these comparisons matter. The lowest accuracy in each set of bars is for darker-skinned females, using the categories reported in the audits. Looking only at a single overall score would obscure this pattern.</p>
+<div id="fig-ch22-facial-analysis" class="quarto-float quarto-figure quarto-figure-center anchored" alt="Grouped bar chart comparing Microsoft, Face++, IBM, Amazon, and Kairos across darker female, darker male, lighter female, and lighter male groups. Darker female accuracy is lowest for every system shown.">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-ch22-facial-analysis-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="img/ch22/facial-analysis-group-accuracy.png" class="img-fluid figure-img" alt="Grouped bar chart comparing Microsoft, Face++, IBM, Amazon, and Kairos across darker female, darker male, lighter female, and lighter male groups. Darker female accuracy is lowest for every system shown." width="800">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-ch22-facial-analysis-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;3: Historical group differences in commercial gender-classification accuracy. Reproduced from slide 6 of the course ethics deck; the slide credits Alex Najibi’s <a href="https://sciencepolicy.hsites.harvard.edu/blog/racial-discrimination-face-recognition-technology">2020 article</a>. See also the underlying <a href="https://proceedings.mlr.press/v81/buolamwini18a.html">Gender Shades study</a> and <a href="https://www.media.mit.edu/publications/actionable-auditing-investigating-the-impact-of-publicly-naming-biased-performance-results-of-commercial-ai-products/">Actionable Auditing study</a>.
+</figcaption>
+</figure>
+</div>
+<p>Despite the image’s broad title, the task here is <strong>gender classification from an image</strong>, not recognizing someone’s identity. The chart summarizes historical audits of particular system versions, rather than a current comparison of these products. The percentages above the bars indicate the spread between the highest and lowest group accuracies in each set, in percentage points; they are not overall error rates. The recorded gender and skin-tone categories also have limitations and do not represent the full range of identities.</p>
+<p>Before continuing, ask: <strong>could we recover overall accuracy from these bars alone?</strong> We would also need the number of examples in each group to weight the group accuracies appropriately. Equal weighting would answer a different question if the group sizes differed.</p>
+<p>We will use a deliberately constructed admissions example to make the arithmetic visible. There are 40 fictional applicants, 20 in Group A and 20 in Group B. The labels are invented: <code>y = 1</code> means the applicant would meet a specified first-year progression criterion if admitted with a specified support package. A positive prediction means recommending an offer. The scores are also invented model outputs; we will not treat them as calibrated probabilities.</p>
+<p>In each group, 10 applicants have label 1 and 10 have label 0. We chose equal label proportions to isolate differences in the decision rule. This is an assumption of the example, not a claim about real populations or the causes of any disparity.</p>
+<div class="callout callout-style-default callout-warning callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Warning</span>Information we would not normally have
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>In real admissions, we cannot observe how every rejected applicant would have performed if admitted. Outcomes among admitted students alone need not represent all applicants. Our synthetic labels let us practise calculations; they do not solve this missing-outcome problem. Even observed progression would still be a limited measure of the university’s broader goal.</p>
+</div>
+</div>
+<p>The setup below constructs one row per applicant. No model fitting or dataset download is needed.</p>
+<div id="6fe23183" class="cell" data-quarto-private-1="{&quot;key&quot;:&quot;execution&quot;,&quot;value&quot;:{&quot;iopub.execute_input&quot;:&quot;2026-11-29T03:29:58.804835Z&quot;,&quot;iopub.status.busy&quot;:&quot;2026-11-29T03:29:58.804768Z&quot;,&quot;iopub.status.idle&quot;:&quot;2026-11-29T03:29:59.438862Z&quot;,&quot;shell.execute_reply&quot;:&quot;2026-11-29T03:29:59.438428Z&quot;}}" data-execution_count="1">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> pandas <span class="im">as</span> pd</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> sklearn.metrics <span class="im">import</span> confusion_matrix</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>applicants <span class="op">=</span> pd.DataFrame({</span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>    <span class="st">"group"</span>: [<span class="st">"A"</span>] <span class="op">*</span> <span class="dv">20</span> <span class="op">+</span> [<span class="st">"B"</span>] <span class="op">*</span> <span class="dv">20</span>,</span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>    <span class="st">"y"</span>: ([<span class="dv">1</span>] <span class="op">*</span> <span class="dv">10</span> <span class="op">+</span> [<span class="dv">0</span>] <span class="op">*</span> <span class="dv">10</span>) <span class="op">*</span> <span class="dv">2</span>,</span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>    <span class="st">"score"</span>: (</span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>        [<span class="fl">0.8</span>] <span class="op">*</span> <span class="dv">8</span> <span class="op">+</span> [<span class="fl">0.3</span>] <span class="op">*</span> <span class="dv">2</span> <span class="op">+</span> [<span class="fl">0.7</span>] <span class="op">*</span> <span class="dv">2</span> <span class="op">+</span> [<span class="fl">0.2</span>] <span class="op">*</span> <span class="dv">8</span></span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a>        <span class="op">+</span> [<span class="fl">0.8</span>] <span class="op">*</span> <span class="dv">6</span> <span class="op">+</span> [<span class="fl">0.4</span>] <span class="op">*</span> <span class="dv">2</span> <span class="op">+</span> [<span class="fl">0.3</span>] <span class="op">*</span> <span class="dv">2</span> <span class="op">+</span> [<span class="fl">0.2</span>] <span class="op">*</span> <span class="dv">10</span></span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a>    ),</span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a>})</span>
+<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a>applicants[<span class="st">"recommend_offer"</span>] <span class="op">=</span> (applicants[<span class="st">"score"</span>] <span class="op">&gt;=</span> <span class="fl">0.5</span>).astype(<span class="bu">int</span>)</span>
+<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a>applicants.groupby(<span class="st">"group"</span>)[[<span class="st">"y"</span>, <span class="st">"recommend_offer"</span>]].<span class="bu">sum</span>()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display" data-execution_count="1">
+<div>
+
+
+<table class="dataframe caption-top table table-sm table-striped small" data-border="1">
+<thead>
+<tr class="header">
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th">y</th>
+<th data-quarto-table-cell-role="th">recommend_offer</th>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">group</th>
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th"></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">A</th>
+<td>10</td>
+<td>10</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">B</th>
+<td>10</td>
+<td>6</td>
+</tr>
+</tbody>
+</table>
+
+</div>
+</div>
+</div>
+<p>Before calculating, predict whether Group A or Group B will have higher accuracy. Then ask a different question: among applicants with label 1, which group is more likely to receive an offer?</p>
+<p>The following function reports the confusion-matrix counts and the rates we need. <code>labels=[0, 1]</code> keeps the matrix order explicit. A rate with no eligible observations is left undefined rather than reported as zero.</p>
+<div id="f9153ec0" class="cell" data-quarto-private-1="{&quot;key&quot;:&quot;execution&quot;,&quot;value&quot;:{&quot;iopub.execute_input&quot;:&quot;2026-11-29T03:29:59.439846Z&quot;,&quot;iopub.status.busy&quot;:&quot;2026-11-29T03:29:59.439776Z&quot;,&quot;iopub.status.idle&quot;:&quot;2026-11-29T03:29:59.457193Z&quot;,&quot;shell.execute_reply&quot;:&quot;2026-11-29T03:29:59.456878Z&quot;}}" data-execution_count="2">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb2"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> group_report(data, prediction_column):</span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>    rows <span class="op">=</span> []</span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> group, part <span class="kw">in</span> data.groupby(<span class="st">"group"</span>):</span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a>        tn, fp, fn, tp <span class="op">=</span> confusion_matrix(</span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a>            part[<span class="st">"y"</span>], part[prediction_column], labels<span class="op">=</span>[<span class="dv">0</span>, <span class="dv">1</span>]</span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a>        ).ravel()</span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a>        rows.append({</span>
+<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a>            <span class="st">"group"</span>: group,</span>
+<span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a>            <span class="st">"n"</span>: <span class="bu">len</span>(part),</span>
+<span id="cb2-10"><a href="#cb2-10" aria-hidden="true" tabindex="-1"></a>            <span class="st">"TN"</span>: tn, <span class="st">"FP"</span>: fp, <span class="st">"FN"</span>: fn, <span class="st">"TP"</span>: tp,</span>
+<span id="cb2-11"><a href="#cb2-11" aria-hidden="true" tabindex="-1"></a>            <span class="st">"accuracy"</span>: (tn <span class="op">+</span> tp) <span class="op">/</span> <span class="bu">len</span>(part),</span>
+<span id="cb2-12"><a href="#cb2-12" aria-hidden="true" tabindex="-1"></a>            <span class="st">"selection_rate"</span>: part[prediction_column].mean(),</span>
+<span id="cb2-13"><a href="#cb2-13" aria-hidden="true" tabindex="-1"></a>            <span class="st">"TPR"</span>: tp <span class="op">/</span> (tp <span class="op">+</span> fn) <span class="cf">if</span> tp <span class="op">+</span> fn <span class="cf">else</span> <span class="bu">float</span>(<span class="st">"nan"</span>),</span>
+<span id="cb2-14"><a href="#cb2-14" aria-hidden="true" tabindex="-1"></a>            <span class="st">"FPR"</span>: fp <span class="op">/</span> (fp <span class="op">+</span> tn) <span class="cf">if</span> fp <span class="op">+</span> tn <span class="cf">else</span> <span class="bu">float</span>(<span class="st">"nan"</span>),</span>
+<span id="cb2-15"><a href="#cb2-15" aria-hidden="true" tabindex="-1"></a>        })</span>
+<span id="cb2-16"><a href="#cb2-16" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> pd.DataFrame(rows).set_index(<span class="st">"group"</span>)</span>
+<span id="cb2-17"><a href="#cb2-17" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-18"><a href="#cb2-18" aria-hidden="true" tabindex="-1"></a>initial_report <span class="op">=</span> group_report(applicants, <span class="st">"recommend_offer"</span>)</span>
+<span id="cb2-19"><a href="#cb2-19" aria-hidden="true" tabindex="-1"></a>initial_report.<span class="bu">round</span>(<span class="dv">2</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display" data-execution_count="2">
+<div>
+
+
+<table class="dataframe caption-top table table-sm table-striped small" data-border="1">
+<thead>
+<tr class="header">
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th">n</th>
+<th data-quarto-table-cell-role="th">TN</th>
+<th data-quarto-table-cell-role="th">FP</th>
+<th data-quarto-table-cell-role="th">FN</th>
+<th data-quarto-table-cell-role="th">TP</th>
+<th data-quarto-table-cell-role="th">accuracy</th>
+<th data-quarto-table-cell-role="th">selection_rate</th>
+<th data-quarto-table-cell-role="th">TPR</th>
+<th data-quarto-table-cell-role="th">FPR</th>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">group</th>
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th"></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">A</th>
+<td>20</td>
+<td>8</td>
+<td>2</td>
+<td>2</td>
+<td>8</td>
+<td>0.8</td>
+<td>0.5</td>
+<td>0.8</td>
+<td>0.2</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">B</th>
+<td>20</td>
+<td>10</td>
+<td>0</td>
+<td>4</td>
+<td>6</td>
+<td>0.8</td>
+<td>0.3</td>
+<td>0.6</td>
+<td>0.0</td>
+</tr>
+</tbody>
+</table>
+
+</div>
+</div>
+</div>
+<p>Both groups have accuracy 0.80, and overall accuracy is also 0.80. Yet their errors differ. Group A has 2 false negatives and 2 false positives. Group B has 4 false negatives and no false positives. Among applicants with label 1, the offer rate is 0.80 in A and 0.60 in B. Equal accuracy has hidden a difference in missed opportunities.</p>
+<section id="fairness-criteria-ask-different-questions" class="level3">
+<h3 class="anchored" data-anchor-id="fairness-criteria-ask-different-questions">Fairness criteria ask different questions</h3>
+<p>We can now give names to three comparisons. Each denominator matters.</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Criterion</th>
+<th>Rate compared across groups</th>
+<th>Question in this example</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Statistical parity, also called demographic parity</td>
+<td>Selection rate: <span class="math inline">\((TP + FP)/n\)</span></td>
+<td>What fraction of each group receives an offer?</td>
+</tr>
+<tr class="even">
+<td>Equal opportunity</td>
+<td>True-positive rate: <span class="math inline">\(TP/(TP + FN)\)</span></td>
+<td>Among applicants with label 1, what fraction receives an offer?</td>
+</tr>
+<tr class="odd">
+<td>Predictive equality</td>
+<td>False-positive rate: <span class="math inline">\(FP/(FP + TN)\)</span></td>
+<td>Among applicants with label 0, what fraction receives an offer?</td>
+</tr>
+</tbody>
+</table>
+<p>Equal opportunity can equivalently be expressed as equal false-negative rates, because the false-negative rate is one minus the true-positive rate. Predictive equality is different from equal precision: its denominator contains all actual negatives, not all positive predictions. These are group criteria for a specified population and label; they do not establish that every individual decision is appropriate. See <a href="https://arxiv.org/abs/1610.02413">Hardt, Price, and Srebro on equal opportunity</a> and <a href="https://fairlearn.org/v0.13/user_guide/assessment/common_fairness_metrics.html">Fairlearn’s discussion of common fairness metrics</a>.</p>
+<p>Our initial rule meets none of these three parity criteria in this constructed sample. Selection rates are 0.50 and 0.30; true-positive rates are 0.80 and 0.60; false-positive rates are 0.20 and 0.00. The differences tell us what to investigate. They do not, by themselves, identify a cause or determine the right remedy.</p>
+</section>
+<section id="what-fairness-metrics-canand-cannotdecide" class="level3">
+<h3 class="anchored" data-anchor-id="what-fairness-metrics-canand-cannotdecide">What fairness metrics can—and cannot—decide</h3>
+<p>A university concerned with access might examine selection rates. A university concerned with missed offers among applicants likely to meet its progression criterion might examine true-positive rates. But the second comparison relies on the meaning and availability of the labels. If the labels already encode disadvantage, matching error rates against them does not remove that disadvantage.</p>
+<p>We also need to interpret errors in context. A false negative withholds an opportunity from someone who would meet the progression criterion. A false positive recommends someone who would not meet that criterion under the stated conditions. That does not mean this person is undeserving or cannot benefit from attending. Additional support could change the outcome, and the university has goals beyond this one criterion.</p>
+<section id="changing-a-threshold-changes-the-decision" class="level4">
+<h4 class="anchored" data-anchor-id="changing-a-threshold-changes-the-decision">Changing a threshold changes the decision</h4>
+<p>Suppose we lower the threshold for <em>everyone</em> from 0.5 to 0.4. Predict which confusion-matrix entries will change before running the code.</p>
+<div id="3543176e" class="cell" data-quarto-private-1="{&quot;key&quot;:&quot;execution&quot;,&quot;value&quot;:{&quot;iopub.execute_input&quot;:&quot;2026-11-29T03:29:59.458192Z&quot;,&quot;iopub.status.busy&quot;:&quot;2026-11-29T03:29:59.458129Z&quot;,&quot;iopub.status.idle&quot;:&quot;2026-11-29T03:29:59.462474Z&quot;,&quot;shell.execute_reply&quot;:&quot;2026-11-29T03:29:59.462111Z&quot;}}" data-execution_count="3">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb3"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>applicants[<span class="st">"offer_at_04"</span>] <span class="op">=</span> (applicants[<span class="st">"score"</span>] <span class="op">&gt;=</span> <span class="fl">0.4</span>).astype(<span class="bu">int</span>)</span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>revised_report <span class="op">=</span> group_report(applicants, <span class="st">"offer_at_04"</span>)</span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>revised_report.<span class="bu">round</span>(<span class="dv">2</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display" data-execution_count="3">
+<div>
+
+
+<table class="dataframe caption-top table table-sm table-striped small" data-border="1">
+<thead>
+<tr class="header">
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th">n</th>
+<th data-quarto-table-cell-role="th">TN</th>
+<th data-quarto-table-cell-role="th">FP</th>
+<th data-quarto-table-cell-role="th">FN</th>
+<th data-quarto-table-cell-role="th">TP</th>
+<th data-quarto-table-cell-role="th">accuracy</th>
+<th data-quarto-table-cell-role="th">selection_rate</th>
+<th data-quarto-table-cell-role="th">TPR</th>
+<th data-quarto-table-cell-role="th">FPR</th>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">group</th>
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th"></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">A</th>
+<td>20</td>
+<td>8</td>
+<td>2</td>
+<td>2</td>
+<td>8</td>
+<td>0.8</td>
+<td>0.5</td>
+<td>0.8</td>
+<td>0.2</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">B</th>
+<td>20</td>
+<td>10</td>
+<td>0</td>
+<td>2</td>
+<td>8</td>
+<td>0.9</td>
+<td>0.4</td>
+<td>0.8</td>
+<td>0.0</td>
+</tr>
+</tbody>
+</table>
+
+</div>
+</div>
+</div>
+<p>Two Group B applicants move from false negatives to true positives. Both groups now have a true-positive rate of 0.80, satisfying equal opportunity in this sample. Selection rates remain different: 0.50 for A and 0.40 for B. False-positive rates also remain different: 0.20 and 0.00. Meeting one criterion has not made the other comparisons equal.</p>
+<p>There is an additional consequence: the rule now recommends 18 offers rather than 16. If there are only 16 places, the revised rule is not an implementable admissions policy on its own. We would need to reconsider allocation under that capacity constraint and evaluate the resulting decisions. A metric improvement in a notebook is not enough to justify a policy change.</p>
+<p>This example does not prove that fairness criteria always conflict. Some datasets and decision rules can satisfy several together. It shows why we must calculate the comparisons and explain which concerns they address rather than select one favourable number and stop.</p>
+<p>We chose the new threshold after inspecting these labels. If these were real test data, we would now be using them for development. We would need validation data for choosing the rule and fresh held-out evidence for evaluating the revision, as in Chapter 9.</p>
+</section>
+<section id="what-a-group-comparison-leaves-out" class="level4">
+<h4 class="anchored" data-anchor-id="what-a-group-comparison-leaves-out">What a group comparison leaves out</h4>
+<p>Twenty observations per group make arithmetic manageable, but they would be weak evidence for a consequential decision. Here, changing one positive applicant’s decision changes that group’s true-positive rate by ten percentage points. In an empirical study, report counts alongside rates and examine uncertainty before interpreting a difference as stable.</p>
+<p>Groups also overlap. A comparison by gender alone can hide problems experienced by people with a particular combination of gender, disability, and educational background. Examining intersections can reveal such patterns, but smaller samples make estimates less precise. Missing group information is another limitation, not evidence that disparities are absent.</p>
+<p>The fictional groups are convenient for calculation. Real demographic categories require care: who defined them, how were they recorded, and do they represent how people describe themselves? Group averages cannot capture every relevant experience. Similar rates can coexist with serious problems affecting everyone.</p>
+</section>
+</section>
+<section id="exercise-22.2-audit-the-revised-recommendation" class="level3 callout-exercise">
+<h3 class="anchored" data-anchor-id="exercise-22.2-audit-the-revised-recommendation">Exercise 22.2: Audit the revised recommendation</h3>
+<p>A colleague concludes, “At threshold 0.4, both groups have recall 0.8, so we have fixed fairness.”</p>
+<ol type="1">
+<li>Use the output to identify two comparisons that remain unequal.</li>
+<li>Explain what assumption about the label is needed to interpret recall as access among applicants likely to meet the progression criterion.</li>
+<li>The university has 16 places. What further decision must be specified before it can use the revised rule?</li>
+<li>What additional evidence would you want before treating these rates as representative of future applicants?</li>
+</ol>
+</section>
+<details>
+<summary>
+Discussion: read after trying
+</summary>
+<p>Selection rates remain 0.50 versus 0.40, and false-positive rates remain 0.20 versus 0.00. Recall has the proposed interpretation only if the labels validly represent the progression outcome under the stated conditions. The rule recommends 18 applicants, so the university must specify how it allocates 16 places and evaluate that complete policy. Evidence should address label availability and quality, coverage of intended applicants, sample sizes and uncertainty, and evaluation on data not used to choose the threshold.</p>
+</details>
+</section>
+<section id="responding-to-ethical-concerns" class="level2">
+<h2 class="anchored" data-anchor-id="responding-to-ethical-concerns">Responding to ethical concerns</h2>
+<p>Once we identify a concern, the next step depends on its source. If some schools are poorly represented, targeted data collection might improve evaluation and learning. If the target is inappropriate, collecting more of the same labels may make us better at the wrong task. If lack of support drives outcomes, changing support may be more useful than refining predictions.</p>
+<p>Technical interventions can include reweighting training examples, changing the learning objective, or modifying thresholds. These choices affect both errors and the decision process, so they need validation against the concerns that motivated them. More complex methods do not eliminate the need to justify the target or the use of the system.</p>
+<section id="why-removing-a-column-is-insufficient" class="level3">
+<h3 class="anchored" data-anchor-id="why-removing-a-column-is-insufficient">Why removing a column is insufficient</h3>
+<p>As Chapters 9 and 12 noted, omitting a sensitive attribute does not remove related information. School, location, and text in an application may act as proxies for demographic membership. A model can therefore produce unequal outcomes without receiving an explicit group column.</p>
+<p>Group information can also be needed to investigate disparities. Distinguish collecting an attribute for a carefully governed evaluation from using it as a predictor or a decision rule. These uses raise different questions. Sensitive data should not be collected casually: establish a purpose, appropriate authority and consent where applicable, access restrictions, and retention practices. If suitable data are unavailable, state what cannot be assessed.</p>
+</section>
+<section id="accountability-needs-a-process" class="level3">
+<h3 class="anchored" data-anchor-id="accountability-needs-a-process">Accountability needs a process</h3>
+<p>“Keep a human in the loop” is incomplete guidance. A reviewer who has no time, no access to relevant evidence, or no authority to override the system may simply approve its outputs. Reviewers need a defined role, training, and a way to record and investigate disagreements. Their decisions also need evaluation; human review is not automatically fair.</p>
+<p>For the admissions proposal, applicants should know how to correct an inaccurate record and challenge a decision. Someone must own the response, have authority to change the process, and be responsible for acting when monitoring reveals a problem. Consulting applicants and student-support staff can surface harms that a development team did not anticipate, but consultation must be able to affect the design.</p>
+<p>Documentation makes those commitments inspectable. A <strong>dataset datasheet</strong> records matters such as why data were collected, what they contain, and limitations on use, as proposed by <a href="https://arxiv.org/abs/1803.09010">Gebru and colleagues</a>. A <strong>model card</strong> describes a model’s intended uses, evaluation, and limitations, following <a href="https://doi.org/10.1145/3287560.3287596">Mitchell and colleagues</a>. These records help others judge suitability; completing a template does not certify a system as safe or fair.</p>
+</section>
+<section id="exercise-22.3-evaluate-a-proposed-fix" class="level3 callout-exercise">
+<h3 class="anchored" data-anchor-id="exercise-22.3-evaluate-a-proposed-fix">Exercise 22.3: Evaluate a proposed fix</h3>
+<p>For each proposal below, describe a situation where it could help, a problem it would leave unresolved, and evidence you would seek before relying on it.</p>
+<ul>
+<li>“Remove the demographic group column.”</li>
+<li>“Collect twice as much training data.”</li>
+<li>“Have a staff member approve every recommendation.”</li>
+</ul>
+<p>Then choose the most useful next step for the admissions project <em>as currently described</em>. You may propose a different step. Justify it by identifying the uncertainty it would address.</p>
+</section>
+<details>
+<summary>
+Discussion: read after trying
+</summary>
+<p>Removing a column could prevent direct use of that attribute, but proxies may remain and audit information may be lost. Additional data could improve coverage if collection targets missing circumstances, but duplicating the existing sampling process may preserve its limitations. Staff review could catch erroneous records if reviewers have the evidence and authority to act; it could also preserve earlier discriminatory judgements. A useful immediate step is to clarify the admissions goal and target with affected people before collecting more data or tuning a model to reproduce past offers.</p>
+</details>
+</section>
+<section id="wider-consequences-and-responsible-use" class="level2">
+<h2 class="anchored" data-anchor-id="wider-consequences-and-responsible-use">Wider consequences and responsible use</h2>
+<p>Fairness comparisons are one part of ethical assessment. A system can have similar error rates across groups while invading privacy, consuming resources unnecessarily, or encouraging harmful behaviour.</p>
+<section id="predictions-can-change-the-next-dataset" class="level3">
+<h3 class="anchored" data-anchor-id="predictions-can-change-the-next-dataset">Predictions can change the next dataset</h3>
+<p>Suppose the university admits applicants recommended by the model, then retrains on outcomes from admitted students. Its earlier recommendations now influence who can contribute an outcome to the next training set. Applicants it rejected remain largely unobserved. A pattern can become self-reinforcing without becoming better supported by evidence.</p>
+<p>This is a <strong>feedback loop</strong>: using the system changes the conditions that generate future data. We encountered related concerns in recommender systems, where showing an item affects whether someone can click it. Monitoring must therefore examine how the decision process changes data collection, not only whether a score on a fixed benchmark remains high.</p>
+</section>
+<section id="privacy-and-appropriate-data-use" class="level3">
+<h3 class="anchored" data-anchor-id="privacy-and-appropriate-data-use">Privacy and appropriate data use</h3>
+<p>An application may contain information that is accessible to a developer but inappropriate to use for a new purpose. For example, notes collected to arrange disability accommodations should not automatically become features for ranking applicants. Predictive usefulness is not sufficient justification for using a field.</p>
+<p>Begin by asking which data are necessary for the agreed purpose, who can access them, and how long they should be retained. Removing names alone does not establish that records are anonymous: combinations of attributes may still reveal identity. Outputs and documentation also need care; publishing tiny subgroup tables can expose sensitive information. Transparency does not require publishing personal records.</p>
+<div id="fig-ch22-police-recognition" class="quarto-float quarto-figure quarto-figure-center anchored" alt="Guardian headline reporting that a study found UK police use of live facial recognition unlawful and unethical, above a photograph of a camera and a screen displaying faces.">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-ch22-police-recognition-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="img/ch22/police-facial-recognition-news.png" class="img-fluid figure-img" alt="Guardian headline reporting that a study found UK police use of live facial recognition unlawful and unethical, above a photograph of a camera and a screen displaying faces." width="500">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-ch22-police-recognition-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;4: A historical deployment controversy: a <a href="https://www.theguardian.com/technology/2022/oct/27/live-facial-recognition-police-study-uk">Guardian report dated 27 October 2022</a>. Screenshot reproduced from slide 6 of the course ethics deck; photograph credited to Stefan Rousseau/PA.
+</figcaption>
+</figure>
+</div>
+<p>This example concerns live <strong>identity recognition</strong> in public spaces, a different task from the gender-classification chart earlier in the chapter. That chart does not evaluate the police system pictured here. The headline reports a particular study’s conclusion in 2022; it should not be read as a statement of current legal status.</p>
+<p>Consider this question: <strong>suppose a surveillance system identified everyone correctly. Which ethical concerns would remain?</strong> Accuracy would not settle whether collecting people’s biometric information was justified, who could access it, how long it could be retained, or how people could challenge its use. These are questions about the purpose and governance of a system, as well as its predictions.</p>
+</section>
+<section id="environmental-costs-and-useful-improvements" class="level3">
+<h3 class="anchored" data-anchor-id="environmental-costs-and-useful-improvements">Environmental costs and useful improvements</h3>
+<p>Training, repeated model searches, and serving predictions require computation. Environmental costs also involve the hardware and infrastructure used. Energy use and carbon emissions are related but different: emissions depend partly on how electricity is produced.</p>
+<p>For an applied project, compare the practical benefit of a more expensive model with its development and operating costs. Record the search budget and consider expected prediction volume. Reusing a suitable pretrained model or choosing a smaller model may reduce computation, but the benefit depends on the task and deployment conditions. There is no universal rule that a specified gain in accuracy requires a fixed increase in energy.</p>
+<p>The <a href="https://arxiv.org/abs/1907.10597"><em>Green AI</em> paper by Schwartz and colleagues</a> argues for evaluating computational efficiency alongside predictive performance. For our admissions project, a small score improvement should prompt a question: does it meaningfully improve the decision enough to justify the additional resources?</p>
+</section>
+<section id="optimizing-the-wrong-objective" class="level3">
+<h3 class="anchored" data-anchor-id="optimizing-the-wrong-objective">Optimizing the wrong objective</h3>
+<p>The slides introduce <strong>alignment</strong>: trying to make a system’s behaviour follow intended goals and constraints. A familiar applied version is the gap between the metric we optimize and what we actually want to achieve.</p>
+<p>A support system optimized only to close tickets quickly may close unresolved requests. A recommender optimized only for clicks may favour attention-grabbing material that users later regret. Likewise, reproducing past admissions decisions may miss a university’s educational goals.</p>
+<p>Start by examining incentives, target definitions, and foreseeable ways an apparently successful score could accompany failure in practice. Measure outcomes beyond the optimized metric and set boundaries on how the system may act. Thought experiments about unconstrained AI can motivate discussion, but they are not evidence that a particular deployed model has intentions or will behave in a particular way.</p>
+</section>
+<section id="making-a-responsible-recommendation" class="level3">
+<h3 class="anchored" data-anchor-id="making-a-responsible-recommendation">Making a responsible recommendation</h3>
+<p>Return to the university’s original proposal. Accurate predictions of past decisions support a narrow claim: the model can reproduce many decisions under the conditions represented in the test data. They do not establish that automated admissions would serve the university’s goals or treat applicants fairly.</p>
+<p>A responsible recommendation should connect evidence to a concrete next action. That action may be further investigation, a redesign of the decision process, a limited evaluation that does not determine offers, or a decision not to build the system. Deployment is not the inevitable endpoint of every ML project.</p>
+</section>
+<section id="exercise-22.4-write-the-decision-memo" class="level3 callout-exercise">
+<h3 class="anchored" data-anchor-id="exercise-22.4-write-the-decision-memo">Exercise 22.4: Write the decision memo</h3>
+<p>The project team has evaluated its model only against historical offers. It has not consulted applicants or support staff. It has no appeal process, and its dataset contains first-year outcomes only for admitted students. The team proposes using the model to reject the lowest-scoring applicants automatically next year.</p>
+<p>Write a recommendation of 150–250 words for the admissions director. Choose whether to proceed, revise, gather further evidence, or stop the proposed automation. Include:</p>
+<ul>
+<li>What the existing evidence supports and one consequential limitation.</li>
+<li>A specific action that addresses that limitation, including who should be involved.</li>
+<li>What would need to be established before reconsidering automated rejection, or why you would reject that use altogether.</li>
+</ul>
+<p>Do not invent performance measurements or assume that human decisions are an unbiased baseline. Use Chapter 21’s communication principles to make your recommendation understandable.</p>
+</section>
+<details>
+<summary>
+Review after writing
+</summary>
+<p>Does your recommendation distinguish agreement with past offers from suitability for future admissions? Does it address missing outcomes and the meaning of the target? Have you explained why your next action would change the evidence or the decision process? “Collect more data” and “add human review” need enough detail to be assessable. Several recommendations can be justified, but the supplied evidence does not establish that automatic rejection is suitable.</p>
+</details>
+</section>
+<section id="chapter-summary" class="level2">
+<h2 class="anchored" data-anchor-id="chapter-summary">Chapter summary</h2>
+<p>Ethical assessment begins with the problem we choose to solve and continues through data collection, evaluation, and use. Representation, measurement, history, and evaluation can each contribute to unfair outcomes. Good predictive practice is necessary, but a held-out score cannot answer every question about a system’s consequences.</p>
+<p>Group comparisons make particular differences visible. Selection rates, true-positive rates, and false-positive rates answer different questions; their interpretation depends on the labels, population, and decision. A favourable result under one criterion does not establish fairness overall.</p>
+<p>Before recommending use, examine who benefits, who bears mistakes, what people can challenge, and who can change the process. Consider privacy, feedback loops, and resource costs alongside predictive performance. Sometimes the appropriate response is to change the target or the surrounding service, and sometimes it is not to automate the decision.</p>
+<p>Chapter 23 turns to deployment. Making predictions available to other people also makes these responsibilities concrete: we need to specify intended use, monitor what happens, and be able to respond when evidence reveals a problem.</p>
+</section>
+<section id="sources-and-further-reading" class="level2">
+<h2 class="anchored" data-anchor-id="sources-and-further-reading">Sources and further reading</h2>
+<p>This chapter adapts the course lecture slides, <em>Introduction to AI, fairness and bias</em> (<code>23_AIcsCoreFairness</code>). The slides credit the admissions thought experiment to Michael Kearns and Aaron Roth’s <em>The Ethical Algorithm</em>. The numerical dataset here is newly constructed for teaching; it is not an empirical admissions study.</p>
+<p>For further reading, <a href="https://arxiv.org/abs/1901.10002">Suresh and Guttag</a> organize sources of harm across the ML life cycle. <a href="https://arxiv.org/abs/1610.02413">Hardt, Price, and Srebro</a> develop the equal-opportunity criterion. <a href="https://fairlearn.org/v0.13/user_guide/assessment/perform_fairness_assessment.html">Fairlearn’s assessment guide</a> connects group comparisons to a broader assessment process. These readings extend the chapter; their technical details are not prerequisites for the exercises.</p>
+
+
+
+</section>
+
+</main> <!-- /main -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copied!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copied!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp("https:\/\/UBC-CS\.github\.io\/cpsc330-book\/");
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+      window.quartoDecorateExternalLinks = function (root) {
+     var links = (root || window.document).querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+          if (!link.classList.contains('no-external-icon')) {
+          }
+        }
+      }
+      };
+      window.quartoDecorateExternalLinks(window.document);
+    // Esc closes the popup (WCAG 1.4.13) and focus leaving both trigger and
+    // popup closes it (WCAG 2.4.11); tippy handles neither for interactive popups.
+    const hideOnEscAndFocusOut = {
+      name: 'hideOnEscAndFocusOut',
+      defaultValue: true,
+      fn(instance) {
+        const dismiss = () => {
+          // A show scheduled by the trigger delay would otherwise reopen it
+          instance.clearDelayTimeouts();
+          instance.hide();
+        };
+        const onKeyDown = (event) => {
+          if (event.key !== 'Escape') {
+            return;
+          }
+          // Keep Esc from also reaching page handlers (e.g. reveal.js overview),
+          // except an open reveal.js slide menu, which Esc should close too.
+          // The menu handles keys only when its keyboard option is on.
+          const menuHandlesEsc = window.Reveal?.getPlugin?.('menu')?.isOpen() &&
+            window.Reveal.getConfig().menu?.keyboard !== false;
+          if (!menuHandlesEsc) {
+            event.stopPropagation();
+          }
+          if (instance.popper.contains(window.document.activeElement)) {
+            // Disabled while refocusing so the focus trigger does not reopen it
+            instance.disable();
+            instance.reference.focus();
+            instance.enable();
+          }
+          dismiss();
+        };
+        const onFocusOut = (event) => {
+          const target = event.relatedTarget;
+          if (target && !instance.reference.contains(target) &&
+              !instance.popper.contains(target)) {
+            dismiss();
+          }
+        };
+        // On the trigger too: a click trigger (code-annotations: select) has no
+        // blur handling. Attached for the instance's lifetime so leaving the
+        // trigger also cancels a show still pending on the trigger delay.
+        instance.reference.addEventListener('focusout', onFocusOut);
+        return {
+          onShow() {
+            window.document.addEventListener('keydown', onKeyDown, true);
+            instance.popper.addEventListener('focusout', onFocusOut);
+          },
+          onHide() {
+            window.document.removeEventListener('keydown', onKeyDown, true);
+            instance.popper.removeEventListener('focusout', onFocusOut);
+          },
+          onDestroy() {
+            instance.reference.removeEventListener('focusout', onFocusOut);
+          },
+        };
+      },
+    };
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+        plugins: [hideOnEscAndFocusOut],
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          // Each band is positioned against its own containing block, which is
+          // not the offsetParent of the lines, so place it from client rects.
+          const placeBand = (band, firstEl, lastEl, codeBlock) => {
+            const container = band.offsetParent;
+            if (container === null) {
+              return;
+            }
+            const containerRect = container.getBoundingClientRect();
+            // Reveal.js scales slides with a transform, so convert client
+            // pixels back to the CSS pixels of the container.
+            const scale = containerRect.height / container.offsetHeight || 1;
+            const firstRect = firstEl.getBoundingClientRect();
+            const lastRect = lastEl.getBoundingClientRect();
+            const top = (firstRect.top - containerRect.top) / scale - container.clientTop + container.scrollTop;
+            const height = (lastRect.bottom - firstRect.top) / scale;
+            band.style.top = top - 2 + "px";
+            band.style.height = height + 4 + "px";
+            if (codeBlock) {
+              // Without the copy button wrapper, the containing block is wider
+              // than the code block, so span the code block explicitly.
+              const blockRect = codeBlock.getBoundingClientRect();
+              band.style.left = (blockRect.left - containerRect.left) / scale - container.clientLeft + container.scrollLeft + "px";
+              band.style.width = blockRect.width / scale + "px";
+            }
+          };
+          if (lineIds.length > 0) {
+            const el = window.document.getElementById(lineIds[0]);
+            const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+            const parent = el.parentElement.parentElement;
+            // cook up a div (if necessary) and position it
+            let div = window.document.getElementById("code-annotation-line-highlight");
+            if (div === null) {
+              div = window.document.createElement("div");
+              div.setAttribute("id", "code-annotation-line-highlight");
+              div.style.position = 'absolute';
+              parent.appendChild(div);
+            }
+            placeBand(div, el, lastEl, parent.closest("div.sourceCode") || parent);
+            let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+            if (gutterDiv === null) {
+              gutterDiv = window.document.createElement("div");
+              gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+              gutterDiv.style.position = 'absolute';
+              const codeCell = window.document.getElementById(targetCell);
+              const gutter = codeCell.querySelector('.code-annotation-gutter');
+              gutter.appendChild(gutterDiv);
+            }
+            placeBand(gutterDiv, el, lastEl);
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+  <script type="application/javascript">
+  window.quartoScrollableRegionsLabels = {"code":"Scrollable code","output":"Scrollable output"};
+  </script>
+<nav class="page-navigation" aria-label="Page">
+  <div class="nav-page nav-page-previous">
+      <a href="../book/21_communication.html" class="pagination-link" aria-label="Chapter 21: Communication">
+        <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text">Chapter 21: Communication</span>
+      </a>          
+  </div>
+  <div class="nav-page nav-page-next">
+  </div>
+</nav>
+</div> <!-- /content -->
+
+
+
+
+<script src="../site_libs/quarto-html/zenscroll-min.js"></script>
+</body></html>
