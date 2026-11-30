@@ -1,0 +1,1521 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.11.9">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+
+<title>Chapter 23: Deployment and Conclusion – CPSC 330: Applied Machine Learning</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+</style>
+
+
+<script src="https://cdn.jsdelivr.net/npm/jquery@3.5.1/dist/jquery.min.js" integrity="sha384-ZvpUoO/+PpLXR1lu4jmpXWu80pZlYUAfxl5NsBMWOEPSjUn/6Z/hRTt8+pR6L4N2" crossorigin="anonymous"></script><script src="../site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="../site_libs/quarto-nav/headroom.min.js"></script>
+<script src="../site_libs/clipboard/clipboard.min.js"></script>
+<script src="../site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="../site_libs/quarto-search/fuse.min.js"></script>
+<script src="../site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="../">
+<link href="../book/22_ethics.html" rel="prev">
+<link href="../book/img/UBC-CS-logo.png" rel="icon" type="image/png">
+<script src="../site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="../site_libs/quarto-html/scrollable-regions/scrollable-regions.js" type="module"></script>
+<script src="../site_libs/quarto-html/popper.min.js"></script>
+<script src="../site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="../site_libs/quarto-html/anchor.min.js"></script>
+<link href="../site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="../site_libs/quarto-html/quarto-syntax-highlighting-63b5708e65d6cd79cd7618c58d0c21e7.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="../site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="../site_libs/bootstrap/bootstrap-ea489e51f67c4b02d5c6e30c62fa2fd2.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "navbar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "end",
+  "type": "overlay",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "No results",
+    "search-matching-documents-text": "matching documents",
+    "search-copy-link-title": "Copy link to search",
+    "search-hide-matches-text": "Hide additional matches",
+    "search-more-match-text": "more match in this document",
+    "search-more-matches-text": "more matches in this document",
+    "search-clear-button-title": "Clear",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancel",
+    "search-submit-button-title": "Submit",
+    "search-label": "Search"
+  }
+}</script>
+<style>html{ scroll-behavior: smooth; }</style>
+<script src="https://cdn.jsdelivr.net/npm/requirejs@2.3.6/require.min.js" integrity="sha384-c9c+LnTbwQ3aujuU7ULEPVvgLs+Fn6fJUvIGTsuu1ZcCf11fiEubah0ttpca4ntM sha384-6V1/AdqZRWk1KAlWbKBlGhN7VG4iE/yAZcO6NZPMF8od0vukrvr0tg4qY6NSrItx" crossorigin="anonymous"></script>
+
+<script type="application/javascript">define('jquery', [],function() {return window.jQuery;})</script>
+
+  <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
+  <script defer="" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-chtml.js" type="text/javascript"></script>
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN" && texText && texText.data) {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
+
+<link rel="stylesheet" href="../style.css">
+</head>
+
+<body class="nav-sidebar floating nav-fixed quarto-light"><a id="quarto-skip-link" class="visually-hidden-focusable" href="#quarto-document-content">Skip to main content</a>
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+    <nav class="navbar navbar-expand-lg " data-bs-theme="dark" aria-label="Site">
+      <div class="navbar-container container-fluid">
+      <div class="navbar-brand-container mx-auto">
+    <a class="navbar-brand" href="../index.html">
+    <span class="navbar-title">CPSC 330: Applied Machine Learning</span>
+    </a>
+  </div>
+          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" aria-expanded="false" aria-label="Toggle navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+  <span class="navbar-toggler-icon"></span>
+</button>
+          <div class="collapse navbar-collapse" id="navbarCollapse">
+            <ul class="navbar-nav navbar-nav-scroll me-auto">
+  <li class="nav-item">
+    <a class="nav-link active" href="../index.html" aria-current="page"> 
+<span class="menu-text">Book</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../demos.html"> 
+<span class="menu-text">Demos</span></a>
+  </li>  
+</ul>
+          </div> <!-- /navcollapse -->
+            <div class="quarto-navbar-tools">
+  <a href="" class="quarto-reader-toggle quarto-navigation-tool px-1" onclick="window.quartoToggleReader(); return false;" title="Toggle reader mode">
+  <div class="quarto-reader-toggle-btn">
+  <i class="bi"></i>
+  </div>
+</a>
+</div>
+            <div id="quarto-search" class="" title="Search"></div>
+      </div> <!-- /container-fluid -->
+    </nav>
+  <nav class="quarto-secondary-nav" aria-label="Toolbar">
+    <div class="container-fluid d-flex">
+      <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+        <i class="bi bi-layout-text-sidebar-reverse"></i>
+      </button>
+        <nav class="quarto-page-breadcrumbs" aria-label="Breadcrumbs"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../book/21_communication.html">Responsible ML Practice</a></li><li class="breadcrumb-item"><a href="../book/23_deployment-conclusion.html">Chapter 23: Deployment and Conclusion</a></li></ol></nav>
+        <a class="flex-grow-1" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
+        </a>
+    </div>
+  </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article page-navbar">
+<!-- sidebar -->
+  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation floating overflow-auto" aria-label="Section">
+    <div class="pt-lg-2 mt-2 text-left sidebar-header sidebar-header-stacked">
+      <a href="../index.html" class="sidebar-logo-link">
+      <img src="../book/img/UBC-CS-logo.png" alt="" class="sidebar-logo light-content py-0 d-lg-inline d-none">
+      <img src="../book/img/UBC-CS-logo.png" alt="" class="sidebar-logo dark-content py-0 d-lg-inline d-none">
+      </a>
+      </div>
+    <div class="sidebar-menu-container"> 
+    <ul class="list-unstyled mt-1">
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../index.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Preface</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../learning-objectives.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Detailed Learning Objectives</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../book/01_intro.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Chapter 1: Course Introduction</span></a>
+  </div>
+</li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" aria-controls="quarto-sidebar-section-1" aria-expanded="false">
+ <span class="menu-text" id="quarto-sidebar-section-1-label">Foundations and Supervised Learning</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-1" aria-labelledby="quarto-sidebar-section-1-label" class="collapse list-unstyled sidebar-section depth1 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../book/02_terminology-baselines-decision-trees.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Chapter 2: From Data to a First Model</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../book/03_ml-fundamentals.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Chapter 3: Machine Learning Fundamentals</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../book/04_kNNs-SVM-RBF.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Chapter 4: Similarity-Based Models</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../book/05_preprocessing-pipelines.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Chapter 5: Preprocessing and Pipelines</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../book/06_column-transformer-text-feats.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Chapter 6: Column Transformers and Text Features</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../book/07_linear-models.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Chapter 7: Linear Models</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../book/08_hyperparameter-optimization.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Chapter 8: Hyperparameter Optimization</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../book/09_classification-metrics.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Chapter 9: Classification Metrics</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../book/10_regression-metrics.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Chapter 10: Regression Metrics</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../book/11_ensembles.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Chapter 11: Ensembles</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../book/12_feat-importances.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Chapter 12: Feature Importances and Model Interpretation</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../book/13_feature-engineering-selection.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Chapter 13: Feature Engineering and Selection</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" aria-controls="quarto-sidebar-section-2" aria-expanded="false">
+ <span class="menu-text" id="quarto-sidebar-section-2-label">Unsupervised Learning</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-2" aria-labelledby="quarto-sidebar-section-2-label" class="collapse list-unstyled sidebar-section depth1 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../book/14_K-Means.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Chapter 14: K-Means Clustering</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../book/15_DBSCAN-hierarchical.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Chapter 15: DBSCAN and Hierarchical Clustering</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-3" aria-controls="quarto-sidebar-section-3" aria-expanded="false">
+ <span class="menu-text" id="quarto-sidebar-section-3-label">Working with Different Types of Data</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-3" aria-labelledby="quarto-sidebar-section-3-label" class="collapse list-unstyled sidebar-section depth1 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../book/16_recommender-systems.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Chapter 16: Recommender Systems</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../book/17_intro_to_computer-vision.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Chapter 17: Introduction to Computer Vision</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../book/18_natural-language-processing.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Chapter 18: Natural Language Processing</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../book/19_time-series.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Chapter 19: Time series</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../book/20_survival-analysis.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Chapter 20: Survival analysis</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-4" aria-controls="quarto-sidebar-section-4" aria-expanded="true">
+ <span class="menu-text" id="quarto-sidebar-section-4-label">Responsible ML Practice</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-4" aria-labelledby="quarto-sidebar-section-4-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../book/21_communication.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Chapter 21: Communication</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../book/22_ethics.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Chapter 22: Ethics in Applied Machine Learning</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../book/23_deployment-conclusion.html" class="sidebar-item-text sidebar-link active">
+ <span class="menu-text">Chapter 23: Deployment and Conclusion</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+    </ul>
+    </div>
+</nav>
+<div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" aria-labelledby="toc-title" class="toc-active">
+    <h2 id="toc-title">On this page</h2>
+   
+  <ul>
+  <li><a href="#learning-outcomes" id="toc-learning-outcomes" class="nav-link active" data-scroll-target="#learning-outcomes">Learning outcomes</a></li>
+  <li><a href="#from-a-notebook-to-an-application" id="toc-from-a-notebook-to-an-application" class="nav-link" data-scroll-target="#from-a-notebook-to-an-application">From a notebook to an application</a></li>
+  <li><a href="#build-and-deploy-the-happydb-app" id="toc-build-and-deploy-the-happydb-app" class="nav-link" data-scroll-target="#build-and-deploy-the-happydb-app">Build and deploy the HappyDB app</a>
+  <ul>
+  <li><a href="#build-and-save-the-prediction-pipeline" id="toc-build-and-save-the-prediction-pipeline" class="nav-link" data-scroll-target="#build-and-save-the-prediction-pipeline">Build and save the prediction pipeline</a>
+  <ul class="collapse">
+  <li><a href="#save-the-whole-pipeline" id="toc-save-the-whole-pipeline" class="nav-link" data-scroll-target="#save-the-whole-pipeline">Save the whole pipeline</a></li>
+  <li><a href="#should-we-retrain-on-all-the-data" id="toc-should-we-retrain-on-all-the-data" class="nav-link" data-scroll-target="#should-we-retrain-on-all-the-data">Should we retrain on all the data?</a></li>
+  </ul></li>
+  <li><a href="#build-and-run-the-app-locally" id="toc-build-and-run-the-app-locally" class="nav-link" data-scroll-target="#build-and-run-the-app-locally">Build and run the app locally</a>
+  <ul class="collapse">
+  <li><a href="#files-and-prerequisites" id="toc-files-and-prerequisites" class="nav-link" data-scroll-target="#files-and-prerequisites">Files and prerequisites</a></li>
+  </ul></li>
+  <li><a href="#deploy-the-app-on-render" id="toc-deploy-the-app-on-render" class="nav-link" data-scroll-target="#deploy-the-app-on-render">Deploy the app on Render</a>
+  <ul class="collapse">
+  <li><a href="#create-the-web-service" id="toc-create-the-web-service" class="nav-link" data-scroll-target="#create-the-web-service">Create the web service</a></li>
+  <li><a href="#diagnose-a-failed-deployment" id="toc-diagnose-a-failed-deployment" class="nav-link" data-scroll-target="#diagnose-a-failed-deployment">Diagnose a failed deployment</a></li>
+  </ul></li>
+  </ul></li>
+  <li><a href="#beyond-the-demo-deployment-in-practice" id="toc-beyond-the-demo-deployment-in-practice" class="nav-link" data-scroll-target="#beyond-the-demo-deployment-in-practice">Beyond the demo: deployment in practice</a>
+  <ul>
+  <li><a href="#predictions-do-not-always-need-a-web-app" id="toc-predictions-do-not-always-need-a-web-app" class="nav-link" data-scroll-target="#predictions-do-not-always-need-a-web-app">Predictions do not always need a web app</a></li>
+  <li><a href="#deploy-the-transformation-and-its-assumptions" id="toc-deploy-the-transformation-and-its-assumptions" class="nav-link" data-scroll-target="#deploy-the-transformation-and-its-assumptions">Deploy the transformation and its assumptions</a></li>
+  <li><a href="#plan-for-failures-and-responsibility" id="toc-plan-for-failures-and-responsibility" class="nav-link" data-scroll-target="#plan-for-failures-and-responsibility">Plan for failures and responsibility</a></li>
+  <li><a href="#monitor-the-service-and-the-predictions" id="toc-monitor-the-service-and-the-predictions" class="nav-link" data-scroll-target="#monitor-the-service-and-the-predictions">Monitor the service and the predictions</a></li>
+  <li><a href="#exercise-23.1-is-the-deployed-model-working" id="toc-exercise-23.1-is-the-deployed-model-working" class="nav-link" data-scroll-target="#exercise-23.1-is-the-deployed-model-working">Exercise 23.1: Is the deployed model working?</a></li>
+  <li><a href="#optional-extension-predictions-for-another-program" id="toc-optional-extension-predictions-for-another-program" class="nav-link" data-scroll-target="#optional-extension-predictions-for-another-program">Optional extension: predictions for another program</a></li>
+  </ul></li>
+  <li><a href="#your-first-ml-project-what-would-you-recommend" id="toc-your-first-ml-project-what-would-you-recommend" class="nav-link" data-scroll-target="#your-first-ml-project-what-would-you-recommend">Your first ML project: what would you recommend?</a>
+  <ul>
+  <li><a href="#exercise-23.2-define-the-task-before-choosing-a-model" id="toc-exercise-23.2-define-the-task-before-choosing-a-model" class="nav-link" data-scroll-target="#exercise-23.2-define-the-task-before-choosing-a-model">Exercise 23.2: Define the task before choosing a model</a></li>
+  <li><a href="#exercise-23.3-build-an-honest-comparison" id="toc-exercise-23.3-build-an-honest-comparison" class="nav-link" data-scroll-target="#exercise-23.3-build-an-honest-comparison">Exercise 23.3: Build an honest comparison</a></li>
+  <li><a href="#exercise-23.4-decide-what-the-result-supports" id="toc-exercise-23.4-decide-what-the-result-supports" class="nav-link" data-scroll-target="#exercise-23.4-decide-what-the-result-supports">Exercise 23.4: Decide what the result supports</a></li>
+  <li><a href="#exercise-23.5-change-the-question" id="toc-exercise-23.5-change-the-question" class="nav-link" data-scroll-target="#exercise-23.5-change-the-question">Exercise 23.5: Change the question</a></li>
+  <li><a href="#what-did-you-just-demonstrate" id="toc-what-did-you-just-demonstrate" class="nav-link" data-scroll-target="#what-did-you-just-demonstrate">What did you just demonstrate?</a></li>
+  </ul></li>
+  <li><a href="#taking-the-course-forward" id="toc-taking-the-course-forward" class="nav-link" data-scroll-target="#taking-the-course-forward">Taking the course forward</a>
+  <ul>
+  <li><a href="#a-workflow-to-take-with-you" id="toc-a-workflow-to-take-with-you" class="nav-link" data-scroll-target="#a-workflow-to-take-with-you">A workflow to take with you</a>
+  <ul class="collapse">
+  <li><a href="#understand-the-decision-and-the-data" id="toc-understand-the-decision-and-the-data" class="nav-link" data-scroll-target="#understand-the-decision-and-the-data">Understand the decision and the data</a></li>
+  <li><a href="#protect-evaluation-before-experimenting" id="toc-protect-evaluation-before-experimenting" class="nav-link" data-scroll-target="#protect-evaluation-before-experimenting">Protect evaluation before experimenting</a></li>
+  <li><a href="#build-a-useful-comparison" id="toc-build-a-useful-comparison" class="nav-link" data-scroll-target="#build-a-useful-comparison">Build a useful comparison</a></li>
+  <li><a href="#evaluate-explain-and-decide" id="toc-evaluate-explain-and-decide" class="nav-link" data-scroll-target="#evaluate-explain-and-decide">Evaluate, explain, and decide</a></li>
+  <li><a href="#operate-and-revisit" id="toc-operate-and-revisit" class="nav-link" data-scroll-target="#operate-and-revisit">Operate and revisit</a></li>
+  </ul></li>
+  <li><a href="#return-to-evas-questions" id="toc-return-to-evas-questions" class="nav-link" data-scroll-target="#return-to-evas-questions">Return to Eva’s questions</a></li>
+  <li><a href="#exercise-23.6-explain-what-you-now-know" id="toc-exercise-23.6-explain-what-you-now-know" class="nav-link" data-scroll-target="#exercise-23.6-explain-what-you-now-know">Exercise 23.6: Explain what you now know</a></li>
+  <li><a href="#where-would-you-like-more-practice" id="toc-where-would-you-like-more-practice" class="nav-link" data-scroll-target="#where-would-you-like-more-practice">Where would you like more practice?</a></li>
+  <li><a href="#conclusion-and-farewell" id="toc-conclusion-and-farewell" class="nav-link" data-scroll-target="#conclusion-and-farewell">Conclusion and farewell</a></li>
+  <li><a href="#sources-and-further-reading" id="toc-sources-and-further-reading" class="nav-link" data-scroll-target="#sources-and-further-reading">Sources and further reading</a></li>
+  </ul></li>
+  </ul>
+</nav>
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content" tabindex="-1">
+
+<header id="title-block-header" class="quarto-title-block default"><nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="Breadcrumbs"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../book/21_communication.html">Responsible ML Practice</a></li><li class="breadcrumb-item"><a href="../book/23_deployment-conclusion.html">Chapter 23: Deployment and Conclusion</a></li></ol></nav>
+<div class="quarto-title">
+<h1 class="title">Chapter 23: Deployment and Conclusion</h1>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<p>In Chapter 22, we asked whether a model should be used for a proposed decision. Suppose we have a suitable use and enough evidence to try it. How can someone use our model without opening our notebook, installing our development tools, or training it again?</p>
+<p>We will build a text classifier using methods from earlier chapters, turn it into a small web application, and deploy it on Render. Then we will step back from the demonstration: what changes when people rely on predictions, and how do the ideas from this course help us decide what to do?</p>
+<section id="learning-outcomes" class="level2 unnumbered callout-lo">
+<h2 class="unnumbered anchored" data-anchor-id="learning-outcomes">Learning outcomes</h2>
+<p>By the end of this chapter, you should be able to:</p>
+<ul>
+<li>Save and load a complete fitted pipeline for later prediction.</li>
+<li>Explain how a web application connects user input to a model prediction.</li>
+<li>Run a small prediction app locally and describe how to deploy it on Render.</li>
+<li>Distinguish a functioning service from a model that remains suitable for use.</li>
+<li>Justify an end-to-end ML workflow, communicate its limitations, and recommend a next action.</li>
+</ul>
+</section>
+<section id="from-a-notebook-to-an-application" class="level2">
+<h2 class="anchored" data-anchor-id="from-a-notebook-to-an-application">From a notebook to an application</h2>
+<p>For this demo, we will use HappyDB, a dataset of short descriptions of happy moments. Some descriptions have category labels such as <code>achievement</code>, <code>bonding</code>, or <code>nature</code>. Our task is to predict a description’s category from its text. For example, a description of finishing a difficult assignment might be labeled <code>achievement</code>. This is a multiclass text-classification problem: the input is a string, and the output is one of several categories.</p>
+<p>In a notebook, we can call <code>predict</code> ourselves. A friend trying our classifier should be able to type a moment into a web page and see the result.</p>
+<p>There are two pieces to this change. We save the fitted pipeline so that we can reuse it without training again. Then we build an application that accepts input, calls that pipeline, and displays its output. <strong>Deployment</strong> makes the application available in the environment where it will be used.</p>
+<p>For our demo, the path is:</p>
+<p><strong>Browser: a user enters text → server: the app calls the saved pipeline → browser: the app displays a category.</strong></p>
+<p>The server needs the model and its software dependencies. A user needs only a browser. We will use <a href="https://www.gradio.app/docs/gradio/interface">Gradio</a> to build the interface in Python and <a href="https://render.com/docs/web-services">Render</a> to host it. These are choices for this demonstration, rather than requirements for deploying ML.</p>
+</section>
+<section id="build-and-deploy-the-happydb-app" class="level2">
+<h2 class="anchored" data-anchor-id="build-and-deploy-the-happydb-app">Build and deploy the HappyDB app</h2>
+<p>We will first save a fitted pipeline, then connect it to a local interface, and finally run that same application on Render. Each step gives us something we can check before moving to the next.</p>
+<section id="build-and-save-the-prediction-pipeline" class="level3">
+<h3 class="anchored" data-anchor-id="build-and-save-the-prediction-pipeline">Build and save the prediction pipeline</h3>
+<p>The <a href="https://www.kaggle.com/datasets/ritresearch/happydb">HappyDB corpus</a> is included in the course data directory. We will use <code>cleaned_hm</code> as the input text and <code>ground_truth_category</code> as the target, keeping only rows where both are available. The code below assumes the notebook is running from <code>book/</code>, where <code>data/cleaned_hm.csv</code> and the two application directories are located. The application files themselves locate the model relative to their own location.</p>
+<div id="e7251cb8" class="cell" data-execution_count="1">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> pathlib <span class="im">import</span> Path</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> joblib</span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> pandas <span class="im">as</span> pd</span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> sklearn.dummy <span class="im">import</span> DummyClassifier</span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> sklearn.feature_extraction.text <span class="im">import</span> CountVectorizer</span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> sklearn.linear_model <span class="im">import</span> LogisticRegression</span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> sklearn.metrics <span class="im">import</span> accuracy_score</span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> sklearn.model_selection <span class="im">import</span> train_test_split</span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> sklearn.pipeline <span class="im">import</span> make_pipeline</span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a>moments <span class="op">=</span> pd.read_csv(<span class="st">"data/cleaned_hm.csv"</span>)</span>
+<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a>moments <span class="op">=</span> moments.dropna(subset<span class="op">=</span>[<span class="st">"cleaned_hm"</span>, <span class="st">"ground_truth_category"</span>])</span>
+<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-15"><a href="#cb1-15" aria-hidden="true" tabindex="-1"></a>moments[[<span class="st">"cleaned_hm"</span>, <span class="st">"ground_truth_category"</span>]].head()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display" data-execution_count="1">
+<table class="dataframe caption-top table table-sm table-striped small" data-border="1">
+<thead>
+<tr class="header">
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th">cleaned_hm</th>
+<th data-quarto-table-cell-role="th">ground_truth_category</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">3</th>
+<td>We had a serious talk with some friends of ours who have been flaky lately. They understood and we had a good evening hanging out.</td>
+<td>bonding</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">5</th>
+<td>I meditated last night.</td>
+<td>leisure</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">24</th>
+<td>My grandmother start to walk from the bed after a long time.</td>
+<td>affection</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">32</th>
+<td>I picked my daughter up from the airport and we have a fun and good conversation on the way home.</td>
+<td>bonding</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">42</th>
+<td>when i received flowers from my best friend</td>
+<td>bonding</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<p>Each row pairs a moment description with its recorded category. The text is our input; the category is the label we want to predict. We will now separate the inputs and labels and hold out a test set before fitting the pipeline.</p>
+<div id="d364a953" class="cell" data-execution_count="2">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb2"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a>X <span class="op">=</span> moments[<span class="st">"cleaned_hm"</span>]</span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>y <span class="op">=</span> moments[<span class="st">"ground_truth_category"</span>]</span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a>X_train, X_test, y_train, y_test <span class="op">=</span> train_test_split(</span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a>    X, y, test_size<span class="op">=</span><span class="fl">0.2</span>, stratify<span class="op">=</span>y, random_state<span class="op">=</span><span class="dv">123</span></span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a>pipe_lr <span class="op">=</span> make_pipeline(</span>
+<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a>    CountVectorizer(stop_words<span class="op">=</span><span class="st">"english"</span>),</span>
+<span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a>    LogisticRegression(max_iter<span class="op">=</span><span class="dv">2000</span>, random_state<span class="op">=</span><span class="dv">123</span>),</span>
+<span id="cb2-10"><a href="#cb2-10" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb2-11"><a href="#cb2-11" aria-hidden="true" tabindex="-1"></a>pipe_lr.fit(X_train, y_train)</span>
+<span id="cb2-12"><a href="#cb2-12" aria-hidden="true" tabindex="-1"></a>baseline <span class="op">=</span> DummyClassifier(strategy<span class="op">=</span><span class="st">"most_frequent"</span>).fit(X_train, y_train)</span>
+<span id="cb2-13"><a href="#cb2-13" aria-hidden="true" tabindex="-1"></a>pd.Series({</span>
+<span id="cb2-14"><a href="#cb2-14" aria-hidden="true" tabindex="-1"></a>    <span class="st">"baseline test accuracy"</span>: accuracy_score(y_test, baseline.predict(X_test)),</span>
+<span id="cb2-15"><a href="#cb2-15" aria-hidden="true" tabindex="-1"></a>    <span class="st">"pipeline test accuracy"</span>: accuracy_score(y_test, pipe_lr.predict(X_test)),</span>
+<span id="cb2-16"><a href="#cb2-16" aria-hidden="true" tabindex="-1"></a>})</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display" data-execution_count="2">
+<pre><code>baseline test accuracy    0.340531
+pipeline test accuracy    0.825487
+dtype: float64</code></pre>
+</div>
+</div>
+<p>We keep the model configuration fixed here: our purpose is to demonstrate deployment, not to repeat model selection. In a project, preprocessing choices, model choices, and tuning would use the training data with validation or cross-validation before final test evaluation.</p>
+<p>This split estimates performance on held-out moment descriptions drawn from this dataset. It does not establish performance on another language, a different population, or a different use of the categories. HappyDB also contains multiple moments from some writers. If our goal were performance on entirely new writers, we would split by writer rather than let a writer contribute to both sets. Deployment does not repair an evaluation that answers the wrong question.</p>
+<section id="save-the-whole-pipeline" class="level4">
+<h4 class="anchored" data-anchor-id="save-the-whole-pipeline">Save the whole pipeline</h4>
+<p>The vectorizer has learned a vocabulary and the classifier has learned coefficients for that representation. Saving only the classifier would leave the application without the transformation it needs. Save the fitted <strong>pipeline</strong>, so new text follows the same steps as training text.</p>
+<div id="bb711eff" class="cell" data-execution_count="3">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb4"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> directory <span class="kw">in</span> [Path(<span class="st">"web_application"</span>), Path(<span class="st">"web_api"</span>)]:</span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>    joblib.dump(pipe_lr, directory <span class="op">/</span> <span class="st">"moment_predictor.joblib"</span>, compress<span class="op">=</span><span class="dv">3</span>)</span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a>model <span class="op">=</span> joblib.load(<span class="st">"web_application/moment_predictor.joblib"</span>)</span>
+<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a>text <span class="op">=</span> <span class="st">"I had a lovely dinner with my friends."</span></span>
+<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a><span class="cf">assert</span> model.predict([text])[<span class="dv">0</span>] <span class="op">==</span> pipe_lr.predict([text])[<span class="dv">0</span>]</span>
+<span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a>model.predict([text])[<span class="dv">0</span>]</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display" data-execution_count="3">
+<pre><code>'bonding'</code></pre>
+</div>
+</div>
+<p>The input is a list containing one string because <code>predict</code> expects a collection of examples. Loading this file restores the fitted objects; it does not refit them.</p>
+<div class="callout callout-style-default callout-warning callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Warning</span>Model files and their environment
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Only load <code>joblib</code> files from a trusted source: loading can execute code. A saved scikit-learn object also depends on the software used to create it. Keep training and serving versions consistent and record the dependencies alongside the artifact. See scikit-learn’s <a href="https://scikit-learn.org/stable/model_persistence.html">model persistence guidance</a>.</p>
+</div>
+</div>
+</section>
+<section id="should-we-retrain-on-all-the-data" class="level4">
+<h4 class="anchored" data-anchor-id="should-we-retrain-on-all-the-data">Should we retrain on all the data?</h4>
+<p>After fixing the approach and completing evaluation, a team may refit it on all available labeled data. This can make more data available for learning, but the resulting artifact is different from the one evaluated. The earlier test score is evidence about the development procedure under its evaluation conditions, not a fresh measurement of this refitted artifact. Further tuning in response to test results would require new held-out evidence.</p>
+<p>Here we deploy the pipeline fitted on the training set, so it is the same artifact we evaluated. More data is not automatically useful if its labels, population, or collection process are inappropriate.</p>
+</section>
+</section>
+<section id="build-and-run-the-app-locally" class="level3">
+<h3 class="anchored" data-anchor-id="build-and-run-the-app-locally">Build and run the app locally</h3>
+<p>Gradio creates an interface around a Python function. Our function accepts a string and returns a predicted category. The complete app lives in <code>web_application/app.py</code>:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb6"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> pathlib <span class="im">import</span> Path</span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> os</span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> gradio <span class="im">as</span> gr</span>
+<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> joblib</span>
+<span id="cb6-6"><a href="#cb6-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-7"><a href="#cb6-7" aria-hidden="true" tabindex="-1"></a>model <span class="op">=</span> joblib.load(Path(<span class="va">__file__</span>).parent <span class="op">/</span> <span class="st">"moment_predictor.joblib"</span>)</span>
+<span id="cb6-8"><a href="#cb6-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-9"><a href="#cb6-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-10"><a href="#cb6-10" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> predict_moment(text):</span>
+<span id="cb6-11"><a href="#cb6-11" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="kw">not</span> <span class="bu">isinstance</span>(text, <span class="bu">str</span>) <span class="kw">or</span> <span class="kw">not</span> text.strip():</span>
+<span id="cb6-12"><a href="#cb6-12" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> <span class="st">"Please describe a happy moment first."</span></span>
+<span id="cb6-13"><a href="#cb6-13" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="bu">str</span>(model.predict([text])[<span class="dv">0</span>])</span>
+<span id="cb6-14"><a href="#cb6-14" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-15"><a href="#cb6-15" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-16"><a href="#cb6-16" aria-hidden="true" tabindex="-1"></a>demo <span class="op">=</span> gr.Interface(</span>
+<span id="cb6-17"><a href="#cb6-17" aria-hidden="true" tabindex="-1"></a>    fn<span class="op">=</span>predict_moment,</span>
+<span id="cb6-18"><a href="#cb6-18" aria-hidden="true" tabindex="-1"></a>    inputs<span class="op">=</span>gr.Textbox(label<span class="op">=</span><span class="st">"Describe a happy moment"</span>, lines<span class="op">=</span><span class="dv">3</span>, max_length<span class="op">=</span><span class="dv">5000</span>),</span>
+<span id="cb6-19"><a href="#cb6-19" aria-hidden="true" tabindex="-1"></a>    outputs<span class="op">=</span>gr.Textbox(label<span class="op">=</span><span class="st">"Predicted category"</span>),</span>
+<span id="cb6-20"><a href="#cb6-20" aria-hidden="true" tabindex="-1"></a>    title<span class="op">=</span><span class="st">"Happy Moment Classifier"</span>,</span>
+<span id="cb6-21"><a href="#cb6-21" aria-hidden="true" tabindex="-1"></a>    description<span class="op">=</span><span class="st">"A course demo: a predicted category is not an objective account of your experience. Please use fictional examples rather than private information."</span>,</span>
+<span id="cb6-22"><a href="#cb6-22" aria-hidden="true" tabindex="-1"></a>    examples<span class="op">=</span>[<span class="st">"I had a lovely dinner with my friends."</span>, <span class="st">"I finished a difficult assignment."</span>],</span>
+<span id="cb6-23"><a href="#cb6-23" aria-hidden="true" tabindex="-1"></a>    flagging_mode<span class="op">=</span><span class="st">"never"</span>,</span>
+<span id="cb6-24"><a href="#cb6-24" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb6-25"><a href="#cb6-25" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-26"><a href="#cb6-26" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> <span class="va">__name__</span> <span class="op">==</span> <span class="st">"__main__"</span>:</span>
+<span id="cb6-27"><a href="#cb6-27" aria-hidden="true" tabindex="-1"></a>    demo.launch(</span>
+<span id="cb6-28"><a href="#cb6-28" aria-hidden="true" tabindex="-1"></a>        server_name<span class="op">=</span><span class="st">"0.0.0.0"</span> <span class="cf">if</span> <span class="st">"PORT"</span> <span class="kw">in</span> os.environ <span class="cf">else</span> <span class="st">"127.0.0.1"</span>,</span>
+<span id="cb6-29"><a href="#cb6-29" aria-hidden="true" tabindex="-1"></a>        server_port<span class="op">=</span><span class="bu">int</span>(os.environ.get(<span class="st">"PORT"</span>, <span class="st">"7860"</span>)),</span>
+<span id="cb6-30"><a href="#cb6-30" aria-hidden="true" tabindex="-1"></a>        share<span class="op">=</span><span class="va">False</span>,</span>
+<span id="cb6-31"><a href="#cb6-31" aria-hidden="true" tabindex="-1"></a>    )</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>The model is loaded once when the application starts, rather than for every prediction. Gradio supplies the text box, button, and output display. The empty-input check gives users a useful response before we call the model.</p>
+<p>The final lines start a web server. Locally it listens on <code>127.0.0.1</code>, an address on our own computer. On Render, it listens on <code>0.0.0.0</code> and the port specified by the <code>PORT</code> environment variable, allowing Render to route requests to it. These settings make the app reachable; they do not improve the model.</p>
+<section id="files-and-prerequisites" class="level4">
+<h4 class="anchored" data-anchor-id="files-and-prerequisites">Files and prerequisites</h4>
+<p>The main app needs only these files:</p>
+<pre class="text"><code>web_application/
+├── app.py                    # interface and prediction function
+├── moment_predictor.joblib   # complete fitted pipeline
+├── requirements.txt          # tested package versions
+└── .python-version           # tested Python version</code></pre>
+<p>The old Flask templates and style sheet are retained in the directory as reference material; the Gradio app does not use them. No Flask forms or HTML editing are required for this walkthrough.</p>
+<ol type="1">
+<li>Use the course environment to run the training and saving cells above. Do not reuse an old model artifact with a new scikit-learn installation.</li>
+<li>In a terminal, activate that environment and navigate to <code>book/web_application</code> from the repository root.</li>
+<li>Install the app dependencies and start the app:</li>
+</ol>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb8"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="ex">python</span> <span class="at">-m</span> pip install <span class="at">-r</span> requirements.txt</span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a><span class="ex">python</span> app.py</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>Open <code>http://127.0.0.1:7860</code> in a browser. Try a fictional happy moment, then an empty input. You should receive a category for the former and a request for text for the latter. Press Ctrl+C in the terminal to stop the server.</p>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Check before deploying
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>If the model file is missing, run the saving cell first. For import or version errors, check that the terminal is using the intended Python environment. If port 7860 is already occupied, stop the earlier app before restarting it. A local prediction should work before you investigate hosting problems.</p>
+</div>
+</div>
+</section>
+</section>
+<section id="deploy-the-app-on-render" class="level3">
+<h3 class="anchored" data-anchor-id="deploy-the-app-on-render">Deploy the app on Render</h3>
+<p>Our local server stops being available when we stop the process or turn off the laptop. Render runs the process on a hosted server and provides a public URL. It installs our dependencies during a <strong>build</strong>, then runs our start command to serve requests. The model is already trained: the hosted app only loads it and predicts.</p>
+<p>You need a GitHub repository containing the app files, a Render account, and permission to connect that repository. Use a small repository containing the four files above rather than uploading the textbook, training data, or personal information. Include the saved model file; check whether your Git ignore rules exclude it. A <code>.joblib</code> file should come from your own trusted training process.</p>
+<section id="create-the-web-service" class="level4">
+<h4 class="anchored" data-anchor-id="create-the-web-service">Create the web service</h4>
+<ol type="1">
+<li>Push the contents of <code>book/web_application</code> to the root of your deployment repository. Keep <code>app.py</code>, <code>requirements.txt</code>, <code>.python-version</code>, and <code>moment_predictor.joblib</code> together.</li>
+<li>In Render, choose <strong>New → Web Service</strong> and connect the repository and branch you intend to deploy.</li>
+<li>Select the Python runtime and use the settings below. With the app files at the repository root, leave Root Directory blank. If instead deploying from the full textbook repository, set Root Directory to <code>book/web_application</code>.</li>
+</ol>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 50%">
+<col style="width: 50%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Setting</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Build command</td>
+<td><code>pip install -r requirements.txt</code></td>
+</tr>
+<tr class="even">
+<td>Start command</td>
+<td><code>python app.py</code></td>
+</tr>
+<tr class="odd">
+<td>Python version</td>
+<td>Match the app’s <code>.python-version</code> file</td>
+</tr>
+<tr class="even">
+<td>Compute plan</td>
+<td>Choose a plan appropriate for a short teaching demo; check current limits and costs</td>
+</tr>
+</tbody>
+</table>
+<ol start="4" type="1">
+<li>Create the service and watch the build and startup logs. The build installs dependencies; the start command loads the saved pipeline and starts Gradio. The app reads Render’s <code>PORT</code> automatically.</li>
+<li>When the service is ready, open the <code>onrender.com</code> URL shown in its dashboard. Submit the same fictional text used locally and check that the predicted category agrees. Check empty input too.</li>
+</ol>
+<p>These steps follow Render’s <a href="https://render.com/docs/web-services">web-service documentation</a>. Its <a href="https://render.com/docs/python-version">Python version guidance</a> explains runtime selection. Dashboard labels and hosting plans may change, so consult those references if the interface differs.</p>
+</section>
+<section id="diagnose-a-failed-deployment" class="level4">
+<h4 class="anchored" data-anchor-id="diagnose-a-failed-deployment">Diagnose a failed deployment</h4>
+<p>Use the logs to locate the stage that failed. A package installation failure is a build problem; a missing model file or a version mismatch usually appears when the app starts. If Render cannot detect an open port, check that the app binds to <code>0.0.0.0</code> and reads <code>PORT</code>. If it runs but gives an unexpected category, compare the input, saved model, and dependencies with the local version before changing the hosting settings.</p>
+<p>Render’s <a href="https://render.com/docs/free">free-service documentation</a> describes idle shutdown and other restrictions. A first request after inactivity can take longer while a service starts. Treat a free teaching deployment as a demonstration, rather than evidence that an application is ready for dependable use. Stop or remove the service when you no longer need it.</p>
+<p>Changing a linked repository may trigger a new deployment, depending on the service’s configuration. Record which code and model artifact belong together so that a change can be checked and, when necessary, reversed.</p>
+</section>
+</section>
+</section>
+<section id="beyond-the-demo-deployment-in-practice" class="level2">
+<h2 class="anchored" data-anchor-id="beyond-the-demo-deployment-in-practice">Beyond the demo: deployment in practice</h2>
+<p>Our demo accepts text and returns a category. A real application also has to specify when predictions are useful, what happens when they fail, and who is responsible for the system. Those requirements often shape the deployment more than the choice of hosting provider.</p>
+<section id="predictions-do-not-always-need-a-web-app" class="level3">
+<h3 class="anchored" data-anchor-id="predictions-do-not-always-need-a-web-app">Predictions do not always need a web app</h3>
+<p>In an <strong>online</strong> service, an application requests a prediction when it needs one, as our interface does. A retailer might instead generate demand forecasts in a scheduled <strong>batch</strong> each night and store them for the next morning. A phone could run a model <strong>on the device</strong>, avoiding a network request. These choices depend on how quickly a result is needed, connectivity, available computation, and which data should leave the device. An API is useful when another program, rather than a person at a form, needs predictions.</p>
+</section>
+<section id="deploy-the-transformation-and-its-assumptions" class="level3">
+<h3 class="anchored" data-anchor-id="deploy-the-transformation-and-its-assumptions">Deploy the transformation and its assumptions</h3>
+<p>The artifact includes our vocabulary and classifier, but using it also requires compatible dependencies and an agreed input format. Another team needs to know whether an input is one string or a table, which fields are required, and what the output means. A model version should identify the training procedure, evaluation, code, and dependencies associated with it. This makes a prediction traceable and allows a team to restore a previous version when a change causes problems.</p>
+</section>
+<section id="plan-for-failures-and-responsibility" class="level3">
+<h3 class="anchored" data-anchor-id="plan-for-failures-and-responsibility">Plan for failures and responsibility</h3>
+<p>Requests can contain missing fields, unexpected values, or more data than the service can handle. Input checks should reject malformed requests with useful errors. A system also needs a response when the model is unavailable: perhaps queue the request, use an agreed fallback, or route it to a person. The appropriate response depends on the consequences of delay and error. Access controls, careful handling of logs, and clear retention practices matter when inputs contain personal information. Someone needs authority and time to investigate failures and change the service.</p>
+</section>
+<section id="monitor-the-service-and-the-predictions" class="level3">
+<h3 class="anchored" data-anchor-id="monitor-the-service-and-the-predictions">Monitor the service and the predictions</h3>
+<p>A service can respond quickly to every request while making poor predictions. Monitoring errors and response time tells us about software operation; evaluating usefulness requires evidence about predictions and their consequences. Outcomes may arrive much later, or only for selected cases. Changes in input data can prompt investigation, but an input change alone does not measure a change in accuracy.</p>
+<p>Compare performance with appropriate baselines, inspect important groups and failure cases, and revisit whether the intended use remains justified. New evidence might support retraining, but it can also point to an inappropriate target, a data-collection problem, or a need to withdraw the system. Retraining automatically on whatever data arrive can preserve or amplify these problems. Deployment continues the workflow and the responsibilities from Chapter 22.</p>
+</section>
+<section id="exercise-23.1-is-the-deployed-model-working" class="level3 callout-exercise">
+<h3 class="anchored" data-anchor-id="exercise-23.1-is-the-deployed-model-working">Exercise 23.1: Is the deployed model working?</h3>
+<p>The HappyDB service still returns a category for every nonempty message. Users now submit many messages in languages absent from its training data.</p>
+<ol type="1">
+<li>What evidence suggests the software is functioning? What remains unknown about the model?</li>
+<li>What evidence would you collect to assess usefulness for these users? Explain why a change in input language alone does not quantify prediction error.</li>
+<li>What could the app do while that evidence is unavailable?</li>
+</ol>
+</section>
+<details>
+<summary>
+Discussion: read after trying
+</summary>
+<p>Successful responses show that requests reach the model and return outputs. They do not establish that the categories are appropriate. We would need representative examples, suitable labels or another justified assessment process, and evaluation by language and intended use. Input monitoring identifies a change, not its performance consequences. The app might state its evaluated language scope, ask users to use a supported language, or decline unsupported inputs where they can be identified reliably. Translation is another modeling choice that would need evaluation, rather than an automatic fix.</p>
+</details>
+<section id="optional-extension-predictions-for-another-program" class="level3">
+<h3 class="anchored" data-anchor-id="optional-extension-predictions-for-another-program">Optional extension: predictions for another program</h3>
+<p>A web interface serves a person. A web <strong>API</strong> provides an agreed way for another program to send input and receive output. For this example, a client sends an HTTP POST request containing JSON such as <code>{"text": "I met a friend."}</code>. The server returns JSON containing the category. The client does not need to be written in Python.</p>
+<p>The accompanying <code>web_api/app.py</code> keeps a small Flask example. It loads the same saved pipeline, checks the input, and exposes <code>/predict</code>. It is separate from the Gradio walkthrough so we can examine the request explicitly.</p>
+<p>From the repository root, activate the course environment and run:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb9"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> book/web_api</span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a><span class="ex">python</span> <span class="at">-m</span> pip install <span class="at">-r</span> requirements.txt</span>
+<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a><span class="ex">python</span> app.py</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>In a second terminal, send a request:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb10"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a><span class="ex">curl</span> <span class="at">-X</span> POST http://127.0.0.1:5000/predict <span class="dt">\</span></span>
+<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a>  <span class="at">-H</span> <span class="st">'Content-Type: application/json'</span> <span class="dt">\</span></span>
+<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">-d</span> <span class="st">'{"text":"I had a lovely dinner with my friends."}'</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p><code>-H</code> identifies the body as JSON, <code>-d</code> supplies the input, and <code>-X POST</code> states the request method. The response has a <code>prediction</code> field. Sending an empty object should instead produce a useful error and HTTP status 400, indicating an invalid request. Stop the local server with Ctrl+C when finished.</p>
+<p>To host this optional API on Render, use the API directory as the service root, the same build command, and <code>gunicorn app:app --bind 0.0.0.0:$PORT</code> as the start command. Gunicorn runs the Flask application as a hosted service; <code>python app.py</code> uses Flask’s local development server. Successful hosting would still leave the monitoring, access, and operating responsibilities discussed above.</p>
+</section>
+</section>
+<section id="your-first-ml-project-what-would-you-recommend" class="level2">
+<h2 class="anchored" data-anchor-id="your-first-ml-project-what-would-you-recommend">Your first ML project: what would you recommend?</h2>
+<p>We began this course by asking what machine learning could do. You can now make more specific decisions: what to predict, what evidence would support using a model, and when to choose a different approach.</p>
+<p>The following activity brings those decisions together. Allow about 20–25 minutes. Work through each stage before opening its discussion. You do not need executable code or a single “best” algorithm; make your reasoning concrete enough that another person could implement and evaluate your proposal.</p>
+<p>A support team wants to identify incoming requests that need urgent attention. Its records contain submission timestamps, customer IDs, message text, account information, and eventual resolutions. Some customers submit several requests. The team hopes to use the system next month.</p>
+<section id="exercise-23.2-define-the-task-before-choosing-a-model" class="level3 callout-exercise">
+<h3 class="anchored" data-anchor-id="exercise-23.2-define-the-task-before-choosing-a-model">Exercise 23.2: Define the task before choosing a model</h3>
+<ol type="1">
+<li>What should count as urgent, who should help define it, and what action would a positive prediction trigger?</li>
+<li>Is ML an appropriate approach? Propose a simpler alternative and explain how you would compare them.</li>
+<li>Define one training example, a possible target, and usable features. Identify a tempting feature that would be unavailable when the request arrives.</li>
+</ol>
+</section>
+<details>
+<summary>
+Discussion: read after trying
+</summary>
+<p>One example could be a request at submission time, with a target defined by a documented urgency assessment. Support staff and affected users can help establish which consequences require urgent attention. Historical handling speed alone may reflect staffing or unequal service rather than urgency. A keyword rule or manual triage process is a useful comparator; neither should be assumed reliable without evidence. Submission text and account information already available then may be features. Eventual resolution, final handling time, or notes added after triage would leak future information. A useful proposal names the decision and label limitations before choosing an estimator.</p>
+</details>
+<section id="exercise-23.3-build-an-honest-comparison" class="level3 callout-exercise">
+<h3 class="anchored" data-anchor-id="exercise-23.3-build-an-honest-comparison">Exercise 23.3: Build an honest comparison</h3>
+<ol type="1">
+<li>Design a split that helps estimate performance next month. How would repeat customers affect your evaluation? How would the plan differ if the service were intended only for new customers?</li>
+<li>Choose a baseline and an initial model. Describe preprocessing for text, numerical, and categorical inputs and explain where it is fitted.</li>
+<li>A colleague vectorizes all messages, tries many models, and repeatedly checks test accuracy to choose the winner. Identify the problems and propose a corrected workflow.</li>
+</ol>
+</section>
+<details>
+<summary>
+Discussion: read after trying
+</summary>
+<p>A later holdout period better represents future use than shuffling all requests. Validation within the earlier data should also respect time. Repeat customers may legitimately appear in both periods if future use includes returning customers, but duplicated requests or information recorded later can still leak information. For entirely new customers, evaluation should also prevent customer overlap; a grouped random split alone would not address time changes.</p>
+<p>Compare against the existing process and a simple estimator such as <code>DummyClassifier</code>. A reasonable first model is logistic regression with count-based text features, imputation and scaling where appropriate for numerical inputs, and imputation and one-hot encoding for categorical inputs. Use a <code>ColumnTransformer</code> inside a pipeline. Fit learned transformations within each training fold, not before splitting or on validation data. A target-derived preprocessing step needs particular care too.</p>
+<p>Vectorizing all messages lets held-out text influence the vocabulary. Repeatedly selecting by test accuracy turns the test set into development data. Use validation or cross-validation for choices, then evaluate the fixed approach on untouched test data. If the original test data have already guided selection, seek fresh held-out evidence rather than relabeling the old score as final.</p>
+</details>
+<section id="exercise-23.4-decide-what-the-result-supports" class="level3 callout-exercise">
+<h3 class="anchored" data-anchor-id="exercise-23.4-decide-what-the-result-supports">Exercise 23.4: Decide what the result supports</h3>
+<p>Suppose 95% of requests in a held-out sample are non-urgent. A model achieves 96% accuracy.</p>
+<ol type="1">
+<li>What accuracy would predicting “non-urgent” for every request achieve? What does the one-percentage-point gain tell us, and what does it leave unknown?</li>
+<li>What further results would help decide whether the model improves triage? Consider missed urgent requests, false alarms, staff capacity, and performance across relevant groups.</li>
+<li>Write a 100–150 word recommendation to the support manager. Explain the evidence, one consequential limitation, and a specific next action. Do not invent precision or recall values.</li>
+</ol>
+</section>
+<details>
+<summary>
+Discussion: read after trying
+</summary>
+<p>The majority baseline achieves 95% accuracy. A gain to 96% does not reveal how many urgent requests the model finds: it could still miss most of them. Inspect the confusion matrix, urgent-class recall and precision, and the number of requests sent for review at a proposed threshold. Choose that threshold on validation evidence with staff capacity and error consequences in mind. Inspect uncertainty and relevant subgroups rather than assuming an aggregate gain benefits everyone.</p>
+<p>A defensible recommendation would say that accuracy alone is insufficient to justify changing triage. A concrete next step could be a time-respecting validation study reporting urgent-request recall and review workload against the existing process, with staff checking the target definition. A limited evaluation without changing actual routing could gather evidence before operational use. Several recommendations are possible, but the supplied accuracy does not establish safety or usefulness.</p>
+</details>
+<section id="exercise-23.5-change-the-question" class="level3 callout-exercise">
+<h3 class="anchored" data-anchor-id="exercise-23.5-change-the-question">Exercise 23.5: Change the question</h3>
+<p>The team also wants to discover recurring themes in requests, but has no theme labels. How does this task differ from urgency prediction? Suggest an approach using methods from the course. How would you assess whether the resulting groups are useful, and what would those groups fail to establish?</p>
+</section>
+<details>
+<summary>
+Discussion: read after trying
+</summary>
+<p>This is an exploratory unsupervised task rather than supervised urgency prediction. Text representations with clustering or topic modeling could suggest themes for staff to inspect. Examine representative requests, stability, coverage, and whether staff find the groupings useful for a specified action. Clusters need not correspond to natural or objectively correct categories. A group is not evidence of urgency, a cause of complaints, or a customer trait. Check privacy before circulating example messages.</p>
+</details>
+<section id="what-did-you-just-demonstrate" class="level3">
+<h3 class="anchored" data-anchor-id="what-did-you-just-demonstrate">What did you just demonstrate?</h3>
+<p>The activity connects to the original nine course objectives:</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 50%">
+<col style="width: 50%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Course objective</th>
+<th>Evidence in your response</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Identify problems suitable for ML</td>
+<td>Decide whether urgency prediction needs ML (23.2)</td>
+</tr>
+<tr class="even">
+<td>Select an appropriate ML tool</td>
+<td>Justify an initial model and an exploratory method (23.3, 23.5)</td>
+</tr>
+<tr class="odd">
+<td>Transform different data types into features</td>
+<td>Plan text and tabular preprocessing (23.3)</td>
+</tr>
+<tr class="even">
+<td>Apply supervised and unsupervised tools</td>
+<td>Specify implementable approaches for two distinct tasks (23.3, 23.5)</td>
+</tr>
+<tr class="odd">
+<td>Distinguish training, validation, and testing</td>
+<td>Assign each dataset a clear role (23.3)</td>
+</tr>
+<tr class="even">
+<td>Communicate pipeline results</td>
+<td>Write a recommendation for the manager (23.4)</td>
+</tr>
+<tr class="odd">
+<td>Recognize limitations of methods and ML</td>
+<td>Examine targets, errors, groups, and unsupported claims (23.2–23.5)</td>
+</tr>
+<tr class="even">
+<td>Avoid mixing training and test information</td>
+<td>Identify future information and preprocessing leakage (23.2, 23.3)</td>
+</tr>
+<tr class="odd">
+<td>Use good applied habits, including baselines</td>
+<td>Start with comparators and a reproducible pipeline (23.3, 23.4)</td>
+</tr>
+</tbody>
+</table>
+<p>These also fit the book’s <a href="../learning-objectives.html">five broader learning goals</a>: frame the problem, choose the ingredients, build and evaluate a prototype, recognize limitations, and communicate responsibly. Explaining a workflow is one kind of evidence; implementing it is another. To extend the activity into practice, build the proposed pipeline on a suitable dataset and check whether the observed errors change your recommendation.</p>
+</section>
+</section>
+<section id="taking-the-course-forward" class="level2">
+<h2 class="anchored" data-anchor-id="taking-the-course-forward">Taking the course forward</h2>
+<p>The project activity brings the course together. Here is a workflow to return to in your next project, followed by a chance to recognize what you can now explain and decide where you want more practice.</p>
+<section id="a-workflow-to-take-with-you" class="level3">
+<h3 class="anchored" data-anchor-id="a-workflow-to-take-with-you">A workflow to take with you</h3>
+<p>There is no fixed recipe that makes every ML project sound. The following is a reference for supervised learning, with decisions that may need revisiting as you learn more.</p>
+<section id="understand-the-decision-and-the-data" class="level4">
+<h4 class="anchored" data-anchor-id="understand-the-decision-and-the-data">Understand the decision and the data</h4>
+<p>Talk with the people who will use the result, those who collected the data, and those affected by its use. Define the unit of prediction, target, input information available at prediction time, and intended action. Ask whether rules, service changes, or human judgement would better address the goal. Decide what success means and whose mistakes matter. Data availability does not itself justify using a field or automating a decision.</p>
+</section>
+<section id="protect-evaluation-before-experimenting" class="level4">
+<h4 class="anchored" data-anchor-id="protect-evaluation-before-experimenting">Protect evaluation before experimenting</h4>
+<p>Choose a holdout strategy that represents intended use. A random split can be appropriate for independent examples; time order and repeated entities may require temporal or grouped splits. Keep the final test data outside exploratory development. Investigate training data, label quality, missingness, and coverage. Keep learned preprocessing and feature selection inside the validation workflow.</p>
+</section>
+<section id="build-a-useful-comparison" class="level4">
+<h4 class="anchored" data-anchor-id="build-a-useful-comparison">Build a useful comparison</h4>
+<p>Start with the existing approach and a simple baseline. Build a reproducible pipeline and try a sensible initial model. Use validation or cross-validation to examine errors, underfitting, overfitting, and whether improvements matter. Tune promising choices within a reasonable search budget. More algorithms, larger searches, and ensembles are options to justify, not steps every project must include.</p>
+<p>Inspect scores across folds, but do not treat their standard deviation as an automatic confidence interval: folds share training examples, and the splitting scheme itself makes assumptions. Examine relevant groups and conditions alongside aggregate results. Interpretation tools can help diagnose model behaviour; they do not establish causation or fairness.</p>
+</section>
+<section id="evaluate-explain-and-decide" class="level4">
+<h4 class="anchored" data-anchor-id="evaluate-explain-and-decide">Evaluate, explain, and decide</h4>
+<p>Once development choices are fixed, evaluate on the held-out test set. Report the baseline, chosen metrics, important error patterns, and limitations. If test findings lead to revisions, acknowledge that they informed development and obtain fresh evaluation evidence for the revised approach. Explain the practical implications to stakeholders and recommend a specific action, which may be further investigation or a decision not to deploy.</p>
+</section>
+<section id="operate-and-revisit" class="level4">
+<h4 class="anchored" data-anchor-id="operate-and-revisit">Operate and revisit</h4>
+<p>If deployment is justified, preserve the code, dependencies, artifact, and evaluation record. Decide whether to refit on all available data, document that choice, and plan for monitoring, failures, and changes. Establish who can respond to problems. Continue checking the purpose and consequences, not just the score.</p>
+</section>
+</section>
+<section id="return-to-evas-questions" class="level3">
+<h3 class="anchored" data-anchor-id="return-to-evas-questions">Return to Eva’s questions</h3>
+<p>In Chapter 1, Eva asked how a spam classifier could work on a message it had never seen, what happens when it makes a mistake, and how we could know whether it is reliable. Those questions should now feel more approachable.</p>
+</section>
+<section id="exercise-23.6-explain-what-you-now-know" class="level3 callout-exercise">
+<h3 class="anchored" data-anchor-id="exercise-23.6-explain-what-you-now-know">Exercise 23.6: Explain what you now know</h3>
+<p>Choose two questions and answer each for someone who has not taken this course. Use a concrete example and state a limitation.</p>
+<ol type="1">
+<li>If the code is written by a programmer, in what sense does a model learn?</li>
+<li>How can a model predict a label for a message it has never seen? Why is a correct answer not guaranteed?</li>
+<li>What are the consequences of marking a legitimate message as spam, and how should those consequences affect evaluation?</li>
+<li>What evidence would make you trust a spam filter for its intended use? Is a confidence score enough?</li>
+</ol>
+</section>
+<details>
+<summary>
+Review after explaining
+</summary>
+<p>A useful explanation connects training examples to fitted patterns and generalization, rather than suggesting the model understands every message. Distinguish false positives from false negatives and connect metrics or thresholds to their costs. Reliability requires suitable held-out evidence and attention to intended use; a high score for one prediction, even a calibrated probability, does not guarantee correctness or suitability in a different setting. You should be able to say both what the model can do and what the available evidence cannot establish.</p>
+</details>
+<section id="where-would-you-like-more-practice" class="level4">
+<h4 class="anchored" data-anchor-id="where-would-you-like-more-practice">Where would you like more practice?</h4>
+<p>For each row, choose “I can explain and justify this,” “I can do this with a reference,” or “I need more practice.” Using documentation is normal; the goal is to recognize what you need to check.</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th>Decision</th>
+<th>Places to revisit</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Should this problem use ML?</td>
+<td><a href="../book/01_intro.html">Chapter 1</a>, <a href="../book/22_ethics.html">Chapter 22</a></td>
+</tr>
+<tr class="even">
+<td>How do I avoid leakage and estimate generalization?</td>
+<td><a href="../book/03_ml-fundamentals.html">Chapter 3</a>, <a href="../book/19_time-series.html">Chapter 19</a></td>
+</tr>
+<tr class="odd">
+<td>How do I prepare mixed inputs safely?</td>
+<td><a href="../book/05_preprocessing-pipelines.html">Chapter 5</a>, <a href="../book/06_column-transformer-text-feats.html">Chapter 6</a></td>
+</tr>
+<tr class="even">
+<td>How do I choose and improve a model?</td>
+<td><a href="../book/07_linear-models.html">Chapter 7</a>, <a href="../book/08_hyperparameter-optimization.html">Chapter 8</a>, <a href="../book/11_ensembles.html">Chapter 11</a></td>
+</tr>
+<tr class="odd">
+<td>What do my errors and scores mean?</td>
+<td><a href="../book/09_classification-metrics.html">Chapter 9</a>, <a href="../book/10_regression-metrics.html">Chapter 10</a></td>
+</tr>
+<tr class="even">
+<td>What can unsupervised patterns tell me?</td>
+<td><a href="../book/14_K-Means.html">Chapter 14</a>, <a href="../book/15_DBSCAN-hierarchical.html">Chapter 15</a>, <a href="../book/18_natural-language-processing.html">Chapter 18</a></td>
+</tr>
+<tr class="odd">
+<td>How do I explain results and recommend responsible use?</td>
+<td><a href="../book/21_communication.html">Chapter 21</a>, <a href="../book/22_ethics.html">Chapter 22</a></td>
+</tr>
+</tbody>
+</table>
+<p>Choose one area and a concrete next step: rerun an example with a different split, investigate a model’s errors, or build a small project with a baseline and an honest evaluation. A project that changes your initial recommendation can teach you as much as an improvement in a metric.</p>
+</section>
+<section id="conclusion-and-farewell" class="level3">
+<h3 class="anchored" data-anchor-id="conclusion-and-farewell">Conclusion and farewell</h3>
+<p>We made it! At the beginning, machine learning could look like calling <code>fit</code> and hoping for useful predictions. You can now ask what the target means, whether information leaks across a split, which errors matter, and whether the evidence supports the proposed use.</p>
+<p>You are ready to begin an applied ML project when you can define the problem, build an honest comparison, and explain what the evidence supports. You will still encounter unfamiliar data and methods. This course gives you a way to decide what to try, recognize when something is wrong, and work out what to learn next.</p>
+<p>Keep practicing on problems you care about. If you want to understand the mathematics and algorithms more deeply, a course such as CPSC 340 is a possible next step; check its current prerequisites and syllabus. Reproducing a small published result or making an existing workflow easier to reproduce are also useful ways to grow.</p>
+<p>Thank you for the questions, experiments, and careful thinking you brought to the course. We hope you take that curiosity into your next project.</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="img/eva-thank-you.png" class="img-fluid figure-img" alt="Eva, the course mascot, thanking students at the end of the course." width="350"></p>
+<figcaption>Eva waves goodbye at the end of the course.</figcaption>
+</figure>
+</div>
+</section>
+<section id="sources-and-further-reading" class="level3">
+<h3 class="anchored" data-anchor-id="sources-and-further-reading">Sources and further reading</h3>
+<p>This chapter adapts the original CPSC 330 deployment and conclusion lecture. For implementation details, consult <a href="https://www.gradio.app/docs/gradio/interface">Gradio’s Interface documentation</a>, <a href="https://render.com/docs/web-services">Render’s web-service guide</a>, and <a href="https://flask.palletsprojects.com/en/stable/quickstart/">Flask’s quickstart</a>. Scikit-learn’s <a href="https://scikit-learn.org/stable/model_persistence.html">model persistence guide</a> explains artifact security and compatibility. The support-request exercises are constructed teaching scenarios, not reports of an evaluated system.</p>
+
+
+
+</section>
+</section>
+
+</main> <!-- /main -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copied!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copied!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp("https:\/\/UBC-CS\.github\.io\/cpsc330-book\/");
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+      window.quartoDecorateExternalLinks = function (root) {
+     var links = (root || window.document).querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+          if (!link.classList.contains('no-external-icon')) {
+          }
+        }
+      }
+      };
+      window.quartoDecorateExternalLinks(window.document);
+    // Esc closes the popup (WCAG 1.4.13) and focus leaving both trigger and
+    // popup closes it (WCAG 2.4.11); tippy handles neither for interactive popups.
+    const hideOnEscAndFocusOut = {
+      name: 'hideOnEscAndFocusOut',
+      defaultValue: true,
+      fn(instance) {
+        const dismiss = () => {
+          // A show scheduled by the trigger delay would otherwise reopen it
+          instance.clearDelayTimeouts();
+          instance.hide();
+        };
+        const onKeyDown = (event) => {
+          if (event.key !== 'Escape') {
+            return;
+          }
+          // Keep Esc from also reaching page handlers (e.g. reveal.js overview),
+          // except an open reveal.js slide menu, which Esc should close too.
+          // The menu handles keys only when its keyboard option is on.
+          const menuHandlesEsc = window.Reveal?.getPlugin?.('menu')?.isOpen() &&
+            window.Reveal.getConfig().menu?.keyboard !== false;
+          if (!menuHandlesEsc) {
+            event.stopPropagation();
+          }
+          if (instance.popper.contains(window.document.activeElement)) {
+            // Disabled while refocusing so the focus trigger does not reopen it
+            instance.disable();
+            instance.reference.focus();
+            instance.enable();
+          }
+          dismiss();
+        };
+        const onFocusOut = (event) => {
+          const target = event.relatedTarget;
+          if (target && !instance.reference.contains(target) &&
+              !instance.popper.contains(target)) {
+            dismiss();
+          }
+        };
+        // On the trigger too: a click trigger (code-annotations: select) has no
+        // blur handling. Attached for the instance's lifetime so leaving the
+        // trigger also cancels a show still pending on the trigger delay.
+        instance.reference.addEventListener('focusout', onFocusOut);
+        return {
+          onShow() {
+            window.document.addEventListener('keydown', onKeyDown, true);
+            instance.popper.addEventListener('focusout', onFocusOut);
+          },
+          onHide() {
+            window.document.removeEventListener('keydown', onKeyDown, true);
+            instance.popper.removeEventListener('focusout', onFocusOut);
+          },
+          onDestroy() {
+            instance.reference.removeEventListener('focusout', onFocusOut);
+          },
+        };
+      },
+    };
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+        plugins: [hideOnEscAndFocusOut],
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          // Each band is positioned against its own containing block, which is
+          // not the offsetParent of the lines, so place it from client rects.
+          const placeBand = (band, firstEl, lastEl, codeBlock) => {
+            const container = band.offsetParent;
+            if (container === null) {
+              return;
+            }
+            const containerRect = container.getBoundingClientRect();
+            // Reveal.js scales slides with a transform, so convert client
+            // pixels back to the CSS pixels of the container.
+            const scale = containerRect.height / container.offsetHeight || 1;
+            const firstRect = firstEl.getBoundingClientRect();
+            const lastRect = lastEl.getBoundingClientRect();
+            const top = (firstRect.top - containerRect.top) / scale - container.clientTop + container.scrollTop;
+            const height = (lastRect.bottom - firstRect.top) / scale;
+            band.style.top = top - 2 + "px";
+            band.style.height = height + 4 + "px";
+            if (codeBlock) {
+              // Without the copy button wrapper, the containing block is wider
+              // than the code block, so span the code block explicitly.
+              const blockRect = codeBlock.getBoundingClientRect();
+              band.style.left = (blockRect.left - containerRect.left) / scale - container.clientLeft + container.scrollLeft + "px";
+              band.style.width = blockRect.width / scale + "px";
+            }
+          };
+          if (lineIds.length > 0) {
+            const el = window.document.getElementById(lineIds[0]);
+            const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+            const parent = el.parentElement.parentElement;
+            // cook up a div (if necessary) and position it
+            let div = window.document.getElementById("code-annotation-line-highlight");
+            if (div === null) {
+              div = window.document.createElement("div");
+              div.setAttribute("id", "code-annotation-line-highlight");
+              div.style.position = 'absolute';
+              parent.appendChild(div);
+            }
+            placeBand(div, el, lastEl, parent.closest("div.sourceCode") || parent);
+            let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+            if (gutterDiv === null) {
+              gutterDiv = window.document.createElement("div");
+              gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+              gutterDiv.style.position = 'absolute';
+              const codeCell = window.document.getElementById(targetCell);
+              const gutter = codeCell.querySelector('.code-annotation-gutter');
+              gutter.appendChild(gutterDiv);
+            }
+            placeBand(gutterDiv, el, lastEl);
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+  <script type="application/javascript">
+  window.quartoScrollableRegionsLabels = {"code":"Scrollable code","output":"Scrollable output"};
+  </script>
+<nav class="page-navigation" aria-label="Page">
+  <div class="nav-page nav-page-previous">
+      <a href="../book/22_ethics.html" class="pagination-link" aria-label="Chapter 22: Ethics in Applied Machine Learning">
+        <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text">Chapter 22: Ethics in Applied Machine Learning</span>
+      </a>          
+  </div>
+  <div class="nav-page nav-page-next">
+  </div>
+</nav>
+</div> <!-- /content -->
+
+
+
+
+<script src="../site_libs/quarto-html/zenscroll-min.js"></script>
+</body></html>
