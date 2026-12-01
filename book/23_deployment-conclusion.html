@@ -409,12 +409,14 @@ window.Quarto = {
   <li><a href="#save-the-whole-pipeline" id="toc-save-the-whole-pipeline" class="nav-link" data-scroll-target="#save-the-whole-pipeline">Save the whole pipeline</a></li>
   <li><a href="#should-we-retrain-on-all-the-data" id="toc-should-we-retrain-on-all-the-data" class="nav-link" data-scroll-target="#should-we-retrain-on-all-the-data">Should we retrain on all the data?</a></li>
   </ul></li>
-  <li><a href="#build-and-run-the-app-locally" id="toc-build-and-run-the-app-locally" class="nav-link" data-scroll-target="#build-and-run-the-app-locally">Build and run the app locally</a>
+  <li><a href="#start-with-a-web-interface" id="toc-start-with-a-web-interface" class="nav-link" data-scroll-target="#start-with-a-web-interface">Start with a web interface</a>
   <ul class="collapse">
-  <li><a href="#files-and-prerequisites" id="toc-files-and-prerequisites" class="nav-link" data-scroll-target="#files-and-prerequisites">Files and prerequisites</a></li>
+  <li><a href="#how-the-page-reaches-the-model" id="toc-how-the-page-reaches-the-model" class="nav-link" data-scroll-target="#how-the-page-reaches-the-model">How the page reaches the model</a></li>
   </ul></li>
-  <li><a href="#deploy-the-app-on-render" id="toc-deploy-the-app-on-render" class="nav-link" data-scroll-target="#deploy-the-app-on-render">Deploy the app on Render</a>
+  <li><a href="#add-api-access-to-the-same-app" id="toc-add-api-access-to-the-same-app" class="nav-link" data-scroll-target="#add-api-access-to-the-same-app">Add API access to the same app</a></li>
+  <li><a href="#deploy-the-web-app-and-api-on-render" id="toc-deploy-the-web-app-and-api-on-render" class="nav-link" data-scroll-target="#deploy-the-web-app-and-api-on-render">Deploy the web app and API on Render</a>
   <ul class="collapse">
+  <li><a href="#prepare-the-files" id="toc-prepare-the-files" class="nav-link" data-scroll-target="#prepare-the-files">Prepare the files</a></li>
   <li><a href="#create-the-web-service" id="toc-create-the-web-service" class="nav-link" data-scroll-target="#create-the-web-service">Create the web service</a></li>
   <li><a href="#diagnose-a-failed-deployment" id="toc-diagnose-a-failed-deployment" class="nav-link" data-scroll-target="#diagnose-a-failed-deployment">Diagnose a failed deployment</a></li>
   </ul></li>
@@ -426,7 +428,6 @@ window.Quarto = {
   <li><a href="#plan-for-failures-and-responsibility" id="toc-plan-for-failures-and-responsibility" class="nav-link" data-scroll-target="#plan-for-failures-and-responsibility">Plan for failures and responsibility</a></li>
   <li><a href="#monitor-the-service-and-the-predictions" id="toc-monitor-the-service-and-the-predictions" class="nav-link" data-scroll-target="#monitor-the-service-and-the-predictions">Monitor the service and the predictions</a></li>
   <li><a href="#exercise-23.1-is-the-deployed-model-working" id="toc-exercise-23.1-is-the-deployed-model-working" class="nav-link" data-scroll-target="#exercise-23.1-is-the-deployed-model-working">Exercise 23.1: Is the deployed model working?</a></li>
-  <li><a href="#optional-extension-predictions-for-another-program" id="toc-optional-extension-predictions-for-another-program" class="nav-link" data-scroll-target="#optional-extension-predictions-for-another-program">Optional extension: predictions for another program</a></li>
   </ul></li>
   <li><a href="#your-first-ml-project-what-would-you-recommend" id="toc-your-first-ml-project-what-would-you-recommend" class="nav-link" data-scroll-target="#your-first-ml-project-what-would-you-recommend">Your first ML project: what would you recommend?</a>
   <ul>
@@ -485,7 +486,7 @@ window.Quarto = {
 <ul>
 <li>Save and load a complete fitted pipeline for later prediction.</li>
 <li>Explain how a web application connects user input to a model prediction.</li>
-<li>Run a small prediction app locally and describe how to deploy it on Render.</li>
+<li>Run a small prediction app locally, access it through a JSON API, and describe how to deploy it on Render.</li>
 <li>Distinguish a functioning service from a model that remains suitable for use.</li>
 <li>Justify an end-to-end ML workflow, communicate its limitations, and recommend a next action.</li>
 </ul>
@@ -496,8 +497,8 @@ window.Quarto = {
 <p>In a notebook, we can call <code>predict</code> ourselves. A friend trying our classifier should be able to type a moment into a web page and see the result.</p>
 <p>There are two pieces to this change. We save the fitted pipeline so that we can reuse it without training again. Then we build an application that accepts input, calls that pipeline, and displays its output. <strong>Deployment</strong> makes the application available in the environment where it will be used.</p>
 <p>For our demo, the path is:</p>
-<p><strong>Browser: a user enters text → server: the app calls the saved pipeline → browser: the app displays a category.</strong></p>
-<p>The server needs the model and its software dependencies. A user needs only a browser. We will use <a href="https://www.gradio.app/docs/gradio/interface">Gradio</a> to build the interface in Python and <a href="https://render.com/docs/web-services">Render</a> to host it. These are choices for this demonstration, rather than requirements for deploying ML.</p>
+<p><strong>Browser: a user enters text <span class="math inline">\(\to\)</span> server: the app calls the saved pipeline <span class="math inline">\(\to\)</span> browser: the app displays a category.</strong></p>
+<p>The server needs the model and its software dependencies. A user needs only a browser. We will use <a href="https://flask.palletsprojects.com/en/stable/quickstart/">Flask</a> to connect a simple web form to our Python prediction function and <a href="https://render.com/docs/deploy-flask">Render</a> to host it. The same Flask application will also offer a JSON API for other programs. These are choices for this demonstration, rather than requirements for deploying ML.</p>
 </section>
 <section id="build-and-deploy-the-happydb-app" class="level2">
 <h2 class="anchored" data-anchor-id="build-and-deploy-the-happydb-app">Build and deploy the HappyDB app</h2>
@@ -622,84 +623,125 @@ dtype: float64</code></pre>
 <p>Here we deploy the pipeline fitted on the training set, so it is the same artifact we evaluated. More data is not automatically useful if its labels, population, or collection process are inappropriate.</p>
 </section>
 </section>
-<section id="build-and-run-the-app-locally" class="level3">
-<h3 class="anchored" data-anchor-id="build-and-run-the-app-locally">Build and run the app locally</h3>
-<p>Gradio creates an interface around a Python function. Our function accepts a string and returns a predicted category. The complete app lives in <code>web_application/app.py</code>:</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb6"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> pathlib <span class="im">import</span> Path</span>
-<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> os</span>
-<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> gradio <span class="im">as</span> gr</span>
-<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> joblib</span>
-<span id="cb6-6"><a href="#cb6-6" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb6-7"><a href="#cb6-7" aria-hidden="true" tabindex="-1"></a>model <span class="op">=</span> joblib.load(Path(<span class="va">__file__</span>).parent <span class="op">/</span> <span class="st">"moment_predictor.joblib"</span>)</span>
-<span id="cb6-8"><a href="#cb6-8" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb6-9"><a href="#cb6-9" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb6-10"><a href="#cb6-10" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> predict_moment(text):</span>
-<span id="cb6-11"><a href="#cb6-11" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="kw">not</span> <span class="bu">isinstance</span>(text, <span class="bu">str</span>) <span class="kw">or</span> <span class="kw">not</span> text.strip():</span>
-<span id="cb6-12"><a href="#cb6-12" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> <span class="st">"Please describe a happy moment first."</span></span>
-<span id="cb6-13"><a href="#cb6-13" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="bu">str</span>(model.predict([text])[<span class="dv">0</span>])</span>
-<span id="cb6-14"><a href="#cb6-14" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb6-15"><a href="#cb6-15" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb6-16"><a href="#cb6-16" aria-hidden="true" tabindex="-1"></a>demo <span class="op">=</span> gr.Interface(</span>
-<span id="cb6-17"><a href="#cb6-17" aria-hidden="true" tabindex="-1"></a>    fn<span class="op">=</span>predict_moment,</span>
-<span id="cb6-18"><a href="#cb6-18" aria-hidden="true" tabindex="-1"></a>    inputs<span class="op">=</span>gr.Textbox(label<span class="op">=</span><span class="st">"Describe a happy moment"</span>, lines<span class="op">=</span><span class="dv">3</span>, max_length<span class="op">=</span><span class="dv">5000</span>),</span>
-<span id="cb6-19"><a href="#cb6-19" aria-hidden="true" tabindex="-1"></a>    outputs<span class="op">=</span>gr.Textbox(label<span class="op">=</span><span class="st">"Predicted category"</span>),</span>
-<span id="cb6-20"><a href="#cb6-20" aria-hidden="true" tabindex="-1"></a>    title<span class="op">=</span><span class="st">"Happy Moment Classifier"</span>,</span>
-<span id="cb6-21"><a href="#cb6-21" aria-hidden="true" tabindex="-1"></a>    description<span class="op">=</span><span class="st">"A course demo: a predicted category is not an objective account of your experience. Please use fictional examples rather than private information."</span>,</span>
-<span id="cb6-22"><a href="#cb6-22" aria-hidden="true" tabindex="-1"></a>    examples<span class="op">=</span>[<span class="st">"I had a lovely dinner with my friends."</span>, <span class="st">"I finished a difficult assignment."</span>],</span>
-<span id="cb6-23"><a href="#cb6-23" aria-hidden="true" tabindex="-1"></a>    flagging_mode<span class="op">=</span><span class="st">"never"</span>,</span>
-<span id="cb6-24"><a href="#cb6-24" aria-hidden="true" tabindex="-1"></a>)</span>
-<span id="cb6-25"><a href="#cb6-25" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb6-26"><a href="#cb6-26" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> <span class="va">__name__</span> <span class="op">==</span> <span class="st">"__main__"</span>:</span>
-<span id="cb6-27"><a href="#cb6-27" aria-hidden="true" tabindex="-1"></a>    demo.launch(</span>
-<span id="cb6-28"><a href="#cb6-28" aria-hidden="true" tabindex="-1"></a>        server_name<span class="op">=</span><span class="st">"0.0.0.0"</span> <span class="cf">if</span> <span class="st">"PORT"</span> <span class="kw">in</span> os.environ <span class="cf">else</span> <span class="st">"127.0.0.1"</span>,</span>
-<span id="cb6-29"><a href="#cb6-29" aria-hidden="true" tabindex="-1"></a>        server_port<span class="op">=</span><span class="bu">int</span>(os.environ.get(<span class="st">"PORT"</span>, <span class="st">"7860"</span>)),</span>
-<span id="cb6-30"><a href="#cb6-30" aria-hidden="true" tabindex="-1"></a>        share<span class="op">=</span><span class="va">False</span>,</span>
-<span id="cb6-31"><a href="#cb6-31" aria-hidden="true" tabindex="-1"></a>    )</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<p>The model is loaded once when the application starts, rather than for every prediction. Gradio supplies the text box, button, and output display. The empty-input check gives users a useful response before we call the model.</p>
-<p>The final lines start a web server. Locally it listens on <code>127.0.0.1</code>, an address on our own computer. On Render, it listens on <code>0.0.0.0</code> and the port specified by the <code>PORT</code> environment variable, allowing Render to route requests to it. These settings make the app reachable; they do not improve the model.</p>
-<section id="files-and-prerequisites" class="level4">
-<h4 class="anchored" data-anchor-id="files-and-prerequisites">Files and prerequisites</h4>
-<p>The main app needs only these files:</p>
-<pre class="text"><code>web_application/
-├── app.py                    # interface and prediction function
-├── moment_predictor.joblib   # complete fitted pipeline
-├── requirements.txt          # tested package versions
-└── .python-version           # tested Python version</code></pre>
-<p>The old Flask templates and style sheet are retained in the directory as reference material; the Gradio app does not use them. No Flask forms or HTML editing are required for this walkthrough.</p>
-<ol type="1">
-<li>Use the course environment to run the training and saving cells above. Do not reuse an old model artifact with a new scikit-learn installation.</li>
-<li>In a terminal, activate that environment and navigate to <code>book/web_application</code> from the repository root.</li>
-<li>Install the app dependencies and start the app:</li>
-</ol>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb8"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="ex">python</span> <span class="at">-m</span> pip install <span class="at">-r</span> requirements.txt</span>
-<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a><span class="ex">python</span> app.py</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<p>Open <code>http://127.0.0.1:7860</code> in a browser. Try a fictional happy moment, then an empty input. You should receive a category for the former and a request for text for the latter. Press Ctrl+C in the terminal to stop the server.</p>
+<section id="start-with-a-web-interface" class="level3">
+<h3 class="anchored" data-anchor-id="start-with-a-web-interface">Start with a web interface</h3>
+<p>Before studying the code, try the browser demo. From the repository root (the directory containing <code>pyproject.toml</code>), run:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb6"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="ex">uv</span> sync</span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a><span class="ex">uv</span> run python book/web_application/app.py</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p><code>uv sync</code> installs the project dependencies into <code>.venv</code>; <code>uv run</code> runs the app in that environment, so no manual activation is needed.</p>
+<p>Open <code>http://127.0.0.1:5000</code> in a browser. Enter “I had a lovely dinner with my friends.” and select <strong>Predict category</strong>. The page should display a category. Try another fictional moment and notice that the model always chooses one of its learned categories; this does not mean every input fits those categories well. Keep the server running while examining the code. Press Ctrl+C in the terminal when you are finished.</p>
+<p>The app needs the saved pipeline created above. If the file is missing, run the training and saving cells first. If port 5000 is occupied, stop the earlier server or use <code>uv run python -m flask --app book/web_application/app.py run --port 5001</code> and open the corresponding address.</p>
+<section id="how-the-page-reaches-the-model" class="level4">
+<h4 class="anchored" data-anchor-id="how-the-page-reaches-the-model">How the page reaches the model</h4>
+<p>Flask associates a URL with a Python function using a <strong>route</strong>. Visiting <code>/</code> sends a GET request, which displays the form. Submitting it sends a POST request containing a field named <code>text</code>. The route reads that field, calls our prediction function, and renders the same page with the result.</p>
+<p>Here is the browser-facing part of <code>web_application/app.py</code>. The file also contains the API route introduced next.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb7"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="co">"""Chapter 23: one Flask application with a web form and a JSON API."""</span></span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> pathlib <span class="im">import</span> Path</span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> joblib</span>
+<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> flask <span class="im">import</span> Flask, jsonify, render_template, request</span>
+<span id="cb7-6"><a href="#cb7-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-7"><a href="#cb7-7" aria-hidden="true" tabindex="-1"></a>app <span class="op">=</span> Flask(<span class="va">__name__</span>)</span>
+<span id="cb7-8"><a href="#cb7-8" aria-hidden="true" tabindex="-1"></a>model <span class="op">=</span> joblib.load(Path(<span class="va">__file__</span>).parent <span class="op">/</span> <span class="st">"moment_predictor.joblib"</span>)</span>
+<span id="cb7-9"><a href="#cb7-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-10"><a href="#cb7-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-11"><a href="#cb7-11" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> predict_moment(text):</span>
+<span id="cb7-12"><a href="#cb7-12" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="kw">not</span> <span class="bu">isinstance</span>(text, <span class="bu">str</span>) <span class="kw">or</span> <span class="kw">not</span> text.strip():</span>
+<span id="cb7-13"><a href="#cb7-13" aria-hidden="true" tabindex="-1"></a>        <span class="cf">raise</span> <span class="pp">ValueError</span>(<span class="st">"Please describe a happy moment first."</span>)</span>
+<span id="cb7-14"><a href="#cb7-14" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="bu">len</span>(text) <span class="op">&gt;</span> <span class="dv">5000</span>:</span>
+<span id="cb7-15"><a href="#cb7-15" aria-hidden="true" tabindex="-1"></a>        <span class="cf">raise</span> <span class="pp">ValueError</span>(<span class="st">"Please use at most 5000 characters."</span>)</span>
+<span id="cb7-16"><a href="#cb7-16" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="bu">str</span>(model.predict([text])[<span class="dv">0</span>])</span>
+<span id="cb7-17"><a href="#cb7-17" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-18"><a href="#cb7-18" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-19"><a href="#cb7-19" aria-hidden="true" tabindex="-1"></a><span class="at">@app.route</span>(<span class="st">"/"</span>, methods<span class="op">=</span>[<span class="st">"GET"</span>, <span class="st">"POST"</span>])</span>
+<span id="cb7-20"><a href="#cb7-20" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> index():</span>
+<span id="cb7-21"><a href="#cb7-21" aria-hidden="true" tabindex="-1"></a>    text, prediction, error <span class="op">=</span> <span class="st">""</span>, <span class="va">None</span>, <span class="va">None</span></span>
+<span id="cb7-22"><a href="#cb7-22" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> request.method <span class="op">==</span> <span class="st">"POST"</span>:</span>
+<span id="cb7-23"><a href="#cb7-23" aria-hidden="true" tabindex="-1"></a>        text <span class="op">=</span> request.form.get(<span class="st">"text"</span>, <span class="st">""</span>)</span>
+<span id="cb7-24"><a href="#cb7-24" aria-hidden="true" tabindex="-1"></a>        <span class="cf">try</span>:</span>
+<span id="cb7-25"><a href="#cb7-25" aria-hidden="true" tabindex="-1"></a>            prediction <span class="op">=</span> predict_moment(text)</span>
+<span id="cb7-26"><a href="#cb7-26" aria-hidden="true" tabindex="-1"></a>        <span class="cf">except</span> <span class="pp">ValueError</span> <span class="im">as</span> exc:</span>
+<span id="cb7-27"><a href="#cb7-27" aria-hidden="true" tabindex="-1"></a>            error <span class="op">=</span> <span class="bu">str</span>(exc)</span>
+<span id="cb7-28"><a href="#cb7-28" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> render_template(<span class="st">"home.html"</span>, text<span class="op">=</span>text, prediction<span class="op">=</span>prediction, error<span class="op">=</span>error)</span>
+<span id="cb7-29"><a href="#cb7-29" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-30"><a href="#cb7-30" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-31"><a href="#cb7-31" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> <span class="va">__name__</span> <span class="op">==</span> <span class="st">"__main__"</span>:</span>
+<span id="cb7-32"><a href="#cb7-32" aria-hidden="true" tabindex="-1"></a>    app.run(host<span class="op">=</span><span class="st">"127.0.0.1"</span>, port<span class="op">=</span><span class="dv">5000</span>, debug<span class="op">=</span><span class="va">False</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>The pipeline loads once when the app starts. Both the browser route and the API route will call <code>predict_moment</code>, which checks the input and predicts one category. We do not need to train inside a request or store the user’s text in a session.</p>
+<p>Flask fills in an HTML <strong>template</strong> to produce the page. In <code>templates/home.html</code>, the essential form and result display are:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb8"><pre class="sourceCode html code-with-copy"><code class="sourceCode html"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="dt">&lt;</span><span class="kw">form</span><span class="ot"> method</span><span class="op">=</span><span class="st">"post"</span><span class="ot"> action</span><span class="op">=</span><span class="st">"{{ url_for('index') }}"</span><span class="dt">&gt;</span></span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&lt;</span><span class="kw">label</span><span class="ot"> for</span><span class="op">=</span><span class="st">"text"</span><span class="dt">&gt;</span>Your happy moment<span class="dt">&lt;/</span><span class="kw">label</span><span class="dt">&gt;</span></span>
+<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&lt;</span><span class="kw">textarea</span><span class="ot"> id</span><span class="op">=</span><span class="st">"text"</span><span class="ot"> name</span><span class="op">=</span><span class="st">"text"</span><span class="ot"> rows</span><span class="op">=</span><span class="st">"4"</span><span class="ot"> maxlength</span><span class="op">=</span><span class="st">"5000"</span><span class="ot"> required</span><span class="dt">&gt;</span>{{ text }}<span class="dt">&lt;/</span><span class="kw">textarea</span><span class="dt">&gt;</span></span>
+<span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&lt;</span><span class="kw">button</span><span class="ot"> type</span><span class="op">=</span><span class="st">"submit"</span><span class="dt">&gt;</span>Predict category<span class="dt">&lt;/</span><span class="kw">button</span><span class="dt">&gt;</span></span>
+<span id="cb8-5"><a href="#cb8-5" aria-hidden="true" tabindex="-1"></a><span class="dt">&lt;/</span><span class="kw">form</span><span class="dt">&gt;</span></span>
+<span id="cb8-6"><a href="#cb8-6" aria-hidden="true" tabindex="-1"></a>{% if error %}<span class="dt">&lt;</span><span class="kw">p</span><span class="ot"> role</span><span class="op">=</span><span class="st">"alert"</span><span class="dt">&gt;</span>{{ error }}<span class="dt">&lt;/</span><span class="kw">p</span><span class="dt">&gt;</span>{% endif %}</span>
+<span id="cb8-7"><a href="#cb8-7" aria-hidden="true" tabindex="-1"></a>{% if prediction %}<span class="dt">&lt;</span><span class="kw">p</span><span class="dt">&gt;</span>Predicted category: {{ prediction }}<span class="dt">&lt;/</span><span class="kw">p</span><span class="dt">&gt;</span>{% endif %}</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>The <code>name="text"</code> attribute matches <code>request.form.get("text", "")</code> in Python. The expressions in double braces insert values supplied by <code>render_template</code>; the <code>if</code> blocks display an error or a prediction only when one is available. Flask escapes inserted values in HTML templates, so submitted text is displayed as text rather than executed as HTML. The full template adds a title, instructions, and a little styling.</p>
+</section>
+</section>
+<section id="add-api-access-to-the-same-app" class="level3">
+<h3 class="anchored" data-anchor-id="add-api-access-to-the-same-app">Add API access to the same app</h3>
+<p>A person can use the form, but another application needs a predictable input and output format. An <strong>API endpoint</strong> is a URL that accepts a request and returns data under an agreed interface. Our <code>/predict</code> endpoint accepts a POST request with a JSON object containing <code>text</code> and returns a JSON object containing <code>prediction</code>.</p>
+<p>Add this route above the final <code>if __name__ == "__main__":</code> block. It is already included in the supplied app:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb9"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="at">@app.post</span>(<span class="st">"/predict"</span>)</span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> predict():</span>
+<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a>    content <span class="op">=</span> request.get_json(silent<span class="op">=</span><span class="va">True</span>)</span>
+<span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a>    text <span class="op">=</span> content.get(<span class="st">"text"</span>) <span class="cf">if</span> <span class="bu">isinstance</span>(content, <span class="bu">dict</span>) <span class="cf">else</span> <span class="va">None</span></span>
+<span id="cb9-5"><a href="#cb9-5" aria-hidden="true" tabindex="-1"></a>    <span class="cf">try</span>:</span>
+<span id="cb9-6"><a href="#cb9-6" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> jsonify(prediction<span class="op">=</span>predict_moment(text))</span>
+<span id="cb9-7"><a href="#cb9-7" aria-hidden="true" tabindex="-1"></a>    <span class="cf">except</span> <span class="pp">ValueError</span> <span class="im">as</span> exc:</span>
+<span id="cb9-8"><a href="#cb9-8" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> jsonify(error<span class="op">=</span><span class="bu">str</span>(exc)), <span class="dv">400</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p><code>request.get_json</code> reads the request body. We check that it is an object before extracting the text, then call the same prediction function used by the web page. <code>jsonify</code> formats the result as JSON. Invalid input returns an error message with HTTP status 400, meaning a bad request, rather than a prediction. A valid request receives status 200.</p>
+<p>With the local server still running, use a separate notebook or Python session:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb10"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> requests</span>
+<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a>response <span class="op">=</span> requests.post(</span>
+<span id="cb10-4"><a href="#cb10-4" aria-hidden="true" tabindex="-1"></a>    <span class="st">"http://127.0.0.1:5000/predict"</span>,</span>
+<span id="cb10-5"><a href="#cb10-5" aria-hidden="true" tabindex="-1"></a>    json<span class="op">=</span>{<span class="st">"text"</span>: <span class="st">"I had a lovely dinner with my friends."</span>},</span>
+<span id="cb10-6"><a href="#cb10-6" aria-hidden="true" tabindex="-1"></a>    timeout<span class="op">=</span><span class="dv">10</span>,</span>
+<span id="cb10-7"><a href="#cb10-7" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb10-8"><a href="#cb10-8" aria-hidden="true" tabindex="-1"></a>response.raise_for_status()</span>
+<span id="cb10-9"><a href="#cb10-9" aria-hidden="true" tabindex="-1"></a>response.json()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>The returned dictionary has a <code>prediction</code> field. Compare it with the category shown by the web form for the same text. Then send <code>json={}</code> and inspect <code>response.status_code</code> and <code>response.json()</code> before calling <code>raise_for_status</code>: the status should be 400 and the body should explain the missing text. The <code>requests</code> package is a client tool; it does not need to run on the server.</p>
+<p>Optionally, send the same request from a second terminal using <code>curl</code>:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb11"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="ex">curl</span> <span class="at">-X</span> POST http://127.0.0.1:5000/predict <span class="dt">\</span></span>
+<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a>  <span class="at">-H</span> <span class="st">'Content-Type: application/json'</span> <span class="dt">\</span></span>
+<span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">-d</span> <span class="st">'{"text":"I had a lovely dinner with my friends."}'</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>The browser route and API route expose the same model to different clients. The web form reads form fields and returns HTML; the API reads JSON and returns JSON. The API client can be written in any language that can send an HTTP request.</p>
 <div class="callout callout-style-default callout-note callout-titled">
 <div class="callout-header d-flex align-content-center">
 <div class="callout-icon-container">
 <i class="callout-icon"></i>
 </div>
 <div class="callout-title-container flex-fill">
-<span class="screen-reader-only">Note</span>Check before deploying
+<span class="screen-reader-only">Note</span>Other ways to build the interface
 </div>
 </div>
 <div class="callout-body-container callout-body">
-<p>If the model file is missing, run the saving cell first. For import or version errors, check that the terminal is using the intended Python environment. If port 7860 is already occupied, stop the earlier app before restarting it. A local prediction should work before you investigate hosting problems.</p>
+<p><a href="https://docs.streamlit.io/">Streamlit</a> builds interactive data apps using Python, including widgets, tables, and plots. <a href="https://www.gradio.app/docs/gradio/interface">Gradio</a> can wrap a prediction function in an interface and also provides programmatic API access. We use Flask here to make the routes, requests, and responses explicit. These tools are alternatives to investigate, rather than additional prerequisites for this chapter.</p>
 </div>
 </div>
 </section>
+<section id="deploy-the-web-app-and-api-on-render" class="level3">
+<h3 class="anchored" data-anchor-id="deploy-the-web-app-and-api-on-render">Deploy the web app and API on Render</h3>
+<p>The local app is available only while its process runs on your computer. Render runs the application on a hosted server and supplies a public URL. One deployment serves both the web page at <code>/</code> and the API at <code>/predict</code>.</p>
+<section id="prepare-the-files" class="level4">
+<h4 class="anchored" data-anchor-id="prepare-the-files">Prepare the files</h4>
+<p>Use a small GitHub repository with this structure, copying the relevant files from <code>book/web_application</code>:</p>
+<pre class="text"><code>app.py                     # web route, API route, and prediction function
+moment_predictor.joblib    # fitted pipeline
+requirements.txt           # tested package versions
+.python-version            # tested Python version
+templates/
+└── home.html              # browser interface</code></pre>
+<p>Keep the <code>templates</code> directory beside <code>app.py</code>. The older <code>prediction.html</code> and <code>static/style.css</code> files are not used by this one-page demo. Do not upload the textbook, training data, or private information. Include your own saved pipeline and confirm it is not excluded by Git ignore rules. Keep its training and serving dependencies consistent.</p>
 </section>
-<section id="deploy-the-app-on-render" class="level3">
-<h3 class="anchored" data-anchor-id="deploy-the-app-on-render">Deploy the app on Render</h3>
-<p>Our local server stops being available when we stop the process or turn off the laptop. Render runs the process on a hosted server and provides a public URL. It installs our dependencies during a <strong>build</strong>, then runs our start command to serve requests. The model is already trained: the hosted app only loads it and predicts.</p>
-<p>You need a GitHub repository containing the app files, a Render account, and permission to connect that repository. Use a small repository containing the four files above rather than uploading the textbook, training data, or personal information. Include the saved model file; check whether your Git ignore rules exclude it. A <code>.joblib</code> file should come from your own trusted training process.</p>
 <section id="create-the-web-service" class="level4">
 <h4 class="anchored" data-anchor-id="create-the-web-service">Create the web service</h4>
 <ol type="1">
-<li>Push the contents of <code>book/web_application</code> to the root of your deployment repository. Keep <code>app.py</code>, <code>requirements.txt</code>, <code>.python-version</code>, and <code>moment_predictor.joblib</code> together.</li>
-<li>In Render, choose <strong>New → Web Service</strong> and connect the repository and branch you intend to deploy.</li>
-<li>Select the Python runtime and use the settings below. With the app files at the repository root, leave Root Directory blank. If instead deploying from the full textbook repository, set Root Directory to <code>book/web_application</code>.</li>
+<li>Push these files to your deployment repository. You need a Render account and permission to connect the repository.</li>
+<li>In Render, choose <strong>New → Web Service</strong>, then select your repository and branch.</li>
+<li>Choose the Python runtime and the settings below. Leave Root Directory blank when the files are at the repository root. If using the full textbook repository instead, set it to <code>book/web_application</code>.</li>
 </ol>
 <table class="caption-top table">
 <colgroup>
@@ -719,29 +761,30 @@ dtype: float64</code></pre>
 </tr>
 <tr class="even">
 <td>Start command</td>
-<td><code>python app.py</code></td>
+<td><code>gunicorn app:app --bind 0.0.0.0:$PORT</code></td>
 </tr>
 <tr class="odd">
 <td>Python version</td>
-<td>Match the app’s <code>.python-version</code> file</td>
+<td>Match <code>.python-version</code></td>
 </tr>
 <tr class="even">
 <td>Compute plan</td>
-<td>Choose a plan appropriate for a short teaching demo; check current limits and costs</td>
+<td>Choose an appropriate demo plan and check current limits and costs</td>
 </tr>
 </tbody>
 </table>
+<p>Gunicorn runs our Flask application as a hosted service. In <code>app:app</code>, the first <code>app</code> refers to <code>app.py</code> and the second to the Flask object defined inside it. Binding to <code>0.0.0.0</code> allows Render to route requests to the process; <code>$PORT</code> supplies the port Render expects. Locally, <code>uv run python book/web_application/app.py</code> uses Flask’s development server instead. Render creates its own environment from <code>requirements.txt</code>, so its build command still uses <code>pip</code>; it does not use the textbook project’s <code>uv</code> environment.</p>
 <ol start="4" type="1">
-<li>Create the service and watch the build and startup logs. The build installs dependencies; the start command loads the saved pipeline and starts Gradio. The app reads Render’s <code>PORT</code> automatically.</li>
-<li>When the service is ready, open the <code>onrender.com</code> URL shown in its dashboard. Submit the same fictional text used locally and check that the predicted category agrees. Check empty input too.</li>
+<li>Create the service and inspect its build and startup logs. Building installs dependencies; starting loads the pipeline and serves requests. The app does not train on Render.</li>
+<li>Open the service’s <code>onrender.com</code> URL and submit the same fictional moment used locally. Check that the predicted category agrees.</li>
+<li>In the Python client example, replace <code>http://127.0.0.1:5000/predict</code> with <code>https://YOUR-SERVICE.onrender.com/predict</code>. Repeat the valid and invalid requests. If an idle demo service is starting, open its page first and allow it to start before running a client with a short timeout.</li>
 </ol>
-<p>These steps follow Render’s <a href="https://render.com/docs/web-services">web-service documentation</a>. Its <a href="https://render.com/docs/python-version">Python version guidance</a> explains runtime selection. Dashboard labels and hosting plans may change, so consult those references if the interface differs.</p>
+<p>These steps follow Render’s <a href="https://render.com/docs/deploy-flask">Flask deployment guide</a> and <a href="https://render.com/docs/web-services">web-service documentation</a>. Check its <a href="https://render.com/docs/python-version">Python version guidance</a> if runtime selection differs from your local environment. Dashboard labels and plans may change.</p>
 </section>
 <section id="diagnose-a-failed-deployment" class="level4">
 <h4 class="anchored" data-anchor-id="diagnose-a-failed-deployment">Diagnose a failed deployment</h4>
-<p>Use the logs to locate the stage that failed. A package installation failure is a build problem; a missing model file or a version mismatch usually appears when the app starts. If Render cannot detect an open port, check that the app binds to <code>0.0.0.0</code> and reads <code>PORT</code>. If it runs but gives an unexpected category, compare the input, saved model, and dependencies with the local version before changing the hosting settings.</p>
-<p>Render’s <a href="https://render.com/docs/free">free-service documentation</a> describes idle shutdown and other restrictions. A first request after inactivity can take longer while a service starts. Treat a free teaching deployment as a demonstration, rather than evidence that an application is ready for dependable use. Stop or remove the service when you no longer need it.</p>
-<p>Changing a linked repository may trigger a new deployment, depending on the service’s configuration. Record which code and model artifact belong together so that a change can be checked and, when necessary, reversed.</p>
+<p>Use logs to locate the stage that failed. An installation error is a build problem; a missing model or version mismatch usually appears at startup. A <code>TemplateNotFound</code> error means the template was not included at the expected location. If no open port is detected, check the Gunicorn bind setting. For an unexpected prediction, compare input, artifact, and dependencies with the local version before changing hosting settings.</p>
+<p>Render’s <a href="https://render.com/docs/free">free-service documentation</a> describes idle shutdown and other limitations. Treat a free teaching deployment as a demonstration rather than evidence of dependable operation. Stop or remove the service when finished. Linked-repository changes may trigger new deployments; record which code and model belong together so changes can be checked and reversed.</p>
 </section>
 </section>
 </section>
@@ -780,21 +823,6 @@ Discussion: read after trying
 </summary>
 <p>Successful responses show that requests reach the model and return outputs. They do not establish that the categories are appropriate. We would need representative examples, suitable labels or another justified assessment process, and evaluation by language and intended use. Input monitoring identifies a change, not its performance consequences. The app might state its evaluated language scope, ask users to use a supported language, or decline unsupported inputs where they can be identified reliably. Translation is another modeling choice that would need evaluation, rather than an automatic fix.</p>
 </details>
-<section id="optional-extension-predictions-for-another-program" class="level3">
-<h3 class="anchored" data-anchor-id="optional-extension-predictions-for-another-program">Optional extension: predictions for another program</h3>
-<p>A web interface serves a person. A web <strong>API</strong> provides an agreed way for another program to send input and receive output. For this example, a client sends an HTTP POST request containing JSON such as <code>{"text": "I met a friend."}</code>. The server returns JSON containing the category. The client does not need to be written in Python.</p>
-<p>The accompanying <code>web_api/app.py</code> keeps a small Flask example. It loads the same saved pipeline, checks the input, and exposes <code>/predict</code>. It is separate from the Gradio walkthrough so we can examine the request explicitly.</p>
-<p>From the repository root, activate the course environment and run:</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb9"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> book/web_api</span>
-<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a><span class="ex">python</span> <span class="at">-m</span> pip install <span class="at">-r</span> requirements.txt</span>
-<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a><span class="ex">python</span> app.py</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<p>In a second terminal, send a request:</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb10"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a><span class="ex">curl</span> <span class="at">-X</span> POST http://127.0.0.1:5000/predict <span class="dt">\</span></span>
-<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a>  <span class="at">-H</span> <span class="st">'Content-Type: application/json'</span> <span class="dt">\</span></span>
-<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">-d</span> <span class="st">'{"text":"I had a lovely dinner with my friends."}'</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<p><code>-H</code> identifies the body as JSON, <code>-d</code> supplies the input, and <code>-X POST</code> states the request method. The response has a <code>prediction</code> field. Sending an empty object should instead produce a useful error and HTTP status 400, indicating an invalid request. Stop the local server with Ctrl+C when finished.</p>
-<p>To host this optional API on Render, use the API directory as the service root, the same build command, and <code>gunicorn app:app --bind 0.0.0.0:$PORT</code> as the start command. Gunicorn runs the Flask application as a hosted service; <code>python app.py</code> uses Flask’s local development server. Successful hosting would still leave the monitoring, access, and operating responsibilities discussed above.</p>
-</section>
 </section>
 <section id="your-first-ml-project-what-would-you-recommend" class="level2">
 <h2 class="anchored" data-anchor-id="your-first-ml-project-what-would-you-recommend">Your first ML project: what would you recommend?</h2>
@@ -1019,7 +1047,7 @@ Review after explaining
 </section>
 <section id="sources-and-further-reading" class="level3">
 <h3 class="anchored" data-anchor-id="sources-and-further-reading">Sources and further reading</h3>
-<p>This chapter adapts the original CPSC 330 deployment and conclusion lecture. For implementation details, consult <a href="https://www.gradio.app/docs/gradio/interface">Gradio’s Interface documentation</a>, <a href="https://render.com/docs/web-services">Render’s web-service guide</a>, and <a href="https://flask.palletsprojects.com/en/stable/quickstart/">Flask’s quickstart</a>. Scikit-learn’s <a href="https://scikit-learn.org/stable/model_persistence.html">model persistence guide</a> explains artifact security and compatibility. The support-request exercises are constructed teaching scenarios, not reports of an evaluated system.</p>
+<p>This chapter adapts the original CPSC 330 deployment and conclusion lecture. For implementation details, consult <a href="https://flask.palletsprojects.com/en/stable/quickstart/">Flask’s quickstart</a> and <a href="https://render.com/docs/deploy-flask">Render’s Flask deployment guide</a>. Scikit-learn’s <a href="https://scikit-learn.org/stable/model_persistence.html">model persistence guide</a> explains artifact security and compatibility. The support-request exercises are constructed teaching scenarios, not reports of an evaluated system.</p>
 
 
 
