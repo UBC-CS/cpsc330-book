@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Happy Moment Classifier</title>
+  <style>
+    body { font-family: system-ui, sans-serif; max-width: 42rem; margin: 3rem auto; padding: 0 1rem; line-height: 1.6; }
+    textarea { display: block; box-sizing: border-box; width: 100%; font: inherit; margin: .5rem 0 1rem; }
+    button { font: inherit; padding: .4rem 1rem; }
+    .error { color: #a51d20; }
+  </style>
+</head>
+<body>
+  <h1>Happy Moment Classifier</h1>
+  <p>Describe a happy moment and predict its category. This is a course demo;
+     a predicted category is not an objective account of your experience.
+     Please use fictional examples rather than private information.</p>
+  <form method="post" action="{{ url_for('index') }}">
+    <label for="text">Your happy moment</label>
+    <textarea id="text" name="text" rows="4" maxlength="5000" required>{{ text }}</textarea>
+    <button type="submit">Predict category</button>
+  </form>
+  {% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}
+  {% if prediction %}<p role="status"><strong>Predicted category:</strong> {{ prediction }}</p>{% endif %}
+</body>
+</html>
