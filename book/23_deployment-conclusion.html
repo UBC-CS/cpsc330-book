@@ -407,24 +407,25 @@ window.Quarto = {
   <li><a href="#compare-a-baseline-and-tune-a-pipeline" id="toc-compare-a-baseline-and-tune-a-pipeline" class="nav-link" data-scroll-target="#compare-a-baseline-and-tune-a-pipeline">Compare a baseline and tune a pipeline</a></li>
   <li><a href="#evaluate-the-selected-model" id="toc-evaluate-the-selected-model" class="nav-link" data-scroll-target="#evaluate-the-selected-model">Evaluate the selected model</a></li>
   <li><a href="#our-model-works-in-the-notebook.-now-what" id="toc-our-model-works-in-the-notebook.-now-what" class="nav-link" data-scroll-target="#our-model-works-in-the-notebook.-now-what">Our model works in the notebook. Now what?</a></li>
-  </ul></li>
-  <li><a href="#build-and-deploy-the-happydb-app" id="toc-build-and-deploy-the-happydb-app" class="nav-link" data-scroll-target="#build-and-deploy-the-happydb-app">Build and deploy the HappyDB app</a>
-  <ul>
   <li><a href="#save-and-load-the-whole-pipeline" id="toc-save-and-load-the-whole-pipeline" class="nav-link" data-scroll-target="#save-and-load-the-whole-pipeline">Save and load the whole pipeline</a>
   <ul class="collapse">
   <li><a href="#should-we-retrain-on-all-the-data" id="toc-should-we-retrain-on-all-the-data" class="nav-link" data-scroll-target="#should-we-retrain-on-all-the-data">Should we retrain on all the data?</a></li>
   </ul></li>
-  <li><a href="#start-with-a-web-interface" id="toc-start-with-a-web-interface" class="nav-link" data-scroll-target="#start-with-a-web-interface">Start with a web interface</a>
+  </ul></li>
+  <li><a href="#build-and-deploy-the-happydb-app" id="toc-build-and-deploy-the-happydb-app" class="nav-link" data-scroll-target="#build-and-deploy-the-happydb-app">Build and deploy the HappyDB app</a>
+  <ul>
+  <li><a href="#run-locally-and-use-the-web-interface" id="toc-run-locally-and-use-the-web-interface" class="nav-link" data-scroll-target="#run-locally-and-use-the-web-interface">Run locally and use the web interface</a>
   <ul class="collapse">
   <li><a href="#how-the-page-reaches-the-model" id="toc-how-the-page-reaches-the-model" class="nav-link" data-scroll-target="#how-the-page-reaches-the-model">How the page reaches the model</a></li>
   </ul></li>
-  <li><a href="#add-api-access-to-the-same-app" id="toc-add-api-access-to-the-same-app" class="nav-link" data-scroll-target="#add-api-access-to-the-same-app">Add API access to the same app</a></li>
-  <li><a href="#deploy-the-web-app-and-api-on-render" id="toc-deploy-the-web-app-and-api-on-render" class="nav-link" data-scroll-target="#deploy-the-web-app-and-api-on-render">Deploy the web app and API on Render</a>
+  <li><a href="#access-the-local-api" id="toc-access-the-local-api" class="nav-link" data-scroll-target="#access-the-local-api">Access the local API</a></li>
+  <li><a href="#deploy-on-render-and-use-the-web-interface" id="toc-deploy-on-render-and-use-the-web-interface" class="nav-link" data-scroll-target="#deploy-on-render-and-use-the-web-interface">Deploy on Render and use the web interface</a>
   <ul class="collapse">
   <li><a href="#prepare-the-files" id="toc-prepare-the-files" class="nav-link" data-scroll-target="#prepare-the-files">Prepare the files</a></li>
   <li><a href="#create-the-web-service" id="toc-create-the-web-service" class="nav-link" data-scroll-target="#create-the-web-service">Create the web service</a></li>
   <li><a href="#diagnose-a-failed-deployment" id="toc-diagnose-a-failed-deployment" class="nav-link" data-scroll-target="#diagnose-a-failed-deployment">Diagnose a failed deployment</a></li>
   </ul></li>
+  <li><a href="#call-the-deployed-api" id="toc-call-the-deployed-api" class="nav-link" data-scroll-target="#call-the-deployed-api">Call the deployed API</a></li>
   </ul></li>
   <li><a href="#beyond-the-demo-deployment-in-practice" id="toc-beyond-the-demo-deployment-in-practice" class="nav-link" data-scroll-target="#beyond-the-demo-deployment-in-practice">Beyond the demo: deployment in practice</a>
   <ul>
@@ -845,9 +846,6 @@ window.Quarto = {
 <p>Both approaches use the <strong>same fitted pipeline</strong>. What changes is how the input reaches it and how the result is returned. The friend should not have to install our development tools, and the colleague should not have to retrain our model for each prediction.</p>
 <p>The next section walks through both approaches step by step. We first save the fitted pipeline for reuse, then build a web interface and add API access using <a href="https://flask.palletsprojects.com/en/stable/quickstart/">Flask</a>. Finally, we deploy the application on <a href="https://render.com/docs/deploy-flask">Render</a>, so someone else can use either interface without running the app on their own computer. Deployment makes a system available in the environment where it will be used; it does not establish that its predictions are suitable for every use.</p>
 </section>
-</section>
-<section id="build-and-deploy-the-happydb-app" class="level2">
-<h2 class="anchored" data-anchor-id="build-and-deploy-the-happydb-app">Build and deploy the HappyDB app</h2>
 <section id="save-and-load-the-whole-pipeline" class="level3">
 <h3 class="anchored" data-anchor-id="save-and-load-the-whole-pipeline">Save and load the whole pipeline</h3>
 <p>The vectorizer has learned a vocabulary and the classifier has learned coefficients for that representation. Saving only the classifier would leave the application without the transformation it needs. Save the complete fitted <strong>pipeline</strong>, so new text follows the same steps as training text. We save the selected model, not the unfitted pipeline originally passed into the search.</p>
@@ -883,8 +881,39 @@ window.Quarto = {
 <p>Here we deploy the pipeline fitted on the training set, so it is the same artifact we evaluated. More data is not automatically useful if its labels, population, or collection process are inappropriate.</p>
 </section>
 </section>
-<section id="start-with-a-web-interface" class="level3">
-<h3 class="anchored" data-anchor-id="start-with-a-web-interface">Start with a web interface</h3>
+</section>
+<section id="build-and-deploy-the-happydb-app" class="level2">
+<h2 class="anchored" data-anchor-id="build-and-deploy-the-happydb-app">Build and deploy the HappyDB app</h2>
+<p>We have saved a pipeline that can make predictions without training again. There are two choices to consider next: <strong>where the app runs</strong> and <strong>how someone accesses it</strong>.</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Where the app runs</th>
+<th>Web interface: a person uses a browser</th>
+<th>API: a program sends a request</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><strong>Locally, on your computer</strong></td>
+<td>Enter a moment in the local web form.</td>
+<td>Send a request to the local API using Python or <code>curl</code>.</td>
+</tr>
+<tr class="even">
+<td><strong>Remotely, on Render</strong></td>
+<td>Open the public web page and enter a moment.</td>
+<td>Use Python or <code>curl</code> on your computer to send text to the app on Render and receive a prediction.</td>
+</tr>
+</tbody>
+</table>
+<p>We will explore all four combinations using the same fitted pipeline and Flask application. First, we will run the app locally and try its web interface and API. Then we will deploy it on Render and repeat both interactions using its public URL. Python’s <code>requests</code> library and the <code>curl</code> command are two clients for the same API, rather than separate ways to deploy the model.</p>
+<section id="run-locally-and-use-the-web-interface" class="level3">
+<h3 class="anchored" data-anchor-id="run-locally-and-use-the-web-interface">Run locally and use the web interface</h3>
 <p>Before studying the code, try the browser demo. From the repository root (the directory containing <code>pyproject.toml</code>), run:</p>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb13"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a><span class="ex">uv</span> sync</span>
 <span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a><span class="ex">uv</span> run python book/web_application/app.py</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
@@ -940,8 +969,8 @@ window.Quarto = {
 <p>The <code>name="text"</code> attribute matches <code>request.form.get("text", "")</code> in Python. The expressions in double braces insert values supplied by <code>render_template</code>; the <code>if</code> blocks display an error or a prediction only when one is available. Flask escapes inserted values in HTML templates, so submitted text is displayed as text rather than executed as HTML. The full template adds a title, instructions, and a little styling.</p>
 </section>
 </section>
-<section id="add-api-access-to-the-same-app" class="level3">
-<h3 class="anchored" data-anchor-id="add-api-access-to-the-same-app">Add API access to the same app</h3>
+<section id="access-the-local-api" class="level3">
+<h3 class="anchored" data-anchor-id="access-the-local-api">Access the local API</h3>
 <p>A person can use the form, but another application needs a predictable input and output format. An <strong>API endpoint</strong> is a URL that accepts a request and returns data under an agreed interface. Our <code>/predict</code> endpoint accepts a POST request with a JSON object containing <code>text</code> and returns a JSON object containing <code>prediction</code>.</p>
 <p>Add this route above the final <code>if __name__ == "__main__":</code> block. It is already included in the supplied app:</p>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb16"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a><span class="at">@app.post</span>(<span class="st">"/predict"</span>)</span>
@@ -986,8 +1015,8 @@ window.Quarto = {
 </div>
 </div>
 </section>
-<section id="deploy-the-web-app-and-api-on-render" class="level3">
-<h3 class="anchored" data-anchor-id="deploy-the-web-app-and-api-on-render">Deploy the web app and API on Render</h3>
+<section id="deploy-on-render-and-use-the-web-interface" class="level3">
+<h3 class="anchored" data-anchor-id="deploy-on-render-and-use-the-web-interface">Deploy on Render and use the web interface</h3>
 <p>The local app is available only while its process runs on your computer. Render runs the application on a hosted server and supplies a public URL. One deployment serves both the web page at <code>/</code> and the API at <code>/predict</code>.</p>
 <section id="prepare-the-files" class="level4">
 <h4 class="anchored" data-anchor-id="prepare-the-files">Prepare the files</h4>
@@ -1041,8 +1070,7 @@ templates/
 <p>Gunicorn runs our Flask application as a hosted service. In <code>app:app</code>, the first <code>app</code> refers to <code>app.py</code> and the second to the Flask object defined inside it. Binding to <code>0.0.0.0</code> allows Render to route requests to the process; <code>$PORT</code> supplies the port Render expects. Locally, <code>uv run python book/web_application/app.py</code> uses Flask’s development server instead. Render creates its own environment from <code>requirements.txt</code>, so its build command still uses <code>pip</code>; it does not use the textbook project’s <code>uv</code> environment.</p>
 <ol start="4" type="1">
 <li>Create the service and inspect its build and startup logs. Building installs dependencies; starting loads the pipeline and serves requests. The app does not train on Render.</li>
-<li>Open the service’s <code>onrender.com</code> URL and submit the same fictional moment used locally. Check that the predicted category agrees.</li>
-<li>In the Python client example, replace <code>http://127.0.0.1:5000/predict</code> with <code>https://YOUR-SERVICE.onrender.com/predict</code>. Repeat the valid and invalid requests. If an idle demo service is starting, open its page first and allow it to start before running a client with a short timeout.</li>
+<li>Open the service’s <code>onrender.com</code> URL and submit the same fictional moment used locally. Check that the predicted category agrees. Try the course service’s <a href="https://three30-moment-predictor.onrender.com/">web interface</a>. If you deploy your own copy, use the public URL displayed in your Render dashboard.</li>
 </ol>
 <p>These steps follow Render’s <a href="https://render.com/docs/deploy-flask">Flask deployment guide</a> and <a href="https://render.com/docs/web-services">web-service documentation</a>. Check its <a href="https://render.com/docs/python-version">Python version guidance</a> if runtime selection differs from your local environment. Dashboard labels and plans may change.</p>
 </section>
@@ -1052,10 +1080,32 @@ templates/
 <p>Render’s <a href="https://render.com/docs/free">free-service documentation</a> describes idle shutdown and other limitations. Treat a free teaching deployment as a demonstration rather than evidence of dependable operation. Stop or remove the service when finished. Linked-repository changes may trigger new deployments; record which code and model belong together so changes can be checked and reversed.</p>
 </section>
 </section>
+<section id="call-the-deployed-api" class="level3">
+<h3 class="anchored" data-anchor-id="call-the-deployed-api">Call the deployed API</h3>
+<p>The same deployment also serves <code>/predict</code>. Your client code runs on your computer, but the Flask app and saved pipeline now run on Render. No extra deployment is needed: change the request URL from the local address to the hosted service’s address.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb22"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb22-1"><a href="#cb22-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> requests</span>
+<span id="cb22-2"><a href="#cb22-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb22-3"><a href="#cb22-3" aria-hidden="true" tabindex="-1"></a>response <span class="op">=</span> requests.post(</span>
+<span id="cb22-4"><a href="#cb22-4" aria-hidden="true" tabindex="-1"></a>    <span class="st">"https://three30-moment-predictor.onrender.com/predict"</span>,</span>
+<span id="cb22-5"><a href="#cb22-5" aria-hidden="true" tabindex="-1"></a>    json<span class="op">=</span>{<span class="st">"text"</span>: <span class="st">"I had a lovely dinner with my friends."</span>},</span>
+<span id="cb22-6"><a href="#cb22-6" aria-hidden="true" tabindex="-1"></a>    timeout<span class="op">=</span><span class="dv">60</span>,</span>
+<span id="cb22-7"><a href="#cb22-7" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb22-8"><a href="#cb22-8" aria-hidden="true" tabindex="-1"></a>response.raise_for_status()</span>
+<span id="cb22-9"><a href="#cb22-9" aria-hidden="true" tabindex="-1"></a>response.json()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb23"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb23-1"><a href="#cb23-1" aria-hidden="true" tabindex="-1"></a>{<span class="st">'prediction'</span>: <span class="st">'bonding'</span>}</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>You can also send the request from your terminal:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb24"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb24-1"><a href="#cb24-1" aria-hidden="true" tabindex="-1"></a><span class="ex">curl</span> <span class="at">-X</span> POST https://three30-moment-predictor.onrender.com/predict <span class="dt">\</span></span>
+<span id="cb24-2"><a href="#cb24-2" aria-hidden="true" tabindex="-1"></a>  <span class="at">-H</span> <span class="st">'Content-Type: application/json'</span> <span class="dt">\</span></span>
+<span id="cb24-3"><a href="#cb24-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">-d</span> <span class="st">'{"text":"I had a lovely dinner with my friends."}'</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb25"><pre class="sourceCode json code-with-copy"><code class="sourceCode json"><span id="cb25-1"><a href="#cb25-1" aria-hidden="true" tabindex="-1"></a><span class="fu">{</span><span class="dt">"prediction"</span><span class="fu">:</span><span class="st">"bonding"</span><span class="fu">}</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>Compare the result with the hosted web form. Both interfaces call the same prediction function on Render; the form returns an HTML page, while the API returns JSON that another application can process. If you deploy your own service, substitute its URL in both examples. A different saved model may produce a different category.</p>
+<p>An idle demo service may need time to start. Open its web page first and wait for it to load before trying the request again if it times out. Finally, send an empty JSON object (<code>json={}</code> in Python) and inspect the status and error body: the deployed API should reject it with status 400, just as the local API does.</p>
+</section>
 </section>
 <section id="beyond-the-demo-deployment-in-practice" class="level2">
 <h2 class="anchored" data-anchor-id="beyond-the-demo-deployment-in-practice">Beyond the demo: deployment in practice</h2>
 <p>Our demo accepts text and returns a category. A real application also has to specify when predictions are useful, what happens when they fail, and who is responsible for the system. Those requirements often shape the deployment more than the choice of hosting provider.</p>
+<p>We chose Render because connecting a repository and starting a small Flask app gives us a manageable introduction to hosting. Render also offers <a href="https://render.com/docs">scaling, monitoring, and networking features</a> for larger applications; using it is not restricted to teaching demos. A team’s requirements may instead favour a service such as <a href="https://docs.cloud.google.com/run/docs/overview/what-is-cloud-run">Google Cloud Run</a>, which runs applications on managed infrastructure, or an ML deployment service such as <a href="https://docs.aws.amazon.com/sagemaker/latest/dg/deploy-model.html">Amazon SageMaker AI</a>. The choice depends on expected traffic, response-time requirements, hardware needs, privacy and data-location constraints, cost, and the infrastructure the organization already maintains. More infrastructure also brings more configuration and operating decisions. Start with those requirements rather than assuming that a larger cloud platform is automatically better; changing the host alone does not make a model reliable.</p>
 <section id="predictions-do-not-always-need-a-web-app" class="level3">
 <h3 class="anchored" data-anchor-id="predictions-do-not-always-need-a-web-app">Predictions do not always need a web app</h3>
 <p>In an <strong>online</strong> service, an application requests a prediction when it needs one, as our interface does. A retailer might instead generate demand forecasts in a scheduled <strong>batch</strong> each night and store them for the next morning. A phone could run a model <strong>on the device</strong>, avoiding a network request. These choices depend on how quickly a result is needed, connectivity, available computation, and which data should leave the device. An API is useful when another program, rather than a person at a form, needs predictions.</p>
@@ -1094,6 +1144,57 @@ Discussion: read after trying
 <p>We began this course by asking what machine learning could do. You can now make more specific decisions: what to predict, what evidence would support using a model, and when to choose a different approach.</p>
 <p>The following activity brings those decisions together. Allow about 20–25 minutes. Work through each stage before opening its discussion. You do not need executable code or a single “best” algorithm; make your reasoning concrete enough that another person could implement and evaluate your proposal.</p>
 <p>A support team wants to identify incoming requests that need urgent attention. Its records contain submission timestamps, customer IDs, message text, account information, and eventual resolutions. Some customers submit several requests. The team hopes to use the system next month.</p>
+<p>Here are four fictional records. Account information reflects what was known when the request arrived; the resolution was recorded afterwards. All timestamps are in the same time zone.</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 20%">
+<col style="width: 20%">
+<col style="width: 20%">
+<col style="width: 20%">
+<col style="width: 20%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Submitted at</th>
+<th>Customer ID</th>
+<th>Message text</th>
+<th>Account information at submission</th>
+<th>Eventual resolution</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Nov 3, 09:10</td>
+<td>C104</td>
+<td>“Customers cannot complete purchases. Payments stopped working this morning.”</td>
+<td>Business plan; payment service enabled</td>
+<td>Service outage confirmed; restored after 2 hours</td>
+</tr>
+<tr class="even">
+<td>Nov 3, 09:15</td>
+<td>C208</td>
+<td>“What is the difference between monthly and annual billing?”</td>
+<td>Personal plan; monthly billing</td>
+<td>Billing options explained</td>
+</tr>
+<tr class="odd">
+<td>Nov 3, 09:20</td>
+<td>C315</td>
+<td>“I received a password-change notification I didn’t request.”</td>
+<td>Personal plan; account created 3 years ago</td>
+<td>Unauthorized access confirmed; account secured</td>
+</tr>
+<tr class="even">
+<td>Nov 4, 14:05</td>
+<td>C104</td>
+<td>“URGENT!!! How do I change my dashboard colour?”</td>
+<td>Business plan; payment service enabled</td>
+<td>Instructions provided; no service fault</td>
+</tr>
+</tbody>
+</table>
+<p>Which requests would you prioritize, and what additional information would you need? Notice that C104 appears twice and that emphatic wording need not imply serious consequences. These records illustrate the fields; four examples would not be enough to train or evaluate a useful model.</p>
+<p>At submission, the team knows the message and existing account details, but not the eventual resolution. As you define the task below, consider which fields could be inputs to an immediate prediction. Could resolutions help construct training labels, and what limitations would that introduce? We have deliberately left urgency labels unspecified: a resolution is not automatically a definition of urgency.</p>
 <section id="exercise-23.2-define-the-task-before-choosing-a-model" class="level3 callout-exercise">
 <h3 class="anchored" data-anchor-id="exercise-23.2-define-the-task-before-choosing-a-model">Exercise 23.2: Define the task before choosing a model</h3>
 <ol type="1">
