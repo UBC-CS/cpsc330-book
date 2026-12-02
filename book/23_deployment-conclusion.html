@@ -401,12 +401,17 @@ window.Quarto = {
    
   <ul>
   <li><a href="#learning-outcomes" id="toc-learning-outcomes" class="nav-link active" data-scroll-target="#learning-outcomes">Learning outcomes</a></li>
-  <li><a href="#from-a-notebook-to-an-application" id="toc-from-a-notebook-to-an-application" class="nav-link" data-scroll-target="#from-a-notebook-to-an-application">From a notebook to an application</a></li>
+  <li><a href="#from-a-notebook-to-an-application" id="toc-from-a-notebook-to-an-application" class="nav-link" data-scroll-target="#from-a-notebook-to-an-application">From a notebook to an application</a>
+  <ul>
+  <li><a href="#meet-the-data" id="toc-meet-the-data" class="nav-link" data-scroll-target="#meet-the-data">Meet the data</a></li>
+  <li><a href="#compare-a-baseline-and-tune-a-pipeline" id="toc-compare-a-baseline-and-tune-a-pipeline" class="nav-link" data-scroll-target="#compare-a-baseline-and-tune-a-pipeline">Compare a baseline and tune a pipeline</a></li>
+  <li><a href="#evaluate-the-selected-model" id="toc-evaluate-the-selected-model" class="nav-link" data-scroll-target="#evaluate-the-selected-model">Evaluate the selected model</a></li>
+  <li><a href="#our-model-works-in-the-notebook.-now-what" id="toc-our-model-works-in-the-notebook.-now-what" class="nav-link" data-scroll-target="#our-model-works-in-the-notebook.-now-what">Our model works in the notebook. Now what?</a></li>
+  </ul></li>
   <li><a href="#build-and-deploy-the-happydb-app" id="toc-build-and-deploy-the-happydb-app" class="nav-link" data-scroll-target="#build-and-deploy-the-happydb-app">Build and deploy the HappyDB app</a>
   <ul>
-  <li><a href="#build-and-save-the-prediction-pipeline" id="toc-build-and-save-the-prediction-pipeline" class="nav-link" data-scroll-target="#build-and-save-the-prediction-pipeline">Build and save the prediction pipeline</a>
+  <li><a href="#save-and-load-the-whole-pipeline" id="toc-save-and-load-the-whole-pipeline" class="nav-link" data-scroll-target="#save-and-load-the-whole-pipeline">Save and load the whole pipeline</a>
   <ul class="collapse">
-  <li><a href="#save-the-whole-pipeline" id="toc-save-the-whole-pipeline" class="nav-link" data-scroll-target="#save-the-whole-pipeline">Save the whole pipeline</a></li>
   <li><a href="#should-we-retrain-on-all-the-data" id="toc-should-we-retrain-on-all-the-data" class="nav-link" data-scroll-target="#should-we-retrain-on-all-the-data">Should we retrain on all the data?</a></li>
   </ul></li>
   <li><a href="#start-with-a-web-interface" id="toc-start-with-a-web-interface" class="nav-link" data-scroll-target="#start-with-a-web-interface">Start with a web interface</a>
@@ -447,8 +452,6 @@ window.Quarto = {
   <li><a href="#evaluate-explain-and-decide" id="toc-evaluate-explain-and-decide" class="nav-link" data-scroll-target="#evaluate-explain-and-decide">Evaluate, explain, and decide</a></li>
   <li><a href="#operate-and-revisit" id="toc-operate-and-revisit" class="nav-link" data-scroll-target="#operate-and-revisit">Operate and revisit</a></li>
   </ul></li>
-  <li><a href="#return-to-evas-questions" id="toc-return-to-evas-questions" class="nav-link" data-scroll-target="#return-to-evas-questions">Return to Eva’s questions</a></li>
-  <li><a href="#exercise-23.6-explain-what-you-now-know" id="toc-exercise-23.6-explain-what-you-now-know" class="nav-link" data-scroll-target="#exercise-23.6-explain-what-you-now-know">Exercise 23.6: Explain what you now know</a></li>
   <li><a href="#where-would-you-like-more-practice" id="toc-where-would-you-like-more-practice" class="nav-link" data-scroll-target="#where-would-you-like-more-practice">Where would you like more practice?</a></li>
   <li><a href="#conclusion-and-farewell" id="toc-conclusion-and-farewell" class="nav-link" data-scroll-target="#conclusion-and-farewell">Conclusion and farewell</a></li>
   <li><a href="#sources-and-further-reading" id="toc-sources-and-further-reading" class="nav-link" data-scroll-target="#sources-and-further-reading">Sources and further reading</a></li>
@@ -493,36 +496,32 @@ window.Quarto = {
 </section>
 <section id="from-a-notebook-to-an-application" class="level2">
 <h2 class="anchored" data-anchor-id="from-a-notebook-to-an-application">From a notebook to an application</h2>
-<p>For this demo, we will use HappyDB, a dataset of short descriptions of happy moments. Some descriptions have category labels such as <code>achievement</code>, <code>bonding</code>, or <code>nature</code>. Our task is to predict a description’s category from its text. For example, a description of finishing a difficult assignment might be labeled <code>achievement</code>. This is a multiclass text-classification problem: the input is a string, and the output is one of several categories.</p>
-<p>In a notebook, we can call <code>predict</code> ourselves. A friend trying our classifier should be able to type a moment into a web page and see the result.</p>
-<p>There are two pieces to this change. We save the fitted pipeline so that we can reuse it without training again. Then we build an application that accepts input, calls that pipeline, and displays its output. <strong>Deployment</strong> makes the application available in the environment where it will be used.</p>
-<p>For our demo, the path is:</p>
-<p><strong>Browser: a user enters text <span class="math inline">\(\to\)</span> server: the app calls the saved pipeline <span class="math inline">\(\to\)</span> browser: the app displays a category.</strong></p>
-<p>The server needs the model and its software dependencies. A user needs only a browser. We will use <a href="https://flask.palletsprojects.com/en/stable/quickstart/">Flask</a> to connect a simple web form to our Python prediction function and <a href="https://render.com/docs/deploy-flask">Render</a> to host it. The same Flask application will also offer a JSON API for other programs. These are choices for this demonstration, rather than requirements for deploying ML.</p>
-</section>
-<section id="build-and-deploy-the-happydb-app" class="level2">
-<h2 class="anchored" data-anchor-id="build-and-deploy-the-happydb-app">Build and deploy the HappyDB app</h2>
-<p>We will first save a fitted pipeline, then connect it to a local interface, and finally run that same application on Render. Each step gives us something we can check before moving to the next.</p>
-<section id="build-and-save-the-prediction-pipeline" class="level3">
-<h3 class="anchored" data-anchor-id="build-and-save-the-prediction-pipeline">Build and save the prediction pipeline</h3>
-<p>The <a href="https://www.kaggle.com/datasets/ritresearch/happydb">HappyDB corpus</a> is included in the course data directory. We will use <code>cleaned_hm</code> as the input text and <code>ground_truth_category</code> as the target, keeping only rows where both are available. The code below assumes the notebook is running from <code>book/</code>, where <code>data/cleaned_hm.csv</code> and the two application directories are located. The application files themselves locate the model relative to their own location.</p>
-<div id="e7251cb8" class="cell" data-execution_count="1">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> pathlib <span class="im">import</span> Path</span>
-<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> joblib</span>
-<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> pandas <span class="im">as</span> pd</span>
-<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> sklearn.dummy <span class="im">import</span> DummyClassifier</span>
-<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> sklearn.feature_extraction.text <span class="im">import</span> CountVectorizer</span>
-<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> sklearn.linear_model <span class="im">import</span> LogisticRegression</span>
-<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> sklearn.metrics <span class="im">import</span> accuracy_score</span>
-<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> sklearn.model_selection <span class="im">import</span> train_test_split</span>
-<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> sklearn.pipeline <span class="im">import</span> make_pipeline</span>
-<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a>moments <span class="op">=</span> pd.read_csv(<span class="st">"data/cleaned_hm.csv"</span>)</span>
-<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a>moments <span class="op">=</span> moments.dropna(subset<span class="op">=</span>[<span class="st">"cleaned_hm"</span>, <span class="st">"ground_truth_category"</span>])</span>
-<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-15"><a href="#cb1-15" aria-hidden="true" tabindex="-1"></a>moments[[<span class="st">"cleaned_hm"</span>, <span class="st">"ground_truth_category"</span>]].head()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<div class="cell-output cell-output-display" data-execution_count="1">
+<p>Imagine a personal journaling app where people record moments from their day and explore patterns over time. Rather than manually organizing every entry, a writer could receive suggested activity or experience tags, accept or correct them, and later browse a weekly or monthly summary of what they recorded. Mood could be recorded separately by the writer and displayed alongside these patterns.</p>
+<p>We will prototype one component of that larger application: <strong>suggesting a category for a positive experience</strong>. Our training data contain descriptions of happy moments, so we have no evidence yet that the classifier handles sad, stressful, or neutral entries appropriately. Supporting the full range of daily experiences would require broader training data and evaluation. The classifier does not estimate mood, summarize a whole day, or establish that particular activities cause changes in mood.</p>
+<p>This gives us a concrete goal for deployment: let a person try the tagging feature in a browser, then let a developer call it from a journaling app. Storing journal entries and dates, allowing tag corrections, and displaying trends would be further application features; here we focus on making the classifier available.</p>
+<section id="meet-the-data" class="level3">
+<h3 class="anchored" data-anchor-id="meet-the-data">Meet the data</h3>
+<p>We will use <a href="https://www.kaggle.com/datasets/ritresearch/happydb">HappyDB</a>, a dataset of short descriptions of happy moments. Let’s open the CSV and look at the descriptions alongside their recorded categories.</p>
+<p>The code assumes this notebook is running from <code>book/</code>, where <code>data/cleaned_hm.csv</code> and the <code>web_application</code> directory are located. We keep rows with both input text (<code>cleaned_hm</code>) and a target (<code>ground_truth_category</code>).</p>
+<div id="948ee0a0" class="cell" data-execution_count="1">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> joblib</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> pandas <span class="im">as</span> pd</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> sklearn.dummy <span class="im">import</span> DummyClassifier</span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> sklearn.feature_extraction.text <span class="im">import</span> CountVectorizer</span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> sklearn.linear_model <span class="im">import</span> LogisticRegression</span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> sklearn.metrics <span class="im">import</span> accuracy_score</span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> sklearn.model_selection <span class="im">import</span> GridSearchCV, StratifiedKFold, cross_validate, train_test_split</span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> sklearn.pipeline <span class="im">import</span> make_pipeline</span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a>moments <span class="op">=</span> pd.read_csv(<span class="st">"data/cleaned_hm.csv"</span>)</span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a>moments <span class="op">=</span> moments.dropna(subset<span class="op">=</span>[<span class="st">"cleaned_hm"</span>, <span class="st">"ground_truth_category"</span>])</span>
+<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a><span class="cf">with</span> pd.option_context(<span class="st">"display.max_colwidth"</span>, <span class="va">None</span>):</span>
+<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a>    display(moments[[<span class="st">"cleaned_hm"</span>, <span class="st">"ground_truth_category"</span>]].head())</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display">
+<div>
+
+
 <table class="dataframe caption-top table table-sm table-striped small" data-border="1">
 <thead>
 <tr class="header">
@@ -559,50 +558,312 @@ window.Quarto = {
 </tr>
 </tbody>
 </table>
+
 </div>
 </div>
-<p>Each row pairs a moment description with its recorded category. The text is our input; the category is the label we want to predict. We will now separate the inputs and labels and hold out a test set before fitting the pipeline.</p>
-<div id="d364a953" class="cell" data-execution_count="2">
+</div>
+<p>Each row is one moment description paired with a category label. This is a multiclass text-classification task: given the description, predict its category.</p>
+<p>Before exploring the data to make modeling decisions, hold out a test set. We use a stratified random split for this demonstration. This evaluates new descriptions drawn from this dataset, which may include writers represented in training. HappyDB contains several moments from some writers; if our intended use required entirely new writers, we would instead keep writers separate in training and evaluation. Neither split alone establishes performance in another language or population.</p>
+<div id="8309b48a" class="cell" data-execution_count="2">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb2"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a>X <span class="op">=</span> moments[<span class="st">"cleaned_hm"</span>]</span>
 <span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>y <span class="op">=</span> moments[<span class="st">"ground_truth_category"</span>]</span>
-<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a>X_train, X_test, y_train, y_test <span class="op">=</span> train_test_split(</span>
-<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a>    X, y, test_size<span class="op">=</span><span class="fl">0.2</span>, stratify<span class="op">=</span>y, random_state<span class="op">=</span><span class="dv">123</span></span>
-<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a>)</span>
-<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a>pipe_lr <span class="op">=</span> make_pipeline(</span>
-<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a>    CountVectorizer(stop_words<span class="op">=</span><span class="st">"english"</span>),</span>
-<span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a>    LogisticRegression(max_iter<span class="op">=</span><span class="dv">2000</span>, random_state<span class="op">=</span><span class="dv">123</span>),</span>
-<span id="cb2-10"><a href="#cb2-10" aria-hidden="true" tabindex="-1"></a>)</span>
-<span id="cb2-11"><a href="#cb2-11" aria-hidden="true" tabindex="-1"></a>pipe_lr.fit(X_train, y_train)</span>
-<span id="cb2-12"><a href="#cb2-12" aria-hidden="true" tabindex="-1"></a>baseline <span class="op">=</span> DummyClassifier(strategy<span class="op">=</span><span class="st">"most_frequent"</span>).fit(X_train, y_train)</span>
-<span id="cb2-13"><a href="#cb2-13" aria-hidden="true" tabindex="-1"></a>pd.Series({</span>
-<span id="cb2-14"><a href="#cb2-14" aria-hidden="true" tabindex="-1"></a>    <span class="st">"baseline test accuracy"</span>: accuracy_score(y_test, baseline.predict(X_test)),</span>
-<span id="cb2-15"><a href="#cb2-15" aria-hidden="true" tabindex="-1"></a>    <span class="st">"pipeline test accuracy"</span>: accuracy_score(y_test, pipe_lr.predict(X_test)),</span>
-<span id="cb2-16"><a href="#cb2-16" aria-hidden="true" tabindex="-1"></a>})</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<div class="cell-output cell-output-display" data-execution_count="2">
-<pre><code>baseline test accuracy    0.340531
-pipeline test accuracy    0.825487
-dtype: float64</code></pre>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>X_train, X_test, y_train, y_test <span class="op">=</span> train_test_split(</span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a>    X, y, test_size<span class="op">=</span><span class="fl">0.2</span>, stratify<span class="op">=</span>y, random_state<span class="op">=</span><span class="dv">123</span></span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"Number of target categories:"</span>, y_train.nunique())</span>
+<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a>category_counts <span class="op">=</span> y_train.value_counts()</span>
+<span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a>pd.DataFrame({</span>
+<span id="cb2-10"><a href="#cb2-10" aria-hidden="true" tabindex="-1"></a>    <span class="st">"training examples"</span>: category_counts,</span>
+<span id="cb2-11"><a href="#cb2-11" aria-hidden="true" tabindex="-1"></a>    <span class="st">"proportion"</span>: category_counts <span class="op">/</span> <span class="bu">len</span>(y_train),</span>
+<span id="cb2-12"><a href="#cb2-12" aria-hidden="true" tabindex="-1"></a>})</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>Number of target categories: 7</code></pre>
+</div>
+<div class="cell-output cell-output-display">
+<div>
+
+
+<table class="dataframe caption-top table table-sm table-striped small" data-border="1">
+<thead>
+<tr class="header">
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th">training examples</th>
+<th data-quarto-table-cell-role="th">proportion</th>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">ground_truth_category</th>
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th"></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">affection</th>
+<td>3848</td>
+<td>0.340531</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">achievement</th>
+<td>3421</td>
+<td>0.302743</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">bonding</th>
+<td>1400</td>
+<td>0.123894</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">enjoy_the_moment</th>
+<td>1211</td>
+<td>0.107168</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">leisure</th>
+<td>1045</td>
+<td>0.092478</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">nature</th>
+<td>202</td>
+<td>0.017876</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">exercise</th>
+<td>173</td>
+<td>0.015310</td>
+</tr>
+</tbody>
+</table>
+
 </div>
 </div>
-<p>We keep the model configuration fixed here: our purpose is to demonstrate deployment, not to repeat model selection. In a project, preprocessing choices, model choices, and tuning would use the training data with validation or cross-validation before final test evaluation.</p>
-<p>This split estimates performance on held-out moment descriptions drawn from this dataset. It does not establish performance on another language, a different population, or a different use of the categories. HappyDB also contains multiple moments from some writers. If our goal were performance on entirely new writers, we would split by writer rather than let a writer contribute to both sets. Deployment does not repair an evaluation that answers the wrong question.</p>
-<section id="save-the-whole-pipeline" class="level4">
-<h4 class="anchored" data-anchor-id="save-the-whole-pipeline">Save the whole pipeline</h4>
-<p>The vectorizer has learned a vocabulary and the classifier has learned coefficients for that representation. Saving only the classifier would leave the application without the transformation it needs. Save the fitted <strong>pipeline</strong>, so new text follows the same steps as training text.</p>
-<div id="bb711eff" class="cell" data-execution_count="3">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb4"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> directory <span class="kw">in</span> [Path(<span class="st">"web_application"</span>), Path(<span class="st">"web_api"</span>)]:</span>
-<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>    joblib.dump(pipe_lr, directory <span class="op">/</span> <span class="st">"moment_predictor.joblib"</span>, compress<span class="op">=</span><span class="dv">3</span>)</span>
-<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a>model <span class="op">=</span> joblib.load(<span class="st">"web_application/moment_predictor.joblib"</span>)</span>
-<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a>text <span class="op">=</span> <span class="st">"I had a lovely dinner with my friends."</span></span>
-<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a><span class="cf">assert</span> model.predict([text])[<span class="dv">0</span>] <span class="op">==</span> pipe_lr.predict([text])[<span class="dv">0</span>]</span>
-<span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a>model.predict([text])[<span class="dv">0</span>]</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<div class="cell-output cell-output-display" data-execution_count="3">
+</div>
+<p>The training data contain seven categories, with substantially different frequencies. A classifier that always predicts the most frequent category could achieve a nontrivial accuracy without recognizing the others.</p>
+<p>We will use accuracy to select and evaluate the model, comparing it with the majority-class baseline. Overall accuracy can hide weaker performance on less common categories, so it does not give a complete account of the model’s errors.</p>
+</section>
+<section id="compare-a-baseline-and-tune-a-pipeline" class="level3">
+<h3 class="anchored" data-anchor-id="compare-a-baseline-and-tune-a-pipeline">Compare a baseline and tune a pipeline</h3>
+<p>Start with <code>DummyClassifier</code>, then compare a text-classification pipeline using the same cross-validation folds. The vocabulary must be learned inside each fold, so <code>CountVectorizer</code> belongs inside the pipeline we pass to the search.</p>
+<p>We keep the search small: unigram versus unigram-and-bigram features, and two values of logistic regression’s <code>C</code>. These four candidates illustrate our usual workflow without making an extensive search the focus of the chapter. The stop-word setting is fixed for this demo; it is another choice we could investigate during development.</p>
+<div id="5e187da3" class="cell" data-execution_count="3">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb4"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a>cv <span class="op">=</span> StratifiedKFold(n_splits<span class="op">=</span><span class="dv">3</span>, shuffle<span class="op">=</span><span class="va">True</span>, random_state<span class="op">=</span><span class="dv">123</span>)</span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>baseline <span class="op">=</span> DummyClassifier(strategy<span class="op">=</span><span class="st">"most_frequent"</span>)</span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a>baseline_cv <span class="op">=</span> cross_validate(</span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a>    baseline, X_train, y_train, cv<span class="op">=</span>cv, scoring<span class="op">=</span><span class="st">"accuracy"</span></span>
+<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a>pipe_lr <span class="op">=</span> make_pipeline(</span>
+<span id="cb4-8"><a href="#cb4-8" aria-hidden="true" tabindex="-1"></a>    CountVectorizer(stop_words<span class="op">=</span><span class="st">"english"</span>),</span>
+<span id="cb4-9"><a href="#cb4-9" aria-hidden="true" tabindex="-1"></a>    LogisticRegression(max_iter<span class="op">=</span><span class="dv">2000</span>, random_state<span class="op">=</span><span class="dv">123</span>),</span>
+<span id="cb4-10"><a href="#cb4-10" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb4-11"><a href="#cb4-11" aria-hidden="true" tabindex="-1"></a>param_grid <span class="op">=</span> {</span>
+<span id="cb4-12"><a href="#cb4-12" aria-hidden="true" tabindex="-1"></a>    <span class="st">"countvectorizer__ngram_range"</span>: [(<span class="dv">1</span>, <span class="dv">1</span>), (<span class="dv">1</span>, <span class="dv">2</span>)],</span>
+<span id="cb4-13"><a href="#cb4-13" aria-hidden="true" tabindex="-1"></a>    <span class="st">"logisticregression__C"</span>: [<span class="fl">0.1</span>, <span class="fl">1.0</span>],</span>
+<span id="cb4-14"><a href="#cb4-14" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb4-15"><a href="#cb4-15" aria-hidden="true" tabindex="-1"></a>search <span class="op">=</span> GridSearchCV(</span>
+<span id="cb4-16"><a href="#cb4-16" aria-hidden="true" tabindex="-1"></a>    pipe_lr, param_grid, scoring<span class="op">=</span><span class="st">"accuracy"</span>, cv<span class="op">=</span>cv,</span>
+<span id="cb4-17"><a href="#cb4-17" aria-hidden="true" tabindex="-1"></a>    n_jobs<span class="op">=</span><span class="dv">1</span>,</span>
+<span id="cb4-18"><a href="#cb4-18" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb4-19"><a href="#cb4-19" aria-hidden="true" tabindex="-1"></a>search.fit(X_train, y_train)</span>
+<span id="cb4-20"><a href="#cb4-20" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-21"><a href="#cb4-21" aria-hidden="true" tabindex="-1"></a>cv_results <span class="op">=</span> pd.DataFrame(search.cv_results_)</span>
+<span id="cb4-22"><a href="#cb4-22" aria-hidden="true" tabindex="-1"></a>cv_results[[</span>
+<span id="cb4-23"><a href="#cb4-23" aria-hidden="true" tabindex="-1"></a>    <span class="st">"param_countvectorizer__ngram_range"</span>, <span class="st">"param_logisticregression__C"</span>,</span>
+<span id="cb4-24"><a href="#cb4-24" aria-hidden="true" tabindex="-1"></a>    <span class="st">"mean_test_score"</span>, <span class="st">"rank_test_score"</span>,</span>
+<span id="cb4-25"><a href="#cb4-25" aria-hidden="true" tabindex="-1"></a>]].sort_values(<span class="st">"rank_test_score"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display">
+<div>
+
+
+<table class="dataframe caption-top table table-sm table-striped small" data-border="1">
+<thead>
+<tr class="header">
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th">param_countvectorizer__ngram_range</th>
+<th data-quarto-table-cell-role="th">param_logisticregression__C</th>
+<th data-quarto-table-cell-role="th">mean_test_score</th>
+<th data-quarto-table-cell-role="th">rank_test_score</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">3</th>
+<td>(1, 2)</td>
+<td>1.0</td>
+<td>0.821328</td>
+<td>1</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">1</th>
+<td>(1, 1)</td>
+<td>1.0</td>
+<td>0.821328</td>
+<td>2</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">2</th>
+<td>(1, 2)</td>
+<td>0.1</td>
+<td>0.791239</td>
+<td>3</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">0</th>
+<td>(1, 1)</td>
+<td>0.1</td>
+<td>0.788938</td>
+<td>4</td>
+</tr>
+</tbody>
+</table>
+
+</div>
+</div>
+</div>
+<div id="9527f73b" class="cell" data-execution_count="4">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb5"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a>pd.DataFrame({</span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>    <span class="st">"baseline"</span>: {</span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>        <span class="st">"CV accuracy"</span>: baseline_cv[<span class="st">"test_score"</span>].mean(),</span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a>    },</span>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a>    <span class="st">"selected pipeline"</span>: {</span>
+<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a>        <span class="st">"CV accuracy"</span>: search.best_score_,</span>
+<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a>    },</span>
+<span id="cb5-8"><a href="#cb5-8" aria-hidden="true" tabindex="-1"></a>}).T</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display">
+<div>
+
+
+<table class="dataframe caption-top table table-sm table-striped small" data-border="1">
+<thead>
+<tr class="header">
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th">CV accuracy</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">baseline</th>
+<td>0.340531</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">selected pipeline</th>
+<td>0.821328</td>
+</tr>
+</tbody>
+</table>
+
+</div>
+</div>
+</div>
+<p>The column named <code>mean_test_score</code> in <code>cv_results_</code> refers to held-out <strong>validation folds within the training set</strong>, not our final test set. We have not used <code>X_test</code> to select a candidate.</p>
+<p>With <code>scoring="accuracy"</code> and the default <code>refit=True</code>, the search selects the candidate with the highest mean validation accuracy and refits it on all of <code>X_train</code>. That fitted pipeline is available as <code>best_estimator_</code>; there is no need to call <code>fit</code> again.</p>
+<div id="00bb110a" class="cell" data-execution_count="5">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb6"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a>final_model <span class="op">=</span> search.best_estimator_</span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a>search.best_params_</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display">
+<pre><code>{'countvectorizer__ngram_range': (1, 2), 'logisticregression__C': 1.0}</code></pre>
+</div>
+</div>
+</section>
+<section id="evaluate-the-selected-model" class="level3">
+<h3 class="anchored" data-anchor-id="evaluate-the-selected-model">Evaluate the selected model</h3>
+<p>Our choices are now fixed. Fit the baseline on the training data and evaluate both models once on the held-out test set. These scores estimate performance under the splitting assumptions above; they are not grounds for changing the configuration and continuing to call the same test set untouched.</p>
+<div id="d7683d08" class="cell" data-execution_count="6">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb8"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a>baseline.fit(X_train, y_train)</span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a>test_results <span class="op">=</span> {}</span>
+<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> name, estimator <span class="kw">in</span> [(<span class="st">"baseline"</span>, baseline), (<span class="st">"selected pipeline"</span>, final_model)]:</span>
+<span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a>    predictions <span class="op">=</span> estimator.predict(X_test)</span>
+<span id="cb8-5"><a href="#cb8-5" aria-hidden="true" tabindex="-1"></a>    test_results[name] <span class="op">=</span> {</span>
+<span id="cb8-6"><a href="#cb8-6" aria-hidden="true" tabindex="-1"></a>        <span class="st">"test accuracy"</span>: accuracy_score(y_test, predictions),</span>
+<span id="cb8-7"><a href="#cb8-7" aria-hidden="true" tabindex="-1"></a>    }</span>
+<span id="cb8-8"><a href="#cb8-8" aria-hidden="true" tabindex="-1"></a>pd.DataFrame(test_results).T</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display">
+<div>
+
+
+<table class="dataframe caption-top table table-sm table-striped small" data-border="1">
+<thead>
+<tr class="header">
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th">test accuracy</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">baseline</th>
+<td>0.340531</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">selected pipeline</th>
+<td>0.830442</td>
+</tr>
+</tbody>
+</table>
+
+</div>
+</div>
+</div>
+<div id="1691afa1" class="cell" data-execution_count="7">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb9"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a>text <span class="op">=</span> <span class="st">"I had a lovely dinner with my friends."</span></span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a>final_model.predict([text])[<span class="dv">0</span>]</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display">
 <pre><code>'bonding'</code></pre>
 </div>
 </div>
-<p>The input is a list containing one string because <code>predict</code> expects a collection of examples. Loading this file restores the fitted objects; it does not refit them.</p>
+</section>
+<section id="our-model-works-in-the-notebook.-now-what" class="level3">
+<h3 class="anchored" data-anchor-id="our-model-works-in-the-notebook.-now-what">Our model works in the notebook. Now what?</h3>
+<p>We have followed our usual workflow: examine training data, establish a baseline, tune a pipeline with cross-validation, select a model, and evaluate it on held-out data. We can call <code>predict</code> ourselves. How could someone else use it?</p>
+<p>Consider these two situations before reading on. What would each person need from us?</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Situation</th>
+<th>What the person needs</th>
+<th>What we can build</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>A friend without a programming background wants to try the journal-tagging feature.</td>
+<td>A place to enter a positive experience and see a suggested category in a browser.</td>
+<td>A web interface.</td>
+</tr>
+<tr class="even">
+<td>A colleague wants to integrate category suggestions into a journaling app.</td>
+<td>A way for their program to send entry text and receive a suggested category as structured data.</td>
+<td>An API.</td>
+</tr>
+</tbody>
+</table>
+<p>Both approaches use the <strong>same fitted pipeline</strong>. What changes is how the input reaches it and how the result is returned. The friend should not have to install our development tools, and the colleague should not have to retrain our model for each prediction.</p>
+<p>The next section walks through both approaches step by step. We first save the fitted pipeline for reuse, then build a web interface and add API access using <a href="https://flask.palletsprojects.com/en/stable/quickstart/">Flask</a>. Finally, we deploy the application on <a href="https://render.com/docs/deploy-flask">Render</a>, so someone else can use either interface without running the app on their own computer. Deployment makes a system available in the environment where it will be used; it does not establish that its predictions are suitable for every use.</p>
+</section>
+</section>
+<section id="build-and-deploy-the-happydb-app" class="level2">
+<h2 class="anchored" data-anchor-id="build-and-deploy-the-happydb-app">Build and deploy the HappyDB app</h2>
+<section id="save-and-load-the-whole-pipeline" class="level3">
+<h3 class="anchored" data-anchor-id="save-and-load-the-whole-pipeline">Save and load the whole pipeline</h3>
+<p>The vectorizer has learned a vocabulary and the classifier has learned coefficients for that representation. Saving only the classifier would leave the application without the transformation it needs. Save the complete fitted <strong>pipeline</strong>, so new text follows the same steps as training text. We save the selected model, not the unfitted pipeline originally passed into the search.</p>
+<div id="3a7f0278" class="cell" data-execution_count="8">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb11"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a>joblib.dump(final_model, <span class="st">"web_application/moment_predictor.joblib"</span>)</span>
+<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a>model <span class="op">=</span> joblib.load(<span class="st">"web_application/moment_predictor.joblib"</span>)</span>
+<span id="cb11-4"><a href="#cb11-4" aria-hidden="true" tabindex="-1"></a>text <span class="op">=</span> <span class="st">"I had a lovely dinner with my friends."</span></span>
+<span id="cb11-5"><a href="#cb11-5" aria-hidden="true" tabindex="-1"></a><span class="cf">assert</span> model.predict([text])[<span class="dv">0</span>] <span class="op">==</span> final_model.predict([text])[<span class="dv">0</span>]</span>
+<span id="cb11-6"><a href="#cb11-6" aria-hidden="true" tabindex="-1"></a>model.predict([text])[<span class="dv">0</span>]</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display">
+<pre><code>'bonding'</code></pre>
+</div>
+</div>
+<p><code>joblib.dump</code> saves the fitted pipeline to a file in <code>web_application</code>. Our Flask app will load this file with <code>joblib.load</code> to make predictions without training again. The example checks that the loaded pipeline gives the same prediction as <code>final_model</code>.</p>
+<p>The input is a list containing one string because <code>predict</code> expects a collection of examples. Loading the file restores both the fitted vectorizer and the classifier; it does not refit them.</p>
 <div class="callout callout-style-default callout-warning callout-titled">
 <div class="callout-header d-flex align-content-center">
 <div class="callout-icon-container">
@@ -616,7 +877,6 @@ dtype: float64</code></pre>
 <p>Only load <code>joblib</code> files from a trusted source: loading can execute code. A saved scikit-learn object also depends on the software used to create it. Keep training and serving versions consistent and record the dependencies alongside the artifact. See scikit-learn’s <a href="https://scikit-learn.org/stable/model_persistence.html">model persistence guidance</a>.</p>
 </div>
 </div>
-</section>
 <section id="should-we-retrain-on-all-the-data" class="level4">
 <h4 class="anchored" data-anchor-id="should-we-retrain-on-all-the-data">Should we retrain on all the data?</h4>
 <p>After fixing the approach and completing evaluation, a team may refit it on all available labeled data. This can make more data available for learning, but the resulting artifact is different from the one evaluated. The earlier test score is evidence about the development procedure under its evaluation conditions, not a fresh measurement of this refitted artifact. Further tuning in response to test results would require new held-out evidence.</p>
@@ -626,56 +886,57 @@ dtype: float64</code></pre>
 <section id="start-with-a-web-interface" class="level3">
 <h3 class="anchored" data-anchor-id="start-with-a-web-interface">Start with a web interface</h3>
 <p>Before studying the code, try the browser demo. From the repository root (the directory containing <code>pyproject.toml</code>), run:</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb6"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="ex">uv</span> sync</span>
-<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a><span class="ex">uv</span> run python book/web_application/app.py</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb13"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a><span class="ex">uv</span> sync</span>
+<span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a><span class="ex">uv</span> run python book/web_application/app.py</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <p><code>uv sync</code> installs the project dependencies into <code>.venv</code>; <code>uv run</code> runs the app in that environment, so no manual activation is needed.</p>
 <p>Open <code>http://127.0.0.1:5000</code> in a browser. Enter “I had a lovely dinner with my friends.” and select <strong>Predict category</strong>. The page should display a category. Try another fictional moment and notice that the model always chooses one of its learned categories; this does not mean every input fits those categories well. Keep the server running while examining the code. Press Ctrl+C in the terminal when you are finished.</p>
 <p>The app needs the saved pipeline created above. If the file is missing, run the training and saving cells first. If port 5000 is occupied, stop the earlier server or use <code>uv run python -m flask --app book/web_application/app.py run --port 5001</code> and open the corresponding address.</p>
 <section id="how-the-page-reaches-the-model" class="level4">
 <h4 class="anchored" data-anchor-id="how-the-page-reaches-the-model">How the page reaches the model</h4>
+<p><strong>Flask</strong> is a Python web framework: it provides tools for writing programs that receive web requests and send responses. In our app, the browser displays the form, while Flask runs on the server. Flask receives the submitted text, passes it to our Python prediction function, and returns a page containing the result. The saved scikit-learn pipeline still performs the prediction; Flask handles the communication around it.</p>
 <p>Flask associates a URL with a Python function using a <strong>route</strong>. Visiting <code>/</code> sends a GET request, which displays the form. Submitting it sends a POST request containing a field named <code>text</code>. The route reads that field, calls our prediction function, and renders the same page with the result.</p>
 <p>Here is the browser-facing part of <code>web_application/app.py</code>. The file also contains the API route introduced next.</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb7"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="co">"""Chapter 23: one Flask application with a web form and a JSON API."""</span></span>
-<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> pathlib <span class="im">import</span> Path</span>
-<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> joblib</span>
-<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> flask <span class="im">import</span> Flask, jsonify, render_template, request</span>
-<span id="cb7-6"><a href="#cb7-6" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb7-7"><a href="#cb7-7" aria-hidden="true" tabindex="-1"></a>app <span class="op">=</span> Flask(<span class="va">__name__</span>)</span>
-<span id="cb7-8"><a href="#cb7-8" aria-hidden="true" tabindex="-1"></a>model <span class="op">=</span> joblib.load(Path(<span class="va">__file__</span>).parent <span class="op">/</span> <span class="st">"moment_predictor.joblib"</span>)</span>
-<span id="cb7-9"><a href="#cb7-9" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb7-10"><a href="#cb7-10" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb7-11"><a href="#cb7-11" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> predict_moment(text):</span>
-<span id="cb7-12"><a href="#cb7-12" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="kw">not</span> <span class="bu">isinstance</span>(text, <span class="bu">str</span>) <span class="kw">or</span> <span class="kw">not</span> text.strip():</span>
-<span id="cb7-13"><a href="#cb7-13" aria-hidden="true" tabindex="-1"></a>        <span class="cf">raise</span> <span class="pp">ValueError</span>(<span class="st">"Please describe a happy moment first."</span>)</span>
-<span id="cb7-14"><a href="#cb7-14" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="bu">len</span>(text) <span class="op">&gt;</span> <span class="dv">5000</span>:</span>
-<span id="cb7-15"><a href="#cb7-15" aria-hidden="true" tabindex="-1"></a>        <span class="cf">raise</span> <span class="pp">ValueError</span>(<span class="st">"Please use at most 5000 characters."</span>)</span>
-<span id="cb7-16"><a href="#cb7-16" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="bu">str</span>(model.predict([text])[<span class="dv">0</span>])</span>
-<span id="cb7-17"><a href="#cb7-17" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb7-18"><a href="#cb7-18" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb7-19"><a href="#cb7-19" aria-hidden="true" tabindex="-1"></a><span class="at">@app.route</span>(<span class="st">"/"</span>, methods<span class="op">=</span>[<span class="st">"GET"</span>, <span class="st">"POST"</span>])</span>
-<span id="cb7-20"><a href="#cb7-20" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> index():</span>
-<span id="cb7-21"><a href="#cb7-21" aria-hidden="true" tabindex="-1"></a>    text, prediction, error <span class="op">=</span> <span class="st">""</span>, <span class="va">None</span>, <span class="va">None</span></span>
-<span id="cb7-22"><a href="#cb7-22" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> request.method <span class="op">==</span> <span class="st">"POST"</span>:</span>
-<span id="cb7-23"><a href="#cb7-23" aria-hidden="true" tabindex="-1"></a>        text <span class="op">=</span> request.form.get(<span class="st">"text"</span>, <span class="st">""</span>)</span>
-<span id="cb7-24"><a href="#cb7-24" aria-hidden="true" tabindex="-1"></a>        <span class="cf">try</span>:</span>
-<span id="cb7-25"><a href="#cb7-25" aria-hidden="true" tabindex="-1"></a>            prediction <span class="op">=</span> predict_moment(text)</span>
-<span id="cb7-26"><a href="#cb7-26" aria-hidden="true" tabindex="-1"></a>        <span class="cf">except</span> <span class="pp">ValueError</span> <span class="im">as</span> exc:</span>
-<span id="cb7-27"><a href="#cb7-27" aria-hidden="true" tabindex="-1"></a>            error <span class="op">=</span> <span class="bu">str</span>(exc)</span>
-<span id="cb7-28"><a href="#cb7-28" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> render_template(<span class="st">"home.html"</span>, text<span class="op">=</span>text, prediction<span class="op">=</span>prediction, error<span class="op">=</span>error)</span>
-<span id="cb7-29"><a href="#cb7-29" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb7-30"><a href="#cb7-30" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb7-31"><a href="#cb7-31" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> <span class="va">__name__</span> <span class="op">==</span> <span class="st">"__main__"</span>:</span>
-<span id="cb7-32"><a href="#cb7-32" aria-hidden="true" tabindex="-1"></a>    app.run(host<span class="op">=</span><span class="st">"127.0.0.1"</span>, port<span class="op">=</span><span class="dv">5000</span>, debug<span class="op">=</span><span class="va">False</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb14"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a><span class="co">"""Chapter 23: one Flask application with a web form and a JSON API."""</span></span>
+<span id="cb14-2"><a href="#cb14-2" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> pathlib <span class="im">import</span> Path</span>
+<span id="cb14-3"><a href="#cb14-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb14-4"><a href="#cb14-4" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> joblib</span>
+<span id="cb14-5"><a href="#cb14-5" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> flask <span class="im">import</span> Flask, jsonify, render_template, request</span>
+<span id="cb14-6"><a href="#cb14-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb14-7"><a href="#cb14-7" aria-hidden="true" tabindex="-1"></a>app <span class="op">=</span> Flask(<span class="va">__name__</span>)</span>
+<span id="cb14-8"><a href="#cb14-8" aria-hidden="true" tabindex="-1"></a>model <span class="op">=</span> joblib.load(Path(<span class="va">__file__</span>).parent <span class="op">/</span> <span class="st">"moment_predictor.joblib"</span>)</span>
+<span id="cb14-9"><a href="#cb14-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb14-10"><a href="#cb14-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb14-11"><a href="#cb14-11" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> predict_moment(text):</span>
+<span id="cb14-12"><a href="#cb14-12" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="kw">not</span> <span class="bu">isinstance</span>(text, <span class="bu">str</span>) <span class="kw">or</span> <span class="kw">not</span> text.strip():</span>
+<span id="cb14-13"><a href="#cb14-13" aria-hidden="true" tabindex="-1"></a>        <span class="cf">raise</span> <span class="pp">ValueError</span>(<span class="st">"Please describe a happy moment first."</span>)</span>
+<span id="cb14-14"><a href="#cb14-14" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="bu">len</span>(text) <span class="op">&gt;</span> <span class="dv">5000</span>:</span>
+<span id="cb14-15"><a href="#cb14-15" aria-hidden="true" tabindex="-1"></a>        <span class="cf">raise</span> <span class="pp">ValueError</span>(<span class="st">"Please use at most 5000 characters."</span>)</span>
+<span id="cb14-16"><a href="#cb14-16" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="bu">str</span>(model.predict([text])[<span class="dv">0</span>])</span>
+<span id="cb14-17"><a href="#cb14-17" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb14-18"><a href="#cb14-18" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb14-19"><a href="#cb14-19" aria-hidden="true" tabindex="-1"></a><span class="at">@app.route</span>(<span class="st">"/"</span>, methods<span class="op">=</span>[<span class="st">"GET"</span>, <span class="st">"POST"</span>])</span>
+<span id="cb14-20"><a href="#cb14-20" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> index():</span>
+<span id="cb14-21"><a href="#cb14-21" aria-hidden="true" tabindex="-1"></a>    text, prediction, error <span class="op">=</span> <span class="st">""</span>, <span class="va">None</span>, <span class="va">None</span></span>
+<span id="cb14-22"><a href="#cb14-22" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> request.method <span class="op">==</span> <span class="st">"POST"</span>:</span>
+<span id="cb14-23"><a href="#cb14-23" aria-hidden="true" tabindex="-1"></a>        text <span class="op">=</span> request.form.get(<span class="st">"text"</span>, <span class="st">""</span>)</span>
+<span id="cb14-24"><a href="#cb14-24" aria-hidden="true" tabindex="-1"></a>        <span class="cf">try</span>:</span>
+<span id="cb14-25"><a href="#cb14-25" aria-hidden="true" tabindex="-1"></a>            prediction <span class="op">=</span> predict_moment(text)</span>
+<span id="cb14-26"><a href="#cb14-26" aria-hidden="true" tabindex="-1"></a>        <span class="cf">except</span> <span class="pp">ValueError</span> <span class="im">as</span> exc:</span>
+<span id="cb14-27"><a href="#cb14-27" aria-hidden="true" tabindex="-1"></a>            error <span class="op">=</span> <span class="bu">str</span>(exc)</span>
+<span id="cb14-28"><a href="#cb14-28" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> render_template(<span class="st">"home.html"</span>, text<span class="op">=</span>text, prediction<span class="op">=</span>prediction, error<span class="op">=</span>error)</span>
+<span id="cb14-29"><a href="#cb14-29" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb14-30"><a href="#cb14-30" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb14-31"><a href="#cb14-31" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> <span class="va">__name__</span> <span class="op">==</span> <span class="st">"__main__"</span>:</span>
+<span id="cb14-32"><a href="#cb14-32" aria-hidden="true" tabindex="-1"></a>    app.run(host<span class="op">=</span><span class="st">"127.0.0.1"</span>, port<span class="op">=</span><span class="dv">5000</span>, debug<span class="op">=</span><span class="va">False</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <p>The pipeline loads once when the app starts. Both the browser route and the API route will call <code>predict_moment</code>, which checks the input and predicts one category. We do not need to train inside a request or store the user’s text in a session.</p>
 <p>Flask fills in an HTML <strong>template</strong> to produce the page. In <code>templates/home.html</code>, the essential form and result display are:</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb8"><pre class="sourceCode html code-with-copy"><code class="sourceCode html"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="dt">&lt;</span><span class="kw">form</span><span class="ot"> method</span><span class="op">=</span><span class="st">"post"</span><span class="ot"> action</span><span class="op">=</span><span class="st">"{{ url_for('index') }}"</span><span class="dt">&gt;</span></span>
-<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&lt;</span><span class="kw">label</span><span class="ot"> for</span><span class="op">=</span><span class="st">"text"</span><span class="dt">&gt;</span>Your happy moment<span class="dt">&lt;/</span><span class="kw">label</span><span class="dt">&gt;</span></span>
-<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&lt;</span><span class="kw">textarea</span><span class="ot"> id</span><span class="op">=</span><span class="st">"text"</span><span class="ot"> name</span><span class="op">=</span><span class="st">"text"</span><span class="ot"> rows</span><span class="op">=</span><span class="st">"4"</span><span class="ot"> maxlength</span><span class="op">=</span><span class="st">"5000"</span><span class="ot"> required</span><span class="dt">&gt;</span>{{ text }}<span class="dt">&lt;/</span><span class="kw">textarea</span><span class="dt">&gt;</span></span>
-<span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&lt;</span><span class="kw">button</span><span class="ot"> type</span><span class="op">=</span><span class="st">"submit"</span><span class="dt">&gt;</span>Predict category<span class="dt">&lt;/</span><span class="kw">button</span><span class="dt">&gt;</span></span>
-<span id="cb8-5"><a href="#cb8-5" aria-hidden="true" tabindex="-1"></a><span class="dt">&lt;/</span><span class="kw">form</span><span class="dt">&gt;</span></span>
-<span id="cb8-6"><a href="#cb8-6" aria-hidden="true" tabindex="-1"></a>{% if error %}<span class="dt">&lt;</span><span class="kw">p</span><span class="ot"> role</span><span class="op">=</span><span class="st">"alert"</span><span class="dt">&gt;</span>{{ error }}<span class="dt">&lt;/</span><span class="kw">p</span><span class="dt">&gt;</span>{% endif %}</span>
-<span id="cb8-7"><a href="#cb8-7" aria-hidden="true" tabindex="-1"></a>{% if prediction %}<span class="dt">&lt;</span><span class="kw">p</span><span class="dt">&gt;</span>Predicted category: {{ prediction }}<span class="dt">&lt;/</span><span class="kw">p</span><span class="dt">&gt;</span>{% endif %}</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb15"><pre class="sourceCode html code-with-copy"><code class="sourceCode html"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a><span class="dt">&lt;</span><span class="kw">form</span><span class="ot"> method</span><span class="op">=</span><span class="st">"post"</span><span class="ot"> action</span><span class="op">=</span><span class="st">"{{ url_for('index') }}"</span><span class="dt">&gt;</span></span>
+<span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&lt;</span><span class="kw">label</span><span class="ot"> for</span><span class="op">=</span><span class="st">"text"</span><span class="dt">&gt;</span>Your happy moment<span class="dt">&lt;/</span><span class="kw">label</span><span class="dt">&gt;</span></span>
+<span id="cb15-3"><a href="#cb15-3" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&lt;</span><span class="kw">textarea</span><span class="ot"> id</span><span class="op">=</span><span class="st">"text"</span><span class="ot"> name</span><span class="op">=</span><span class="st">"text"</span><span class="ot"> rows</span><span class="op">=</span><span class="st">"4"</span><span class="ot"> maxlength</span><span class="op">=</span><span class="st">"5000"</span><span class="ot"> required</span><span class="dt">&gt;</span>{{ text }}<span class="dt">&lt;/</span><span class="kw">textarea</span><span class="dt">&gt;</span></span>
+<span id="cb15-4"><a href="#cb15-4" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&lt;</span><span class="kw">button</span><span class="ot"> type</span><span class="op">=</span><span class="st">"submit"</span><span class="dt">&gt;</span>Predict category<span class="dt">&lt;/</span><span class="kw">button</span><span class="dt">&gt;</span></span>
+<span id="cb15-5"><a href="#cb15-5" aria-hidden="true" tabindex="-1"></a><span class="dt">&lt;/</span><span class="kw">form</span><span class="dt">&gt;</span></span>
+<span id="cb15-6"><a href="#cb15-6" aria-hidden="true" tabindex="-1"></a>{% if error %}<span class="dt">&lt;</span><span class="kw">p</span><span class="ot"> role</span><span class="op">=</span><span class="st">"alert"</span><span class="dt">&gt;</span>{{ error }}<span class="dt">&lt;/</span><span class="kw">p</span><span class="dt">&gt;</span>{% endif %}</span>
+<span id="cb15-7"><a href="#cb15-7" aria-hidden="true" tabindex="-1"></a>{% if prediction %}<span class="dt">&lt;</span><span class="kw">p</span><span class="dt">&gt;</span>Predicted category: {{ prediction }}<span class="dt">&lt;/</span><span class="kw">p</span><span class="dt">&gt;</span>{% endif %}</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <p>The <code>name="text"</code> attribute matches <code>request.form.get("text", "")</code> in Python. The expressions in double braces insert values supplied by <code>render_template</code>; the <code>if</code> blocks display an error or a prediction only when one is available. Flask escapes inserted values in HTML templates, so submitted text is displayed as text rather than executed as HTML. The full template adds a title, instructions, and a little styling.</p>
 </section>
 </section>
@@ -683,30 +944,33 @@ dtype: float64</code></pre>
 <h3 class="anchored" data-anchor-id="add-api-access-to-the-same-app">Add API access to the same app</h3>
 <p>A person can use the form, but another application needs a predictable input and output format. An <strong>API endpoint</strong> is a URL that accepts a request and returns data under an agreed interface. Our <code>/predict</code> endpoint accepts a POST request with a JSON object containing <code>text</code> and returns a JSON object containing <code>prediction</code>.</p>
 <p>Add this route above the final <code>if __name__ == "__main__":</code> block. It is already included in the supplied app:</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb9"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="at">@app.post</span>(<span class="st">"/predict"</span>)</span>
-<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> predict():</span>
-<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a>    content <span class="op">=</span> request.get_json(silent<span class="op">=</span><span class="va">True</span>)</span>
-<span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a>    text <span class="op">=</span> content.get(<span class="st">"text"</span>) <span class="cf">if</span> <span class="bu">isinstance</span>(content, <span class="bu">dict</span>) <span class="cf">else</span> <span class="va">None</span></span>
-<span id="cb9-5"><a href="#cb9-5" aria-hidden="true" tabindex="-1"></a>    <span class="cf">try</span>:</span>
-<span id="cb9-6"><a href="#cb9-6" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> jsonify(prediction<span class="op">=</span>predict_moment(text))</span>
-<span id="cb9-7"><a href="#cb9-7" aria-hidden="true" tabindex="-1"></a>    <span class="cf">except</span> <span class="pp">ValueError</span> <span class="im">as</span> exc:</span>
-<span id="cb9-8"><a href="#cb9-8" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> jsonify(error<span class="op">=</span><span class="bu">str</span>(exc)), <span class="dv">400</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb16"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a><span class="at">@app.post</span>(<span class="st">"/predict"</span>)</span>
+<span id="cb16-2"><a href="#cb16-2" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> predict():</span>
+<span id="cb16-3"><a href="#cb16-3" aria-hidden="true" tabindex="-1"></a>    content <span class="op">=</span> request.get_json(silent<span class="op">=</span><span class="va">True</span>)</span>
+<span id="cb16-4"><a href="#cb16-4" aria-hidden="true" tabindex="-1"></a>    text <span class="op">=</span> content.get(<span class="st">"text"</span>) <span class="cf">if</span> <span class="bu">isinstance</span>(content, <span class="bu">dict</span>) <span class="cf">else</span> <span class="va">None</span></span>
+<span id="cb16-5"><a href="#cb16-5" aria-hidden="true" tabindex="-1"></a>    <span class="cf">try</span>:</span>
+<span id="cb16-6"><a href="#cb16-6" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> jsonify(prediction<span class="op">=</span>predict_moment(text))</span>
+<span id="cb16-7"><a href="#cb16-7" aria-hidden="true" tabindex="-1"></a>    <span class="cf">except</span> <span class="pp">ValueError</span> <span class="im">as</span> exc:</span>
+<span id="cb16-8"><a href="#cb16-8" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> jsonify(error<span class="op">=</span><span class="bu">str</span>(exc)), <span class="dv">400</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <p><code>request.get_json</code> reads the request body. We check that it is an object before extracting the text, then call the same prediction function used by the web page. <code>jsonify</code> formats the result as JSON. Invalid input returns an error message with HTTP status 400, meaning a bad request, rather than a prediction. A valid request receives status 200.</p>
 <p>With the local server still running, use a separate notebook or Python session:</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb10"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> requests</span>
-<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a>response <span class="op">=</span> requests.post(</span>
-<span id="cb10-4"><a href="#cb10-4" aria-hidden="true" tabindex="-1"></a>    <span class="st">"http://127.0.0.1:5000/predict"</span>,</span>
-<span id="cb10-5"><a href="#cb10-5" aria-hidden="true" tabindex="-1"></a>    json<span class="op">=</span>{<span class="st">"text"</span>: <span class="st">"I had a lovely dinner with my friends."</span>},</span>
-<span id="cb10-6"><a href="#cb10-6" aria-hidden="true" tabindex="-1"></a>    timeout<span class="op">=</span><span class="dv">10</span>,</span>
-<span id="cb10-7"><a href="#cb10-7" aria-hidden="true" tabindex="-1"></a>)</span>
-<span id="cb10-8"><a href="#cb10-8" aria-hidden="true" tabindex="-1"></a>response.raise_for_status()</span>
-<span id="cb10-9"><a href="#cb10-9" aria-hidden="true" tabindex="-1"></a>response.json()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<p>The returned dictionary has a <code>prediction</code> field. Compare it with the category shown by the web form for the same text. Then send <code>json={}</code> and inspect <code>response.status_code</code> and <code>response.json()</code> before calling <code>raise_for_status</code>: the status should be 400 and the body should explain the missing text. The <code>requests</code> package is a client tool; it does not need to run on the server.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb17"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> requests</span>
+<span id="cb17-2"><a href="#cb17-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb17-3"><a href="#cb17-3" aria-hidden="true" tabindex="-1"></a>response <span class="op">=</span> requests.post(</span>
+<span id="cb17-4"><a href="#cb17-4" aria-hidden="true" tabindex="-1"></a>    <span class="st">"http://127.0.0.1:5000/predict"</span>,</span>
+<span id="cb17-5"><a href="#cb17-5" aria-hidden="true" tabindex="-1"></a>    json<span class="op">=</span>{<span class="st">"text"</span>: <span class="st">"I had a lovely dinner with my friends."</span>},</span>
+<span id="cb17-6"><a href="#cb17-6" aria-hidden="true" tabindex="-1"></a>    timeout<span class="op">=</span><span class="dv">10</span>,</span>
+<span id="cb17-7"><a href="#cb17-7" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb17-8"><a href="#cb17-8" aria-hidden="true" tabindex="-1"></a>response.raise_for_status()</span>
+<span id="cb17-9"><a href="#cb17-9" aria-hidden="true" tabindex="-1"></a>response.json()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb18"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb18-1"><a href="#cb18-1" aria-hidden="true" tabindex="-1"></a>{<span class="st">'prediction'</span>: <span class="st">'bonding'</span>}</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p><code>.json()</code> converts the server’s JSON response into a Python dictionary. The returned dictionary has a <code>prediction</code> field, which the client can retrieve with <code>response.json()["prediction"]</code>. Compare it with the category shown by the web form for the same text. Then send <code>json={}</code> and inspect <code>response.status_code</code> and <code>response.json()</code> before calling <code>raise_for_status</code>: the status should be 400 and the body should explain the missing text. The <code>requests</code> package is a client tool; it does not need to run on the server.</p>
 <p>Optionally, send the same request from a second terminal using <code>curl</code>:</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb11"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="ex">curl</span> <span class="at">-X</span> POST http://127.0.0.1:5000/predict <span class="dt">\</span></span>
-<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a>  <span class="at">-H</span> <span class="st">'Content-Type: application/json'</span> <span class="dt">\</span></span>
-<span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">-d</span> <span class="st">'{"text":"I had a lovely dinner with my friends."}'</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb19"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a><span class="ex">curl</span> <span class="at">-X</span> POST http://127.0.0.1:5000/predict <span class="dt">\</span></span>
+<span id="cb19-2"><a href="#cb19-2" aria-hidden="true" tabindex="-1"></a>  <span class="at">-H</span> <span class="st">'Content-Type: application/json'</span> <span class="dt">\</span></span>
+<span id="cb19-3"><a href="#cb19-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">-d</span> <span class="st">'{"text":"I had a lovely dinner with my friends."}'</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb20"><pre class="sourceCode json code-with-copy"><code class="sourceCode json"><span id="cb20-1"><a href="#cb20-1" aria-hidden="true" tabindex="-1"></a><span class="fu">{</span><span class="dt">"prediction"</span><span class="fu">:</span><span class="st">"bonding"</span><span class="fu">}</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>Both requests return the same prediction. <code>curl</code> displays the JSON response as text in the terminal; <code>response.json()</code> converts it into a Python dictionary.</p>
 <p>The browser route and API route expose the same model to different clients. The web form reads form fields and returns HTML; the API reads JSON and returns JSON. The API client can be written in any language that can send an HTTP request.</p>
 <div class="callout callout-style-default callout-note callout-titled">
 <div class="callout-header d-flex align-content-center">
@@ -727,21 +991,22 @@ dtype: float64</code></pre>
 <p>The local app is available only while its process runs on your computer. Render runs the application on a hosted server and supplies a public URL. One deployment serves both the web page at <code>/</code> and the API at <code>/predict</code>.</p>
 <section id="prepare-the-files" class="level4">
 <h4 class="anchored" data-anchor-id="prepare-the-files">Prepare the files</h4>
-<p>Use a small GitHub repository with this structure, copying the relevant files from <code>book/web_application</code>:</p>
+<p>The complete, ready-to-deploy example is available in the instructor’s <a href="https://github.com/kvarada/ml-deployment-example">ML deployment example repository</a>. It contains both the web interface and the <code>/predict</code> API, together with the HTML template, saved pipeline, and matching dependencies used in this chapter. Open the repository alongside this section and identify the files below. You can follow the demonstration using this repository or fork it to deploy your own copy.</p>
 <pre class="text"><code>app.py                     # web route, API route, and prediction function
 moment_predictor.joblib    # fitted pipeline
 requirements.txt           # tested package versions
 .python-version            # tested Python version
 templates/
 └── home.html              # browser interface</code></pre>
-<p>Keep the <code>templates</code> directory beside <code>app.py</code>. The older <code>prediction.html</code> and <code>static/style.css</code> files are not used by this one-page demo. Do not upload the textbook, training data, or private information. Include your own saved pipeline and confirm it is not excluded by Git ignore rules. Keep its training and serving dependencies consistent.</p>
+<p>Keep the <code>templates</code> directory beside <code>app.py</code>. The app provides <code>/</code> for the browser form and <code>/predict</code> for JSON requests; both call the same fitted pipeline. The saved pipeline, <code>requirements.txt</code>, and <code>.python-version</code> belong together so the serving environment matches training. The repository’s README gives local running instructions for this standalone example.</p>
+<p>A deployment repository needs the application files and trusted saved pipeline, rather than the textbook or training data.</p>
 </section>
 <section id="create-the-web-service" class="level4">
 <h4 class="anchored" data-anchor-id="create-the-web-service">Create the web service</h4>
 <ol type="1">
-<li>Push these files to your deployment repository. You need a Render account and permission to connect the repository.</li>
-<li>In Render, choose <strong>New → Web Service</strong>, then select your repository and branch.</li>
-<li>Choose the Python runtime and the settings below. Leave Root Directory blank when the files are at the repository root. If using the full textbook repository instead, set it to <code>book/web_application</code>.</li>
+<li>Follow the instructor’s demonstration using the example repository. To deploy your own copy, fork it to your GitHub account. You will also need a Render account and permission to connect your fork.</li>
+<li>In Render, choose <strong>New <span class="math inline">\(\to\)</span> Web Service</strong>, then connect the example repository (for the instructor’s demonstration) or your fork (for your own deployment). Select the branch containing the version you intend to run.</li>
+<li>Choose the Python runtime and the settings below. Leave Root Directory blank when the application files are at the repository root. The local <code>book/web_application</code> path belongs to the textbook repository, so do not enter it when deploying the standalone example repository.</li>
 </ol>
 <table class="caption-top table">
 <colgroup>
@@ -967,30 +1232,11 @@ Discussion: read after trying
 <section id="operate-and-revisit" class="level4">
 <h4 class="anchored" data-anchor-id="operate-and-revisit">Operate and revisit</h4>
 <p>If deployment is justified, preserve the code, dependencies, artifact, and evaluation record. Decide whether to refit on all available data, document that choice, and plan for monitoring, failures, and changes. Establish who can respond to problems. Continue checking the purpose and consequences, not just the score.</p>
+<p>In Chapter 1, Eva asked how a spam classifier could predict a message it had never seen, what happens when it makes a mistake, and how we could know whether it is reliable. You now have tools for answering those questions: generalization, evaluation on held-out data, and metrics that reflect the consequences of errors. In the support-request activity, you used those ideas together to judge what the evidence supports and recommend a next action.</p>
 </section>
 </section>
-<section id="return-to-evas-questions" class="level3">
-<h3 class="anchored" data-anchor-id="return-to-evas-questions">Return to Eva’s questions</h3>
-<p>In Chapter 1, Eva asked how a spam classifier could work on a message it had never seen, what happens when it makes a mistake, and how we could know whether it is reliable. Those questions should now feel more approachable.</p>
-</section>
-<section id="exercise-23.6-explain-what-you-now-know" class="level3 callout-exercise">
-<h3 class="anchored" data-anchor-id="exercise-23.6-explain-what-you-now-know">Exercise 23.6: Explain what you now know</h3>
-<p>Choose two questions and answer each for someone who has not taken this course. Use a concrete example and state a limitation.</p>
-<ol type="1">
-<li>If the code is written by a programmer, in what sense does a model learn?</li>
-<li>How can a model predict a label for a message it has never seen? Why is a correct answer not guaranteed?</li>
-<li>What are the consequences of marking a legitimate message as spam, and how should those consequences affect evaluation?</li>
-<li>What evidence would make you trust a spam filter for its intended use? Is a confidence score enough?</li>
-</ol>
-</section>
-<details>
-<summary>
-Review after explaining
-</summary>
-<p>A useful explanation connects training examples to fitted patterns and generalization, rather than suggesting the model understands every message. Distinguish false positives from false negatives and connect metrics or thresholds to their costs. Reliability requires suitable held-out evidence and attention to intended use; a high score for one prediction, even a calibrated probability, does not guarantee correctness or suitability in a different setting. You should be able to say both what the model can do and what the available evidence cannot establish.</p>
-</details>
-<section id="where-would-you-like-more-practice" class="level4">
-<h4 class="anchored" data-anchor-id="where-would-you-like-more-practice">Where would you like more practice?</h4>
+<section id="where-would-you-like-more-practice" class="level3">
+<h3 class="anchored" data-anchor-id="where-would-you-like-more-practice">Where would you like more practice?</h3>
 <p>For each row, choose “I can explain and justify this,” “I can do this with a reference,” or “I need more practice.” Using documentation is normal; the goal is to recognize what you need to check.</p>
 <table class="caption-top table">
 <thead>
@@ -1001,8 +1247,8 @@ Review after explaining
 </thead>
 <tbody>
 <tr class="odd">
-<td>Should this problem use ML?</td>
-<td><a href="../book/01_intro.html">Chapter 1</a>, <a href="../book/22_ethics.html">Chapter 22</a></td>
+<td>Should this problem use ML, and how do I frame the task?</td>
+<td><a href="../book/01_intro.html">Chapter 1</a>, <a href="../book/02_terminology-baselines-decision-trees.html">Chapter 2</a>, <a href="../book/22_ethics.html">Chapter 22</a></td>
 </tr>
 <tr class="even">
 <td>How do I avoid leakage and estimate generalization?</td>
@@ -1013,20 +1259,52 @@ Review after explaining
 <td><a href="../book/05_preprocessing-pipelines.html">Chapter 5</a>, <a href="../book/06_column-transformer-text-feats.html">Chapter 6</a></td>
 </tr>
 <tr class="even">
-<td>How do I choose and improve a model?</td>
-<td><a href="../book/07_linear-models.html">Chapter 7</a>, <a href="../book/08_hyperparameter-optimization.html">Chapter 8</a>, <a href="../book/11_ensembles.html">Chapter 11</a></td>
+<td>How do I choose a baseline, a model, and its hyperparameters?</td>
+<td><a href="../book/02_terminology-baselines-decision-trees.html">Chapter 2</a>, <a href="../book/04_kNNs-SVM-RBF.html">Chapter 4</a>, <a href="../book/07_linear-models.html">Chapter 7</a>, <a href="../book/08_hyperparameter-optimization.html">Chapter 8</a>, <a href="../book/11_ensembles.html">Chapter 11</a></td>
 </tr>
 <tr class="odd">
 <td>What do my errors and scores mean?</td>
 <td><a href="../book/09_classification-metrics.html">Chapter 9</a>, <a href="../book/10_regression-metrics.html">Chapter 10</a></td>
 </tr>
 <tr class="even">
-<td>What can unsupervised patterns tell me?</td>
-<td><a href="../book/14_K-Means.html">Chapter 14</a>, <a href="../book/15_DBSCAN-hierarchical.html">Chapter 15</a>, <a href="../book/18_natural-language-processing.html">Chapter 18</a></td>
+<td>How do I interpret model behaviour without mistaking it for causation?</td>
+<td><a href="../book/12_feat-importances.html">Chapter 12</a></td>
 </tr>
 <tr class="odd">
+<td>When should I create new features or select a subset?</td>
+<td><a href="../book/13_feature-engineering-selection.html">Chapter 13</a></td>
+</tr>
+<tr class="even">
+<td>What can clusters reveal, and how should I interpret them?</td>
+<td><a href="../book/14_K-Means.html">Chapter 14</a>, <a href="../book/15_DBSCAN-hierarchical.html">Chapter 15</a></td>
+</tr>
+<tr class="odd">
+<td>How can I recommend items using interactions or item information?</td>
+<td><a href="../book/16_recommender-systems.html">Chapter 16</a></td>
+</tr>
+<tr class="even">
+<td>How can I adapt a pretrained model to an image task?</td>
+<td><a href="../book/17_intro_to_computer-vision.html">Chapter 17</a></td>
+</tr>
+<tr class="odd">
+<td>How can I represent text and explore themes in documents?</td>
+<td><a href="../book/06_column-transformer-text-feats.html">Chapter 6</a>, <a href="../book/18_natural-language-processing.html">Chapter 18</a></td>
+</tr>
+<tr class="even">
+<td>How do I evaluate predictions about future observations?</td>
+<td><a href="../book/19_time-series.html">Chapter 19</a></td>
+</tr>
+<tr class="odd">
+<td>How do I analyse time to an event when some outcomes are censored?</td>
+<td><a href="../book/20_survival-analysis.html">Chapter 20</a></td>
+</tr>
+<tr class="even">
 <td>How do I explain results and recommend responsible use?</td>
 <td><a href="../book/21_communication.html">Chapter 21</a>, <a href="../book/22_ethics.html">Chapter 22</a></td>
+</tr>
+<tr class="odd">
+<td>How do I make a fitted pipeline available to other people or programs?</td>
+<td><a href="../book/23_deployment-conclusion.html">Chapter 23</a></td>
 </tr>
 </tbody>
 </table>
@@ -1034,10 +1312,12 @@ Review after explaining
 </section>
 <section id="conclusion-and-farewell" class="level3">
 <h3 class="anchored" data-anchor-id="conclusion-and-farewell">Conclusion and farewell</h3>
-<p>We made it! At the beginning, machine learning could look like calling <code>fit</code> and hoping for useful predictions. You can now ask what the target means, whether information leaks across a split, which errors matter, and whether the evidence supports the proposed use.</p>
-<p>You are ready to begin an applied ML project when you can define the problem, build an honest comparison, and explain what the evidence supports. You will still encounter unfamiliar data and methods. This course gives you a way to decide what to try, recognize when something is wrong, and work out what to learn next.</p>
-<p>Keep practicing on problems you care about. If you want to understand the mathematics and algorithms more deeply, a course such as CPSC 340 is a possible next step; check its current prerequisites and syllabus. Reproducing a small published result or making an existing workflow easier to reproduce are also useful ways to grow.</p>
-<p>Thank you for the questions, experiments, and careful thinking you brought to the course. We hope you take that curiosity into your next project.</p>
+<p>At the start of this course, a model’s prediction could raise more questions than it answered. How did it learn? Would it work on a new example? What would happen if it was wrong? You now have ways to investigate those questions, and to recognize when the evidence is still missing.</p>
+<p>In this chapter, you took a collection of text descriptions, built and evaluated a pipeline, and made its predictions available through a web page and an API. Along the way, you also had to draw a boundary around what it could reasonably do: a classifier trained on happy moments does not become a reliable mood tracker just because we put it online. <strong>Knowing what you can responsibly claim is part of knowing how to build the system.</strong></p>
+<p>Take that judgement into your next project. Define the decision before choosing the algorithm. Check what the data actually represent. Give a simple baseline a fair chance. Protect your evaluation, inspect the mistakes, and explain the consequences to the people who will use the result. Be willing to change your recommendation when the evidence changes.</p>
+<p>You will encounter unfamiliar datasets, methods, and tools. You can look up an API, revisit a chapter, or ask for help. You can begin with a small experiment and use what it reveals to choose the next one. That is how the skills from this course become useful beyond its examples.</p>
+<p>Choose a problem you care about and take one well-justified step. It might lead to a useful model, a better question, or a decision to solve the problem another way. Each can be a worthwhile result.</p>
+<p>Thank you for the questions, experiments, and careful thinking you brought to the course. We look forward to seeing what you do with these tools, and the judgement you bring to using them.</p>
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
 <p><img src="img/eva-thank-you.png" class="img-fluid figure-img" alt="Eva, the course mascot, thanking students at the end of the course." width="350"></p>
