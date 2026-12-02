@@ -497,7 +497,17 @@ window.Quarto = {
 </section>
 <section id="from-a-notebook-to-an-application" class="level2">
 <h2 class="anchored" data-anchor-id="from-a-notebook-to-an-application">From a notebook to an application</h2>
-<p>Imagine a personal journaling app where people record moments from their day and explore patterns over time. Rather than manually organizing every entry, a writer could receive suggested activity or experience tags, accept or correct them, and later browse a weekly or monthly summary of what they recorded. Mood could be recorded separately by the writer and displayed alongside these patterns.</p>
+<p>Imagine a personal journaling app where people record moments from their day, receive suggested categories they can accept or change, and explore patterns in their entries over time.</p>
+<div id="fig-journaling-category-selector" class="quarto-float quarto-figure quarto-figure-center anchored" alt="A journal entry reading ‘I finished a difficult assignment’ receives the suggested category Achievement. Accept and Change buttons let the writer confirm or revise the suggestion.">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-journaling-category-selector-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="img/Journaling_category_selector.png" class="img-fluid figure-img" alt="A journal entry reading ‘I finished a difficult assignment’ receives the suggested category Achievement. Accept and Change buttons let the writer confirm or revise the suggestion." width="750">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-journaling-category-selector-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;1: Concept mockup of a journal-entry category selector, created with GPT 6.1 Sol Light. The interface illustrates the application idea; its menu categories are illustrative and do not all match HappyDB’s labels.
+</figcaption>
+</figure>
+</div>
 <p>We will prototype one component of that larger application: <strong>suggesting a category for a positive experience</strong>. Our training data contain descriptions of happy moments, so we have no evidence yet that the classifier handles sad, stressful, or neutral entries appropriately. Supporting the full range of daily experiences would require broader training data and evaluation. The classifier does not estimate mood, summarize a whole day, or establish that particular activities cause changes in mood.</p>
 <p>This gives us a concrete goal for deployment: let a person try the tagging feature in a browser, then let a developer call it from a journaling app. Storing journal entries and dates, allowing tag corrections, and displaying trends would be further application features; here we focus on making the classifier available.</p>
 <section id="meet-the-data" class="level3">
@@ -646,7 +656,7 @@ window.Quarto = {
 <section id="compare-a-baseline-and-tune-a-pipeline" class="level3">
 <h3 class="anchored" data-anchor-id="compare-a-baseline-and-tune-a-pipeline">Compare a baseline and tune a pipeline</h3>
 <p>Start with <code>DummyClassifier</code>, then compare a text-classification pipeline using the same cross-validation folds. The vocabulary must be learned inside each fold, so <code>CountVectorizer</code> belongs inside the pipeline we pass to the search.</p>
-<p>We keep the search small: unigram versus unigram-and-bigram features, and two values of logistic regression’s <code>C</code>. These four candidates illustrate our usual workflow without making an extensive search the focus of the chapter. The stop-word setting is fixed for this demo; it is another choice we could investigate during development.</p>
+<p>We keep the search small: two settings for <code>CountVectorizer</code>’s <code>max_features</code> and two values of logistic regression’s <code>C</code>. With <code>max_features=5000</code>, the vectorizer keeps at most the 5,000 terms with the highest total counts in the training data; <code>None</code> imposes no vocabulary-size cap. The vocabulary is learned separately within each training fold. These four candidates illustrate our usual workflow without making an extensive search the focus of the chapter. The stop-word setting is fixed for this demo; it is another choice we could investigate during development.</p>
 <div id="5e187da3" class="cell" data-execution_count="3">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb4"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a>cv <span class="op">=</span> StratifiedKFold(n_splits<span class="op">=</span><span class="dv">3</span>, shuffle<span class="op">=</span><span class="va">True</span>, random_state<span class="op">=</span><span class="dv">123</span>)</span>
 <span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>baseline <span class="op">=</span> DummyClassifier(strategy<span class="op">=</span><span class="st">"most_frequent"</span>)</span>
@@ -659,7 +669,7 @@ window.Quarto = {
 <span id="cb4-9"><a href="#cb4-9" aria-hidden="true" tabindex="-1"></a>    LogisticRegression(max_iter<span class="op">=</span><span class="dv">2000</span>, random_state<span class="op">=</span><span class="dv">123</span>),</span>
 <span id="cb4-10"><a href="#cb4-10" aria-hidden="true" tabindex="-1"></a>)</span>
 <span id="cb4-11"><a href="#cb4-11" aria-hidden="true" tabindex="-1"></a>param_grid <span class="op">=</span> {</span>
-<span id="cb4-12"><a href="#cb4-12" aria-hidden="true" tabindex="-1"></a>    <span class="st">"countvectorizer__ngram_range"</span>: [(<span class="dv">1</span>, <span class="dv">1</span>), (<span class="dv">1</span>, <span class="dv">2</span>)],</span>
+<span id="cb4-12"><a href="#cb4-12" aria-hidden="true" tabindex="-1"></a>    <span class="st">"countvectorizer__max_features"</span>: [<span class="dv">5000</span>, <span class="va">None</span>],</span>
 <span id="cb4-13"><a href="#cb4-13" aria-hidden="true" tabindex="-1"></a>    <span class="st">"logisticregression__C"</span>: [<span class="fl">0.1</span>, <span class="fl">1.0</span>],</span>
 <span id="cb4-14"><a href="#cb4-14" aria-hidden="true" tabindex="-1"></a>}</span>
 <span id="cb4-15"><a href="#cb4-15" aria-hidden="true" tabindex="-1"></a>search <span class="op">=</span> GridSearchCV(</span>
@@ -670,7 +680,7 @@ window.Quarto = {
 <span id="cb4-20"><a href="#cb4-20" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb4-21"><a href="#cb4-21" aria-hidden="true" tabindex="-1"></a>cv_results <span class="op">=</span> pd.DataFrame(search.cv_results_)</span>
 <span id="cb4-22"><a href="#cb4-22" aria-hidden="true" tabindex="-1"></a>cv_results[[</span>
-<span id="cb4-23"><a href="#cb4-23" aria-hidden="true" tabindex="-1"></a>    <span class="st">"param_countvectorizer__ngram_range"</span>, <span class="st">"param_logisticregression__C"</span>,</span>
+<span id="cb4-23"><a href="#cb4-23" aria-hidden="true" tabindex="-1"></a>    <span class="st">"param_countvectorizer__max_features"</span>, <span class="st">"param_logisticregression__C"</span>,</span>
 <span id="cb4-24"><a href="#cb4-24" aria-hidden="true" tabindex="-1"></a>    <span class="st">"mean_test_score"</span>, <span class="st">"rank_test_score"</span>,</span>
 <span id="cb4-25"><a href="#cb4-25" aria-hidden="true" tabindex="-1"></a>]].sort_values(<span class="st">"rank_test_score"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-display">
@@ -681,7 +691,7 @@ window.Quarto = {
 <thead>
 <tr class="header">
 <th data-quarto-table-cell-role="th"></th>
-<th data-quarto-table-cell-role="th">param_countvectorizer__ngram_range</th>
+<th data-quarto-table-cell-role="th">param_countvectorizer__max_features</th>
 <th data-quarto-table-cell-role="th">param_logisticregression__C</th>
 <th data-quarto-table-cell-role="th">mean_test_score</th>
 <th data-quarto-table-cell-role="th">rank_test_score</th>
@@ -690,30 +700,30 @@ window.Quarto = {
 <tbody>
 <tr class="odd">
 <th data-quarto-table-cell-role="th">3</th>
-<td>(1, 2)</td>
+<td>None</td>
 <td>1.0</td>
 <td>0.821328</td>
 <td>1</td>
 </tr>
 <tr class="even">
 <th data-quarto-table-cell-role="th">1</th>
-<td>(1, 1)</td>
+<td>5000</td>
 <td>1.0</td>
-<td>0.821328</td>
+<td>0.821151</td>
 <td>2</td>
 </tr>
 <tr class="odd">
 <th data-quarto-table-cell-role="th">2</th>
-<td>(1, 2)</td>
+<td>None</td>
 <td>0.1</td>
-<td>0.791239</td>
+<td>0.788938</td>
 <td>3</td>
 </tr>
 <tr class="even">
 <th data-quarto-table-cell-role="th">0</th>
-<td>(1, 1)</td>
+<td>5000</td>
 <td>0.1</td>
-<td>0.788938</td>
+<td>0.788407</td>
 <td>4</td>
 </tr>
 </tbody>
@@ -763,7 +773,7 @@ window.Quarto = {
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb6"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a>final_model <span class="op">=</span> search.best_estimator_</span>
 <span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a>search.best_params_</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-display">
-<pre><code>{'countvectorizer__ngram_range': (1, 2), 'logisticregression__C': 1.0}</code></pre>
+<pre><code>{'countvectorizer__max_features': None, 'logisticregression__C': 1.0}</code></pre>
 </div>
 </div>
 </section>
@@ -797,7 +807,7 @@ window.Quarto = {
 </tr>
 <tr class="even">
 <th data-quarto-table-cell-role="th">selected pipeline</th>
-<td>0.830442</td>
+<td>0.825487</td>
 </tr>
 </tbody>
 </table>

@@ -2,154 +2,154 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
     <loc>https://UBC-CS.github.io/cpsc330-book/book/demo-chapter-22-ethics.html</loc>
-    <lastmod>2026-12-02T05:05:02.585Z</lastmod>
+    <lastmod>2026-12-02T19:39:40.053Z</lastmod>
   </url>
   <url>
     <loc>https://UBC-CS.github.io/cpsc330-book/book/demo-chapter-19-time-series.html</loc>
-    <lastmod>2026-12-02T05:05:02.585Z</lastmod>
+    <lastmod>2026-12-02T19:39:40.053Z</lastmod>
   </url>
   <url>
     <loc>https://UBC-CS.github.io/cpsc330-book/book/demo-chapter-16-recommender-systems.html</loc>
-    <lastmod>2026-12-02T05:05:02.571Z</lastmod>
+    <lastmod>2026-12-02T19:39:40.031Z</lastmod>
   </url>
   <url>
     <loc>https://UBC-CS.github.io/cpsc330-book/book/demo-chapter-14-k-means.html</loc>
-    <lastmod>2026-12-02T05:05:02.540Z</lastmod>
+    <lastmod>2026-12-02T19:39:39.983Z</lastmod>
   </url>
   <url>
     <loc>https://UBC-CS.github.io/cpsc330-book/book/demo-chapter-07-linear-models.html</loc>
-    <lastmod>2026-12-02T05:05:02.535Z</lastmod>
+    <lastmod>2026-12-02T19:39:39.976Z</lastmod>
   </url>
   <url>
     <loc>https://UBC-CS.github.io/cpsc330-book/book/demo-chapter-04-decision-boundaries-knn.html</loc>
-    <lastmod>2026-12-02T05:05:02.507Z</lastmod>
+    <lastmod>2026-12-02T19:39:39.931Z</lastmod>
   </url>
   <url>
     <loc>https://UBC-CS.github.io/cpsc330-book/book/20_survival-analysis.html</loc>
-    <lastmod>2026-12-02T05:05:01.915Z</lastmod>
+    <lastmod>2026-12-02T19:39:39.137Z</lastmod>
   </url>
   <url>
     <loc>https://UBC-CS.github.io/cpsc330-book/book/22_ethics.html</loc>
-    <lastmod>2026-12-02T05:05:01.916Z</lastmod>
+    <lastmod>2026-12-02T19:39:39.138Z</lastmod>
   </url>
   <url>
     <loc>https://UBC-CS.github.io/cpsc330-book/book/19_time-series.html</loc>
-    <lastmod>2026-12-02T05:05:01.913Z</lastmod>
+    <lastmod>2026-12-02T19:39:39.134Z</lastmod>
   </url>
   <url>
     <loc>https://UBC-CS.github.io/cpsc330-book/book/17_intro_to_computer-vision.html</loc>
-    <lastmod>2026-12-02T05:05:01.905Z</lastmod>
+    <lastmod>2026-12-02T19:39:39.122Z</lastmod>
   </url>
   <url>
     <loc>https://UBC-CS.github.io/cpsc330-book/book/15_DBSCAN-hierarchical.html</loc>
-    <lastmod>2026-12-02T05:05:01.874Z</lastmod>
+    <lastmod>2026-12-02T19:39:39.074Z</lastmod>
   </url>
   <url>
     <loc>https://UBC-CS.github.io/cpsc330-book/book/13_feature-engineering-selection.html</loc>
-    <lastmod>2026-12-02T05:05:01.860Z</lastmod>
+    <lastmod>2026-12-02T19:39:39.052Z</lastmod>
   </url>
   <url>
     <loc>https://UBC-CS.github.io/cpsc330-book/book/11_ensembles.html</loc>
-    <lastmod>2026-12-02T05:05:01.858Z</lastmod>
+    <lastmod>2026-12-02T19:39:39.048Z</lastmod>
   </url>
   <url>
     <loc>https://UBC-CS.github.io/cpsc330-book/book/09_classification-metrics.html</loc>
-    <lastmod>2026-12-02T05:05:01.855Z</lastmod>
+    <lastmod>2026-12-02T19:39:39.044Z</lastmod>
   </url>
   <url>
     <loc>https://UBC-CS.github.io/cpsc330-book/book/07_linear-models.html</loc>
-    <lastmod>2026-12-02T05:05:01.853Z</lastmod>
+    <lastmod>2026-12-02T19:39:39.042Z</lastmod>
   </url>
   <url>
     <loc>https://UBC-CS.github.io/cpsc330-book/book/05_preprocessing-pipelines.html</loc>
-    <lastmod>2026-12-02T05:05:01.851Z</lastmod>
+    <lastmod>2026-12-02T19:39:39.039Z</lastmod>
   </url>
   <url>
     <loc>https://UBC-CS.github.io/cpsc330-book/book/03_ml-fundamentals.html</loc>
-    <lastmod>2026-12-02T05:05:01.842Z</lastmod>
+    <lastmod>2026-12-02T19:39:39.026Z</lastmod>
   </url>
   <url>
     <loc>https://UBC-CS.github.io/cpsc330-book/book/01_intro.html</loc>
-    <lastmod>2026-12-02T05:05:01.835Z</lastmod>
+    <lastmod>2026-12-02T19:39:39.015Z</lastmod>
   </url>
   <url>
     <loc>https://UBC-CS.github.io/cpsc330-book/learning-objectives.html</loc>
-    <lastmod>2026-12-02T05:05:03.007Z</lastmod>
+    <lastmod>2026-12-02T19:39:40.664Z</lastmod>
   </url>
   <url>
     <loc>https://UBC-CS.github.io/cpsc330-book/index.html</loc>
-    <lastmod>2026-12-02T05:05:03.007Z</lastmod>
+    <lastmod>2026-12-02T19:39:40.664Z</lastmod>
   </url>
   <url>
     <loc>https://UBC-CS.github.io/cpsc330-book/demos.html</loc>
-    <lastmod>2026-12-02T05:05:03.007Z</lastmod>
+    <lastmod>2026-12-02T19:39:40.664Z</lastmod>
   </url>
   <url>
     <loc>https://UBC-CS.github.io/cpsc330-book/book/02_terminology-baselines-decision-trees.html</loc>
-    <lastmod>2026-12-02T05:05:01.840Z</lastmod>
+    <lastmod>2026-12-02T19:39:39.022Z</lastmod>
   </url>
   <url>
     <loc>https://UBC-CS.github.io/cpsc330-book/book/04_kNNs-SVM-RBF.html</loc>
-    <lastmod>2026-12-02T05:05:01.848Z</lastmod>
+    <lastmod>2026-12-02T19:39:39.035Z</lastmod>
   </url>
   <url>
     <loc>https://UBC-CS.github.io/cpsc330-book/book/06_column-transformer-text-feats.html</loc>
-    <lastmod>2026-12-02T05:05:01.853Z</lastmod>
+    <lastmod>2026-12-02T19:39:39.040Z</lastmod>
   </url>
   <url>
     <loc>https://UBC-CS.github.io/cpsc330-book/book/08_hyperparameter-optimization.html</loc>
-    <lastmod>2026-12-02T05:05:01.854Z</lastmod>
+    <lastmod>2026-12-02T19:39:39.043Z</lastmod>
   </url>
   <url>
     <loc>https://UBC-CS.github.io/cpsc330-book/book/10_regression-metrics.html</loc>
-    <lastmod>2026-12-02T05:05:01.856Z</lastmod>
+    <lastmod>2026-12-02T19:39:39.046Z</lastmod>
   </url>
   <url>
     <loc>https://UBC-CS.github.io/cpsc330-book/book/12_feat-importances.html</loc>
-    <lastmod>2026-12-02T05:05:01.860Z</lastmod>
+    <lastmod>2026-12-02T19:39:39.051Z</lastmod>
   </url>
   <url>
     <loc>https://UBC-CS.github.io/cpsc330-book/book/14_K-Means.html</loc>
-    <lastmod>2026-12-02T05:05:01.871Z</lastmod>
+    <lastmod>2026-12-02T19:39:39.068Z</lastmod>
   </url>
   <url>
     <loc>https://UBC-CS.github.io/cpsc330-book/book/16_recommender-systems.html</loc>
-    <lastmod>2026-12-02T05:05:01.875Z</lastmod>
+    <lastmod>2026-12-02T19:39:39.075Z</lastmod>
   </url>
   <url>
     <loc>https://UBC-CS.github.io/cpsc330-book/book/18_natural-language-processing.html</loc>
-    <lastmod>2026-12-02T05:05:01.907Z</lastmod>
+    <lastmod>2026-12-02T19:39:39.124Z</lastmod>
   </url>
   <url>
     <loc>https://UBC-CS.github.io/cpsc330-book/book/21_communication.html</loc>
-    <lastmod>2026-12-02T05:05:01.916Z</lastmod>
+    <lastmod>2026-12-02T19:39:39.138Z</lastmod>
   </url>
   <url>
     <loc>https://UBC-CS.github.io/cpsc330-book/book/23_deployment-conclusion.html</loc>
-    <lastmod>2026-12-02T05:05:01.916Z</lastmod>
+    <lastmod>2026-12-02T19:39:39.138Z</lastmod>
   </url>
   <url>
     <loc>https://UBC-CS.github.io/cpsc330-book/book/demo-chapter-03-ml-fundamentals.html</loc>
-    <lastmod>2026-12-02T05:05:02.495Z</lastmod>
+    <lastmod>2026-12-02T19:39:39.911Z</lastmod>
   </url>
   <url>
     <loc>https://UBC-CS.github.io/cpsc330-book/book/demo-chapter-05-06-preprocessing.html</loc>
-    <lastmod>2026-12-02T05:05:02.534Z</lastmod>
+    <lastmod>2026-12-02T19:39:39.975Z</lastmod>
   </url>
   <url>
     <loc>https://UBC-CS.github.io/cpsc330-book/book/demo-chapter-13-feature-engineering-selection.html</loc>
-    <lastmod>2026-12-02T05:05:02.536Z</lastmod>
+    <lastmod>2026-12-02T19:39:39.977Z</lastmod>
   </url>
   <url>
     <loc>https://UBC-CS.github.io/cpsc330-book/book/demo-chapter-15-dbscan-hierarchical.html</loc>
-    <lastmod>2026-12-02T05:05:02.571Z</lastmod>
+    <lastmod>2026-12-02T19:39:40.031Z</lastmod>
   </url>
   <url>
     <loc>https://UBC-CS.github.io/cpsc330-book/book/demo-chapter-17-transfer-learning.html</loc>
-    <lastmod>2026-12-02T05:05:02.584Z</lastmod>
+    <lastmod>2026-12-02T19:39:40.052Z</lastmod>
   </url>
   <url>
     <loc>https://UBC-CS.github.io/cpsc330-book/book/demo-chapter-20-survival-analysis.html</loc>
-    <lastmod>2026-12-02T05:05:02.585Z</lastmod>
+    <lastmod>2026-12-02T19:39:40.053Z</lastmod>
   </url>
 </urlset>
